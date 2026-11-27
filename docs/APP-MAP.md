@@ -1,3 +1,11 @@
+## 27/11/2026 — ALLURE V0.3.0 : identité LINK uniquement
+
+- **ALLURE V0.3.0** (`Leomgl/vestiaire-app@84fe601d084ea35e08672db9fa758df7c84e36a4`) : réglages de jumelage par code temporaire, approbation Face ID dans LINK, stockage IndexedDB dédié. SDK LINK canonique épinglé à `221eac90471cb8d7f7da32406b993c01e168329c` et deux empreintes SHA-256 dans link.lock.json. Aucun partage de dressing, silhouette, valise ou photo, aucune activation Push, aucun changement à CORTEX/REPÈRE/LINK serveur. Statut local = identité, pas autorisation de relation.
+- Worker `allure-app` version `eda42e4d-bd07-4d9a-a656-f2a5330e97f2`, déploiement `9953c341-aad6-41f1-b7e7-e1268f9b2561` à 100 %, bundle exact, zéro binding. 56 tests locaux réussis ; CI 46054074236 échouée avant les étapes (incident #100).
+- Sauvegarde `backup/allure-before-link-pairing-2026-11-27`. Recette iPhone + association explicite attendues, relations `allure.outfits` et `allure.packing` à valider dans LABO puis consentir ; [FORGE #88](https://github.com/Leomgl/forge-app/issues/88) ouvert. Le correctif de MAJ V0.2.2 est conservé pour recette sur cette version (#106).
+
+---
+
 ## 27/11/2026 — ALLURE V0.2.2 : bouton de mise à jour
 
 - **ALLURE V0.2.2** (`Leomgl/vestiaire-app@3f21a94250e1578f180ca3981e92c140b6535dd6`) : manifeste de version réseau/no-store (hors précache), shell réseau-first avec repli hors ligne, updateViaCache none. Correction du SW hôte, BLOCKS 0.18.0 inchangé. Données IndexedDB et cache privé préservés.
