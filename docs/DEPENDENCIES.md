@@ -1,3 +1,11 @@
+## 27/11/2026 — ALLURE V0.2.2 : bouton de mise à jour
+
+- **ALLURE V0.2.2** (`Leomgl/vestiaire-app@3f21a94250e1578f180ca3981e92c140b6535dd6`) : manifeste de version réseau/no-store (hors précache), shell réseau-first avec repli hors ligne, updateViaCache none. Correction du SW hôte, BLOCKS 0.18.0 inchangé. Données IndexedDB et cache privé préservés.
+- Worker `allure-app`, version `8eb43e43-35a7-4ed7-a12c-0d5b850695dc`, déploiement `a6e64794-02c2-457c-958f-cafafe34f991` à 100 %, bundle identique. 50 tests locaux réussis. GitHub Actions : failure. Aucun step exécuté (incident #100).
+- Backup `backup/allure-before-pwa-update-fix-2026-11-27` ; V0.2.1 validée, une dernière relance possible avec l'ancien SW, recette de la prochaine mise à jour iPhone attendue. [FORGE #106](https://github.com/Leomgl/forge-app/issues/106), LINK séparé [#88](https://github.com/Leomgl/forge-app/issues/88).
+
+---
+
 ## 27/11/2026 — ALLURE V0.2.1 : finitions vestiaire/valises
 
 - **ALLURE V0.2.1** (`Leomgl/vestiaire-app@d201506bfdf0b921f489445c9f66ff9021576cd5`) : couleurs FR/EN, recherche combinée, catégories repliables, désélection par valise/toutes, retrait direct de pièces, édition/suppression valises, aperçu Fits à détourage local réversible si accès image autorisé.
