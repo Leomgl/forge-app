@@ -1,3 +1,13 @@
+## 27/11/2026 — ALLURE × LINK : candidats + recette LABO 07
+
+- **LABO V0.12.3** déployée : [feuille 07 — ALLURE × LINK](https://laboratoire-app.q9pfwtztsc.workers.dev/), commit `3e569b9e6a16d30eb2ef03165174d8809966b93c`, Worker `048929ba-33e2-4b16-936a-167369e5e978`, déploiement `cca2b222-2f36-4dda-a58b-60cb1c7e16f1` à 100 %, 36 assets vérifiés, zéro binding, sauvegarde `backup/labo-before-allure-link-2026-11-27`. Contrats/SDK/UI canoniques candidats, transport fictif local sans accès au LINK de production.
+- Candidats sur `feature/allure-relations-2026-11-27` (non déployés) : LINK V0.17.0 `c77058ee8e673b74502bd3c84827156a9b25b416`, ALLURE V0.3.1 `df3d4ecc4896c0508fe0e22bb66d2054269e9fb4`, CORTEX V0.8.11 `289eea47a2c79085fcd4a7d10371486587d7ec74`, REPÈRE V0.4.10 `5e3cef42174a3100127fdd82b16cf1ed23c0fb0b` (conserve V0.4.9).
+- Trois permissions séparées : `allure-cortex-outfits` / `allure-cortex-packing` / `allure-stocker-packing` ; partage des collections autorisées sous Face ID. Noms, identifiants, pièces et état de préparation strictement nécessaires ; pas de photos, URL privées, prix, notes ou marques. Les cases restent modifiables dans ALLURE uniquement. Consommateurs : références ID locales, aucune duplication des collections, aucune notification. Publication à l'activité de la source, pas de cron/polling/Push.
+- Tests locaux : LINK 72/72 (dont D1 simulé SQLite et authentification HMAC), ALLURE 57/57, REPÈRE 15/15, LABO smoke et scénarios fonctionnels OK ; CORTEX 136/142, les six échecs statiques sont déjà identiques sur la base (134/140), nouveaux tests OK. Recette physique iPhone non effectuée.
+- **En attente de validation LABO iPhone** ([FORGE #88](https://github.com/Leomgl/forge-app/issues/88)) : vérifier permissions indépendantes, rattachements, progression, révocation/réautorisation et hors ligne. Ensuite sauvegarde puis migration additive `0012_allure_collections.sql` dans HUB_DB existant et déploiement des quatre candidats. Aucune migration, permission ou donnée de production modifiée à ce stade.
+
+---
+
 ## 27/11/2026 — ALLURE V0.3.0 : identité LINK uniquement
 
 - **ALLURE V0.3.0** (`Leomgl/vestiaire-app@84fe601d084ea35e08672db9fa758df7c84e36a4`) : réglages de jumelage par code temporaire, approbation Face ID dans LINK, stockage IndexedDB dédié. SDK LINK canonique épinglé à `221eac90471cb8d7f7da32406b993c01e168329c` et deux empreintes SHA-256 dans link.lock.json. Aucun partage de dressing, silhouette, valise ou photo, aucune activation Push, aucun changement à CORTEX/REPÈRE/LINK serveur. Statut local = identité, pas autorisation de relation.
