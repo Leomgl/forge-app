@@ -3,7 +3,7 @@
 - **ALLURE V0.1.9** (`Leomgl/vestiaire-app@380fa6a24d45d1234aa45ff9a8dbcdeeecdbe3d4`) : suppression des anciens glyphes CSS redondants ; six icônes SVG canoniques, onglet actif accentué, navigation responsive conservée.
 - **BLOCKS 0.18.0 / icons@1.0.0**, commit `f49408c373b9715b177e4ba606bcc678f0774c08` : dépendance et hashes inchangés. STUDIO 0.3.0, données locales et photos Fits préservés.
 - Worker existant `allure-app`, version `41947af6-0caf-475c-bb7a-a8e9e5ff7e71` à 100 %, bundle identique au build GitHub, 32 tests locaux réussis. Aucun nouveau binding, stockage ou frais. Backup `backup/allure-before-nav-icons-fix-2026-11-27`.
-- Statut : déployé, recette tactile iPhone à confirmer. [FORGE #105](https://github.com/Leomgl/forge-app/issues/105).
+- Statut : validé par Léo le 27/11/2026, correctif clôturé. [FORGE #105](https://github.com/Leomgl/forge-app/issues/105).
 
 ---
 
