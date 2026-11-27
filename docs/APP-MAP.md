@@ -1,3 +1,12 @@
+## 27/11/2026 — ALLURE V0.2.0 : vestiaire et valises
+
+- **ALLURE V0.2.0** (`Leomgl/vestiaire-app@03103238b020facd98cb3bc6b7b1c63a27476a74`) : inventaire par catégories dépliables, recherche globale, fiche de consultation/édition, affectation multi-valises ; cartes photo/nom à cocher et progression de rangement.
+- Worker `allure-app`, version `d83e011c-8ef2-46f0-b68b-567bf8309c80`, déploiement `b2ee5e5d-073c-4278-a283-f949fdda79f1` à 100 %. Bundle distant identique ; 38 tests locaux réussis, CI GitHub en échec avant les étapes (#100).
+- BLOCKS 0.18.0 (`f49408c373b9715b177e4ba606bcc678f0774c08`), empreintes vérifiées, 19 routes. Pas de nouvelle dépendance ni de changement LINK ; stockage local IndexedDB, schéma `allure.state.v1`, images Fits privées, tenues et cache conservés. Séparation `itemIds` (prévu) / `packedIds` (rangé) sans migration.
+- Sauvegarde `backup/allure-before-wardrobe-packing-2026-11-27` ; recette visuelle iPhone attendue, [FORGE #106](https://github.com/Leomgl/forge-app/issues/106) en cours.
+
+---
+
 ## 27/11/2026 — ALLURE V0.1.9 : barre de navigation corrigée
 
 - **ALLURE V0.1.9** (`Leomgl/vestiaire-app@380fa6a24d45d1234aa45ff9a8dbcdeeecdbe3d4`) : suppression des anciens glyphes CSS redondants ; six icônes SVG canoniques, onglet actif accentué, navigation responsive conservée.
