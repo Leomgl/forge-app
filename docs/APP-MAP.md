@@ -1,3 +1,12 @@
+## 28/11/2026 — ALLURE V0.4.0 : carnet d'entretien
+
+- **ALLURE V0.4.0** ([PR #8](https://github.com/Leomgl/vestiaire-app/pull/8), main `330fd348769aa3c77ba551ece27647690e86e742`) : tableau des soins depuis accueil/inventaire, soins indépendants par pièce, fréquence libre, échéances, historique, conseils selon matière et guide fabricant.
+- BLOCKS 0.18.0 / Me notifier canonique : préférences locales uniquement, sans Push ; LINK serveur et SDK inchangés, aucun nouveau binding, D1, cron ou coût. Données de soins locales dans IndexedDB et export existant, import Fits non destructif.
+- Worker `allure-app` version `5c534ae3-d42e-4828-a4a0-4866fd4a9888`, déploiement `d6e2f6aa-bcbd-42d7-856a-a8e6964bbb3a` à 100 %, SHA-256 distant identique, 25 assets vérifiés. 64/64 tests locaux réussis. CI #46163314917 en échec avant étapes (#100) ; publication manuelle explicitement autorisée par Léo.
+- Backup `backup/allure-before-care-2026-11-28`, rollback V0.3.0 (exporter le carnet avant retour arrière après utilisation). Recette visuelle iPhone attendue : [FORGE #108](https://github.com/Leomgl/forge-app/issues/108). Pour #88, rebaser le candidat relations ALLURE sur V0.4.0 avant toute future publication afin de conserver le carnet.
+
+---
+
 ## 27/11/2026 — ALLURE × LINK : candidats + recette LABO 07
 
 - **LABO V0.12.3** déployée : [feuille 07 — ALLURE × LINK](https://laboratoire-app.q9pfwtztsc.workers.dev/), commit `3e569b9e6a16d30eb2ef03165174d8809966b93c`, Worker `048929ba-33e2-4b16-936a-167369e5e978`, déploiement `cca2b222-2f36-4dda-a58b-60cb1c7e16f1` à 100 %, 36 assets vérifiés, zéro binding, sauvegarde `backup/labo-before-allure-link-2026-11-27`. Contrats/SDK/UI canoniques candidats, transport fictif local sans accès au LINK de production.
