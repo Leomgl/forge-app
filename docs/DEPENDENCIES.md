@@ -1,3 +1,15 @@
+## 30/11/2026 — HOME V0.3.8 / CENTER V0.1.5 : correction du code d’association
+
+- Léo signale les boutons inactifs dans HOME. Cause confirmée : les boutons CENTER de la V0.3.7 n'étaient pas reliés au gestionnaire de clics. La vérification de statut pouvait aussi bloquer ou écraser une action.
+- HOME V0.3.8 branche les six actions via le gestionnaire réel ; état indépendant de la synchronisation du foyer, confirmation intégrée, erreurs visibles, champ de code sélectionnable et copie de secours. CENTER V0.1.5 ajoute Coller, normalise le code, conserve la saisie lors d'une erreur et permet de sauvegarder un jeton déjà revendiqué sans consommer à nouveau le code. Aucune réassociation LINK principale ou changement de données requis.
+- 12/12 tests (HOME et service : 5 ; CENTER : 7), dont clics du gestionnaire livré pendant une vérification, retour tardif ignoré, récupération d'une écriture IDB échouée. Workers HOME/CENTER publiés et vérifiés à 100 %, mêmes bindings/runtime. LINK Foyer, données, permissions et DB inchangés. Recette sur iPhone attendue. [FORGE #112](https://github.com/Leomgl/forge-app/issues/112).
+
+- CENTER main `6a9b5558637e2fabf1ebcd61a7aa5875f14a17ba`. Sources HOME exactes et test du clic sous `releases/home-center/0.3.8/home/`.
+- home-concept : `80ce51cc-dfb9-4b47-8700-6df9cf25d163`, déploiement `9c095349-7e87-4299-a97e-cdb430e993bc`, version précédente `7632209d-7357-4019-9099-2c16bdd8c497`.
+- center-app : `b440b586-303e-4419-87a3-5bdfcfff1a5c`, déploiement `aa029636-fe8e-4371-b941-402be447089d`, version précédente `29a0ad5e-b62d-4162-b2f2-bf5911fd05b3`.
+
+---
+
 ## 30/11/2026 — CENTER : CORTEX validé, flux HOME publié
 
 - Léo confirme CORTEX sur CENTER (pilote V0.1.3). HOME V0.3.7 → LINK Foyer → CENTER V0.1.4 publié en recette iPhone. LINK principal V0.16.8, RITUELS et CORTEX inchangés.
