@@ -1,3 +1,16 @@
+## 30/11/2026 — CENTER : pilote CORTEX publié, recette iPhone attendue
+
+- CENTER V0.1.3 / CORTEX V0.8.14 / LINK V0.16.8. Trois flux unidirectionnels, propriétaires CORTEX : `cortex-center-agenda` / `center_agenda` (trois prochains événements locaux, titres/dates), `cortex-center-reminders` / `center_reminders` (trois rappels haute priorité non terminés, titres/échéances), `cortex-center-trips` / `center_trips` (trois voyages en cours/à J+7, type et dates seulement). Pas de gaming importé, détails de voyage, contacts, budget, notes ni PHARMA. Titres d'agenda/rappels explicitement consentis et conservés en clair dans LINK.
+- Droits indépendants fermés par défaut ; aucune autorisation ou donnée personnelle manipulée pendant le déploiement. Résumé borné au jour local ; empreintes de publication uniquement dans CORTEX ; actualisation à l'ouverture, retour au premier plan, modification pertinente ou retour réseau, sans polling. Révocation invalide la révision du grant ; réautorisation attend une nouvelle publication. CENTER lecture seule, affichage dynamique ; accès web de secours explicite sur iOS. Les flux RITUELS existants restent inchangés.
+- Recette : actualiser LINK/CORTEX/CENTER, ouvrir LINK installé → Relations → CORTEX, préparer puis autoriser chaque flux souhaité avec Face ID, ouvrir CORTEX puis CENTER. Vérifier visibilité, données réelles, révocation indépendante et retour après édition. [FORGE #112](https://github.com/Leomgl/forge-app/issues/112).
+
+- Qualification : 230/230 tests Node (CORTEX 155, LINK 70, CENTER 5) ; bundles exacts vérifiés en production à 100 %. Réutilisation de `link_center_snapshots`, zéro migration ou binding ajouté. 25 bindings LINK identiques à l'ancienne version, DO inchangé. Les anciens déploiements et branches backup sont disponibles. Branche ALLURE LINK 0.17.0 en attente : devra être rebasée sur cette base, sans écraser le pilote.
+- cortex-app V0.8.14 : main `26fb418d3a6d03ba5fb3fff33f942380925067b3`, Worker `a99ca3df-5fcb-4f61-8ced-7bb11498bdc1`, déploiement `8b78fbaf-3070-4d97-b933-fa2fd659e21c`.
+- link-app V0.16.8 : main `a922bc616c62b2318e24c98ef500687bdbda50bf`, Worker `4fa16720-ebd6-413b-b99c-1b41605d56e3`, déploiement `a7fe7658-80bc-4cb8-9d8e-5cf300f2ba64`.
+- center-app V0.1.3 : main `06ea8921e73f718e8ec958433f3f3b9d0f47fe96`, Worker `08f1069e-bdd3-4050-b9ba-9760ae3746ec`, déploiement `511ee916-4493-4458-84e3-074a1d7d9890`.
+
+---
+
 ## 30/11/2026 — CENTER : pilote RITUELS validé sur iPhone
 
 - **CENTER V0.1.2 / LINK V0.16.7 / RITUELS V0.4.12** : Léo confirme le jumelage et le fonctionnement réel du premier résumé RITUELS. Correctif de reprise d'association validé. Autres flux non activés ; recette physique complémentaire de révocation et bascule horaire à réaliser. [FORGE #112](https://github.com/Leomgl/forge-app/issues/112).
