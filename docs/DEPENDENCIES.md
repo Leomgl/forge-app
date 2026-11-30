@@ -1,3 +1,23 @@
+## 30/11/2026 — Identité visuelle : collection Glass (8 PWA)
+
+- Les 8 logos validés ont été intégrés et publiés à 100 % : CORTEX argent, VAULT façade PS5, RITUELS champagne, REPÈRE émeraude, ALLURE bordeaux, RACK olive, HOME maison ivoire et CENTER améthyste.
+- PNG 180/192/512, manifeste, Apple Touch Icon, cache shell versionné ; données, droits, liens, photos, BLOCKS/LINK et infrastructure inchangés. HOME conserve le binding service HOUSEHOLD_LINK.
+- 8/8 candidats vérifiés localement (syntaxe et routes icônes) ; 8/8 bundles de production SHA-256 exacts, versions 100 %. CI complète non attestée. Recette réelle écran d'accueil iPhone attendue ; ne pas désinstaller les PWA sans export des données locales.
+- Sauvegardes `backup/before-glass-icons-2026-11-30`. [FORGE #120](https://github.com/Leomgl/forge-app/issues/120) en recette.
+
+| App | Version | Source | Worker actif (100 %) | Rollback Worker |
+|---|---|---|---|---|
+| CORTEX | V0.9.2 | `Cortex-app@21c77c6dfee752dc8dc136f326d6acf5f6dc7270` | `0360b848-7523-4a6f-a2ce-f4d7b37d1e5c` | `bd81d551-c0fa-4219-95b7-7cefdcb6960b` |
+| VAULT | V0.6.2 | `games-app@4871d564bde2c5091373b06104517e9e64c97a53` | `33b03b9f-b847-4e3a-83de-e03e888c7636` | `d6f0ec29-6789-4fda-bc32-164dab20153f` |
+| RITUELS | V0.4.13 | `rituels-app@9a71345449e0f881a29337a8c1cc23251667e48c` | `e3d859d2-05bb-4443-a213-d99c57e40474` | `ccb4e254-6548-4a15-9e1e-5df9db422c1a` |
+| REPÈRE | V0.7.2 | `stocker-app@54fadd840f2f4b25a491087cef44aacbc9b06362` | `76d79fbb-c9a6-42c6-9720-a9eb6bd047d8` | `c280c3fe-140c-48d5-b670-e30d8f8a06d5` |
+| ALLURE | V0.14.1 | `vestiaire-app@d4bf6d929cc9a956f39210c5980931c838389807` | `5868cd9f-1aa6-4cc8-8e76-3e56bc187078` | `181c05e7-000f-451c-bf3e-3a6ff80e9081` |
+| RACK | V0.5.6 | `airsoft-app@35bb1a3180b9003f30a947e22c6100aa49df6795` | `62d74499-18f3-4a38-9d61-e67caabd548e` | `6096375a-727a-45dc-bc65-56bcc1d89937` |
+| HOME | V0.3.9 | `forge-app@f82da79f96f76d24dfbb106c5ed158616991b3e2` | `0c6cf0e8-3c97-423a-ac8c-c74e86374a5d` | `80ce51cc-dfb9-4b47-8700-6df9cf25d163` |
+| CENTER | V0.1.7 | `center-app@f1c3440ed8fad36a0606e331b47e75dee5b7ddad` | `5dc50c12-4d5e-4bf8-9f84-a65b86acdceb` | `9821bb0a-c106-425b-a617-18152bd89eb4` |
+
+---
+
 ## 30/11/2026 — CENTER : VAULT publié
 - HOME : Léo confirme l'association après le correctif V0.3.8 / V0.1.5. RITUELS et CORTEX déjà validés ; vérification détaillée des compteurs HOME et révocation indépendante reste à faire.
 - CENTER V0.1.6 / VAULT V0.6.1 / LINK V0.17.1 : deux flux unidirectionnels indépendants, `vault-center-passes / center_passes` (maximum trois passes achetés non terminés sous J+7 : jeu, saison et date de fin) et `vault-center-gaming / center_gaming` (maximum trois événements en cours ou à J+7 : titre et dates). Résumé du jour local conservé en clair dans LINK après opt-in ; aucun identifiant, progression, lieu, note, prix, bibliothèque ni alerte. Les événements réels ne dupliquent pas les fins de saison générées par l'accueil VAULT.
