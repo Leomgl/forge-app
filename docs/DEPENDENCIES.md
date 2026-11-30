@@ -1,3 +1,9 @@
+## 30/11/2026 — CENTER V0.1.2, correctif d'association LINK
+
+- CENTER main `75297114d0c51d11d241796c2bf2342f538a5824` ; version `006b6ef3-c2cb-41a8-928c-68856a22ad72`, déploiement `928e75bf-7ad9-4b0d-8f9d-cf9019dc234c` 100 %, Worker exact, SHA-256 `cf208d7ae0f435891c20cc5725545dc94fe338d82d71abeb5e09b5f1da1c37cf`. 4/4 tests Node, including reprise d'identité avec DOM/IDB simulés. Rattrapage au premier plan, délais bornés, transaction atomique, aucune modification LINK/RITUELS/permissions. Recette iPhone attendue. [FORGE #112](https://github.com/Leomgl/forge-app/issues/112).
+
+---
+
 ## 30/11/2026 — CENTER V0.1.1 / LINK V0.16.7 / RITUELS V0.4.12
 
 - LINK main `8d94c98860dde489f3e777cebdbd26aeba18e3bc`, version `f1fb814e-8718-43f4-8452-b515b4cb7a64` à 100 % (déploiement `5e4dc271-ceaf-49df-b16b-3ce0ca460fa5`), 43 modules vérifiés exacts, 69 tests/69 et contrôles UI/syntaxe OK, 25 bindings identiques à V0.16.6, migration DO existante inchangée. Migration additive D1 0013 dans HUB_DB, aucune ligne/grant actif, sauvegarde Time Travel. Contrat `rituels-center-routine / routine_summary` opt-in, indépendant de Cortex. Pas de nouveau cron/DB, pas de polling, pas de transfert sans consentement. Rollback version `9b0b49b7-2edb-4254-83e8-664171246d6a`.
