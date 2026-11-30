@@ -1,3 +1,9 @@
+## 30/11/2026 — CENTER : pilote RITUELS validé sur iPhone
+
+- **CENTER V0.1.2 / LINK V0.16.7 / RITUELS V0.4.12** : Léo confirme le jumelage et le fonctionnement réel du premier résumé RITUELS. Correctif de reprise d'association validé. Autres flux non activés ; recette physique complémentaire de révocation et bascule horaire à réaliser. [FORGE #112](https://github.com/Leomgl/forge-app/issues/112).
+
+---
+
 ## 30/11/2026 — CENTER V0.1.2, correctif d'association LINK
 
 - CENTER main `75297114d0c51d11d241796c2bf2342f538a5824` ; version `006b6ef3-c2cb-41a8-928c-68856a22ad72`, déploiement `928e75bf-7ad9-4b0d-8f9d-cf9019dc234c` 100 %, Worker exact, SHA-256 `cf208d7ae0f435891c20cc5725545dc94fe338d82d71abeb5e09b5f1da1c37cf`. 4/4 tests Node, including reprise d'identité avec DOM/IDB simulés. Rattrapage au premier plan, délais bornés, transaction atomique, aucune modification LINK/RITUELS/permissions. Recette iPhone attendue. [FORGE #112](https://github.com/Leomgl/forge-app/issues/112).
