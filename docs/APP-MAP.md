@@ -1,3 +1,10 @@
+## 30/11/2026 — CENTER V0.1.0 · PWA autonome en recette
+
+- **CENTER** ([ouvrir](https://center-app.q9pfwtztsc.workers.dev/), [repo](https://github.com/Leomgl/center-app), commit `a2763fa97ff0a7bdfd1528d458e0f82190d142e7`) : appId `center`, Accueil contextuel GLANCE, Apps (7 liens racines vérifiés), Réglages BLOCKS. Déployée en prévisualisation autonome, aucun jeu fictif, aucun résumé durable, cache du shell seulement, aucune autorisation ou liaison réelle active. Aucun nouveau D1 / cron / Push. Worker `center-app` zéro binding. Recette physique iPhone encore attendue.
+- GLANCE 0.1.1 validé par Léo dans LABO ; LABO V0.12.5 publié. Premier flux prévu RITUELS → LINK → CENTER : résumés du jour opt-in, candidats LINK V0.16.7 et RITUELS V0.4.12 en branches séparées. Révocation explicite dans LINK, pas d'activation automatique. [FORGE #112](https://github.com/Leomgl/forge-app/issues/112).
+
+---
+
 ## 30/11/2026 — CENTER · GLANCE (qualification initiale)
 
 - **CENTER** (appId envisagé `center`, repo `center-app` à créer après recette) : cockpit de consultation contextuel, sans création/édition métier ; Accueil, Apps, Réglages, liens vers PWA source. DA premium neutre/compacte, accent par app. Aucun nouveau Worker, D1 ou Push. Préférences locales seulement ; aucun stockage durable des résumés sensibles prévu. Contrats de lecture LINK et vraies routes à qualifier séparément, consentement explicite par source/scope.
