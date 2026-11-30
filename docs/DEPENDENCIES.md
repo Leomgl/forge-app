@@ -1,3 +1,12 @@
+## 30/11/2026 — GLANCE 0.1.1 / LABO V0.12.4 (CENTER)
+
+- **BLOCKS 0.19.1 / GLANCE 0.1.1**, `dd93d36b9ba78fdd58099c5f543a4a8d4c7b3df6`, `blocks.glance.v1`, depends icons/styles. Réutilisation canonique, routes clés mappées par l'hôte, validation date et origine, modes dynamic/always/off, disponibilité, urgence et tri ; aucun stockage/réseau. Registre en testing, LABO seul consommateur. Backup `backup/before-glance-2026-11-30`.
+- **LABO V0.12.4**, `9450236b52d18b90a688e5ad70d659c1756e1de4`, 39 assets épinglés et comparés ; smoke complet et test ALLURE existant OK, 9 tests moteur GLANCE et montage DOM compilé/interaction OK. Vérification navigateur Chromium impossible dans l'environnement (binaire absent) ; recette iPhone non effectuée.
+- Worker `laboratoire-app`, version `1d2ef972-fafb-4a04-b9ec-fe0ad17d263d`, déploiement `bb444f33-93bf-4429-9f9e-490f6f73504a` à 100 %, bundle distant exact (SHA-256 local `985396a58d8057d8b4da973d4e575f950223a51cceecdfc0e479743aae7a0c66`), zéro binding, rollback Worker `048929ba-33e2-4b16-936a-167369e5e978`, branche `backup/before-glance-2026-11-30`.
+- Aucun changement à LINK ou aux apps sources. CENTER n'a pas encore de repo/PWA indépendante. Prochain lot après qualification physique : identité CENTER, contrats de résumés opt-in séparés, adaptateurs source et deep links validés. [FORGE #112](https://github.com/Leomgl/forge-app/issues/112).
+
+---
+
 ## 28/11/2026 — ALLURE V0.4.0 : carnet d'entretien
 
 - **ALLURE V0.4.0** ([PR #8](https://github.com/Leomgl/vestiaire-app/pull/8), main `330fd348769aa3c77ba551ece27647690e86e742`) : tableau des soins depuis accueil/inventaire, soins indépendants par pièce, fréquence libre, échéances, historique, conseils selon matière et guide fabricant.
