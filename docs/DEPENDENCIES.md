@@ -1,3 +1,18 @@
+## 30/11/2026 — CENTER : CORTEX validé, flux HOME publié
+
+- Léo confirme CORTEX sur CENTER (pilote V0.1.3). HOME V0.3.7 → LINK Foyer → CENTER V0.1.4 publié en recette iPhone. LINK principal V0.16.8, RITUELS et CORTEX inchangés.
+- HOME suit un chemin distinct du Hub LINK : son service `link-households` possède l’authentification membre et les données du foyer. Appairage explicite depuis HOME → profil → CENTER · Aperçu, code aléatoire 192 bits à usage unique, 10 min. CENTER → Réglages → Connexion HOME ; credential lecture seule séparé en IndexedDB, jamais dans l’URL. Un accès par membre, révocation indépendante ; expiration/fin de session HOME invalide l’accès. Aucun droit ouvert à la publication.
+- Agrégats uniquement : nombre de tâches restantes, dues aujourd'hui, en retard ; projets en cours et à prévoir. Pas de titres, noms, identifiants, notes, stocks, courses, budget, pièces, liens ou propositions. Projection de répétitions sans mutation. Lecture de la source D1 au premier plan/reprise/actualisation ; pas de polling, copie, cache de données ou écriture métier, pas de nouveau Worker/binding/DO/D1. Table additive `household_center_access` dans la base foyer existante. Résumé masqué hors ligne et après révocation.
+- Recette : actualiser HOME et CENTER, générer/copier un code depuis le profil HOME installé, le coller dans CENTER → Réglages → Connexion HOME, ouvrir l’accueil. Vérifier changement des comptes après action de l'autre membre, expiration/révocation indépendante et maintien des autres flux. [FORGE #112](https://github.com/Leomgl/forge-app/issues/112).
+
+- Tests : 10/10 (7 CENTER, 3 HOME/LINK Foyer, dont SQLite et DOM/IndexedDB simulés). Version et bundles exacts, CORS limité à CENTER, preflight 204, lecture sans token 401, pair/status sans session 401. Bindings et runtime/migration DO à l'identique. Aucun accès aux données personnelles pendant la publication.
+- CENTER main `b06bcc0509e8f94b0c635b2dc60f2fce60aec7c7`. Sources HOME et LINK Foyer archivées dans `releases/home-center/0.3.7` (HOME ne dispose pas d’un dépôt dédié accessible).
+- home-concept: version Worker `7632209d-7357-4019-9099-2c16bdd8c497`, déploiement `00df7523-8863-4f7c-822e-d03d3323bca5` (100 %), version précédente `e512e507-8de9-473f-8111-7b5a776ff2aa`.
+- link-households: version Worker `2e725a19-cd23-450f-84ab-8723bb306a7b`, déploiement `6a8a6b7f-4e84-438f-b59b-2b19baf6a300` (100 %), version précédente `6de7d2de-eec7-43e0-a380-c25487d382a0`.
+- center-app: version Worker `29a0ad5e-b62d-4162-b2f2-bf5911fd05b3`, déploiement `ee29dcbb-323a-4387-a7e7-c9e2c4c12466` (100 %), version précédente `08f1069e-bdd3-4050-b9ba-9760ae3746ec`.
+
+---
+
 ## 30/11/2026 — ALLURE V0.7.1 : identité « Vestiaire privé »
 
 - Refonte visuelle V0.7.0 puis finition V0.7.1 (flèches CSS et monogramme stable). Signature ALLURE, accueil compact avec compteurs réels cliquables, sélection parmi les tenues enregistrées, familles, inventaire trois colonnes, tenues, valises, entretien, fiches et réglages harmonisés. Navigation à cinq onglets. 11 thèmes, mode clair/sombre et densités préservés. Aucune modification du stockage, photos, import Fits, anciennes compositions ni droits LINK ; STUDIO reste retiré.

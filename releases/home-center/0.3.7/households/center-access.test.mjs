@@ -1,0 +1,52 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {DatabaseSync} from "node:sqlite";
+import {readFileSync} from "node:fs";
+import {createHash} from "node:crypto";
+import worker from "./worker.mjs";
+import {projectHome} from "./center-access.mjs";
+const HOME="https://home-concept.q9pfwtztsc.workers.dev",CENTER="https://center-app.q9pfwtztsc.workers.dev";
+const day=new Date().toISOString().slice(0,10),yesterday=new Date(Date.now()-86400000).toISOString().slice(0,10),tomorrow=new Date(Date.now()+86400000).toISOString().slice(0,10);
+const data={tasks:[{id:"private-task",title:"secret",who:"0",due:yesterday,done:false},{title:"today",due:day,done:false},{title:"future",due:tomorrow,done:false},{title:"done",due:day,done:true},{title:"recurring",due:yesterday,done:true,repeat:1,completedAt:yesterday}],projects:[{title:"secret",status:"En cours",estimatedPrice:99},{status:"À prévoir"},{status:"Terminé"}],house:"private",rooms:[],budget:[{amount:200}],shopping:[],stocks:[]};
+test("HOME minimal projection includes virtual recurring occurrences, counts only",()=>{
+ const value=projectHome(data,day);assert.deepEqual(value,{schema:"link.household.center.v1",day,tasks:{total:4,today:2,overdue:1},projects:{active:1,planned:1}});
+ assert.doesNotMatch(JSON.stringify(value),/private|secret|amount|title|who|price/);
+});
+test("private per-member one-time pairing; live read, no write, no cross-member revoke; expiry and session cascade",async()=>{
+ const sql=new DatabaseSync(":memory:");sql.exec("PRAGMA foreign_keys=ON; CREATE TABLE household(id TEXT PRIMARY KEY,data TEXT); CREATE TABLE members(id TEXT PRIMARY KEY,household_id TEXT NOT NULL REFERENCES household(id),slot INTEGER,name TEXT); CREATE TABLE sessions(hash TEXT PRIMARY KEY,member_id TEXT NOT NULL REFERENCES members(id),expires INTEGER NOT NULL);");sql.exec(readFileSync(new URL("./0001_center_access.sql",import.meta.url),"utf8"));
+ const db={prepare(q){const st=sql.prepare(q);const bind=args=>({first:async()=>st.get(...args)||null,run:async()=>({meta:{changes:st.run(...args).changes}}),bind:(...next)=>bind(next)});return bind([]);}};
+ const digest=s=>createHash("sha256").update(s).digest("hex"),sessions=["a".repeat(48),"b".repeat(48)],expires=Date.now()+86400000;
+ sql.prepare("INSERT INTO household VALUES(?,?)").run("h",JSON.stringify(data));
+ for(let i=0;i<2;i++){sql.prepare("INSERT INTO members VALUES(?,?,?,?)").run("m"+i,"h",i,"Person "+i);sql.prepare("INSERT INTO sessions VALUES(?,?,?)").run(digest(sessions[i]),"m"+i,expires);}
+ const env={HOUSEHOLD_DB:db};
+ const call=async(action,{origin=HOME,session,credential,body,method=body?"POST":"GET",query=""}={})=>{
+  const headers={Origin:origin,...(session?{Cookie:"__Host-homeSession="+session}:{}),...(credential?{Authorization:"Bearer "+credential}:{}),...(body?{"Content-Type":"application/json"}:{})};
+  const r=await worker.fetch(new Request(HOME+"/api/household/"+action+query,{method,headers,...(body?{body:JSON.stringify(body)}:{})}),env);
+  return {status:r.status,headers:r.headers,value:r.status===204?null:await r.json()};
+ };
+ const member=(action,i)=>call(action,{session:sessions[i],body:{}});
+ const claim=code=>call("centerclaim",{origin:CENTER,body:{code}});
+ const read=credential=>call("centerread",{origin:CENTER,credential,query:"?day="+day});
+ assert.equal((await call("centerpair",{body:{}})).status,401);
+ assert.equal((await call("centerclaim",{origin:HOME,body:{code:"a".repeat(48)}})).status,403);
+ assert.equal((await call("centerread",{origin:"https://evil.test",method:"OPTIONS"})).status,403);
+ const preflight=await call("centerread",{origin:CENTER,method:"OPTIONS"});assert.equal(preflight.status,204);assert.equal(preflight.headers.get("Access-Control-Allow-Origin"),CENTER);
+ const first=(await member("centerpair",0)).value;assert.match(first.code,/^[a-f0-9]{48}$/);
+ assert.equal((await member("centerstatus",0)).value.state,"pending");
+ assert.equal((await member("centerstatus",1)).value.state,"none");
+ const accepted=await claim(first.code);assert.equal(accepted.status,200);const a=accepted.value.credential;assert.notEqual(a,first.code);
+ assert.equal((await claim(first.code)).status,401);
+ assert.equal((await member("centerstatus",0)).value.state,"paired");
+ const firstRead=await read(a);assert.deepEqual(firstRead.value,projectHome(data,day));assert.equal(firstRead.headers.get("Cache-Control"),"no-store, private");
+ assert.equal((await call("mutate",{origin:CENTER,credential:a,body:{}})).status,403);
+ assert.equal((await call("status",{credential:a,body:{}})).status,401);
+ assert.equal((await call("centerread",{origin:CENTER,session:sessions[0],query:"?day="+day})).status,401);
+ const changed=structuredClone(data);changed.tasks[0].done=true;sql.prepare("UPDATE household SET data=? WHERE id='h'").run(JSON.stringify(changed));assert.equal((await read(a)).value.tasks.overdue,0);
+ const second=await member("centerpair",1),b=(await claim(second.value.code)).value.credential;assert.equal((await read(b)).status,200);
+ await member("centerrevoke",1);assert.equal((await read(b)).status,401);assert.equal((await read(a)).status,200);
+ const newPair=await member("centerpair",0);assert.equal((await read(a)).status,401);
+ sql.prepare("UPDATE household_center_access SET pairing_expires=? WHERE member_id='m0'").run(Date.now()-1);assert.equal((await claim(newPair.value.code)).status,401);
+ const c=(await claim((await member("centerpair",0)).value.code)).value.credential;assert.equal((await read(c)).status,200);
+ sql.prepare("DELETE FROM sessions WHERE hash=?").run(digest(sessions[0]));assert.equal((await read(c)).status,401);assert.equal(sql.prepare("SELECT COUNT(*) AS n FROM household_center_access").get().n,0);
+ sql.close();
+});

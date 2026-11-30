@@ -1,3 +1,12 @@
+## 30/11/2026 — CENTER : CORTEX validé, flux HOME publié
+
+- Léo confirme CORTEX sur CENTER (pilote V0.1.3). HOME V0.3.7 → LINK Foyer → CENTER V0.1.4 publié en recette iPhone. LINK principal V0.16.8, RITUELS et CORTEX inchangés.
+- HOME suit un chemin distinct du Hub LINK : son service `link-households` possède l’authentification membre et les données du foyer. Appairage explicite depuis HOME → profil → CENTER · Aperçu, code aléatoire 192 bits à usage unique, 10 min. CENTER → Réglages → Connexion HOME ; credential lecture seule séparé en IndexedDB, jamais dans l’URL. Un accès par membre, révocation indépendante ; expiration/fin de session HOME invalide l’accès. Aucun droit ouvert à la publication.
+- Agrégats uniquement : nombre de tâches restantes, dues aujourd'hui, en retard ; projets en cours et à prévoir. Pas de titres, noms, identifiants, notes, stocks, courses, budget, pièces, liens ou propositions. Projection de répétitions sans mutation. Lecture de la source D1 au premier plan/reprise/actualisation ; pas de polling, copie, cache de données ou écriture métier, pas de nouveau Worker/binding/DO/D1. Table additive `household_center_access` dans la base foyer existante. Résumé masqué hors ligne et après révocation.
+- Recette : actualiser HOME et CENTER, générer/copier un code depuis le profil HOME installé, le coller dans CENTER → Réglages → Connexion HOME, ouvrir l’accueil. Vérifier changement des comptes après action de l'autre membre, expiration/révocation indépendante et maintien des autres flux. [FORGE #112](https://github.com/Leomgl/forge-app/issues/112).
+
+---
+
 ## 30/11/2026 — ALLURE V0.7.1 : identité « Vestiaire privé »
 
 - Refonte visuelle V0.7.0 puis finition V0.7.1 (flèches CSS et monogramme stable). Signature ALLURE, accueil compact avec compteurs réels cliquables, sélection parmi les tenues enregistrées, familles, inventaire trois colonnes, tenues, valises, entretien, fiches et réglages harmonisés. Navigation à cinq onglets. 11 thèmes, mode clair/sombre et densités préservés. Aucune modification du stockage, photos, import Fits, anciennes compositions ni droits LINK ; STUDIO reste retiré.
