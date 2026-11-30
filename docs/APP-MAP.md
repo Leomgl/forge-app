@@ -1,3 +1,10 @@
+## 30/11/2026 — CENTER · GLANCE (qualification initiale)
+
+- **CENTER** (appId envisagé `center`, repo `center-app` à créer après recette) : cockpit de consultation contextuel, sans création/édition métier ; Accueil, Apps, Réglages, liens vers PWA source. DA premium neutre/compacte, accent par app. Aucun nouveau Worker, D1 ou Push. Préférences locales seulement ; aucun stockage durable des résumés sensibles prévu. Contrats de lecture LINK et vraies routes à qualifier séparément, consentement explicite par source/scope.
+- **LABO V0.12.4** : [feuille 08 — GLANCE · CENTER](https://laboratoire-app.q9pfwtztsc.workers.dev/) en recette, données fictives et destinations simulées : Auto/Matin/Journée/Soir, urgences/expiration, voyage, modes d'affichage, Apps et Réglages. [FORGE #112](https://github.com/Leomgl/forge-app/issues/112). Les autres feuilles, LINK et données métier sont inchangés. Aucune intégration de production avant recette iPhone.
+
+---
+
 ## 28/11/2026 — ALLURE V0.4.0 : carnet d'entretien
 
 - **ALLURE V0.4.0** ([PR #8](https://github.com/Leomgl/vestiaire-app/pull/8), main `330fd348769aa3c77ba551ece27647690e86e742`) : tableau des soins depuis accueil/inventaire, soins indépendants par pièce, fréquence libre, échéances, historique, conseils selon matière et guide fabricant.
