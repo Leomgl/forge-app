@@ -1,3 +1,11 @@
+## 30/11/2026 — ALLURE V0.6.0 : retrait de STUDIO, première étape refonte DA
+
+- Éditeur STUDIO supprimé de la navigation, actions de création/édition et bundle JavaScript. Cinq onglets (Accueil, Tenues, Inventaire, Valise, Réglages), CTA Accueil vers garde-robe. Tenues existantes (calques et fonds inclus), données Fits, valises, entretien et export local conservés ; lecture des anciennes compositions sans éditeur.
+- [PR #10](https://github.com/Leomgl/vestiaire-app/pull/10) fusionnée, main `3cc32ab6eff408e6f95adf4f299f36b9dc432b15`. Worker `allure-app` version `af80c724-d254-4c05-a260-e7c59d732e38`, déploiement `e96e6359-7af5-4b94-b383-8b1d4c5fc8e6` à 100 %, bundle propre, 24/24 ressources production identiques, ancienne route `/blocks/studio.mjs` répond 404. 70/70 tests locaux, CI #46454796464 en échec avant exécution (incident #100), recette iPhone attendue.
+- BLOCKS 0.18.0 et LINK SDK inchangés ; retrait de la dépendance JS STUDIO, CSS canonique des anciens aperçus conservé en compatibilité (preview_only_routes). Aucune modification RACK/BLOCKS source, LINK, schéma IndexedDB, photos, bindings (0) ou infrastructure. Backup `backup/allure-before-studio-removal-2026-11-30`, rollback V0.5.0 Worker `136e94cd-6c94-4b3f-ba3d-696078ed8a65`. [FORGE #115](https://github.com/Leomgl/forge-app/issues/115) ; nouvelle DA complète à cadrer séparément.
+
+---
+
 ## 30/11/2026 — ALLURE V0.5.0 : garde-robe par familles
 
 - [ALLURE](https://allure-app.q9pfwtztsc.workers.dev/) : six familles visuelles, autres pièces si besoin, compteurs et miniatures de pièces locales ; sous-catégories existantes, grille 3 colonnes, accès toutes pièces et recherche globale FR/EN. Réinitialisation de la navigation par l'onglet Inventaire ; valises et entretien conservés.
