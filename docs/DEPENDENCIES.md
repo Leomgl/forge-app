@@ -1,3 +1,11 @@
+## 30/11/2026 — CENTER V0.1.0 / GLANCE validé / pilote LINK isolé
+
+- **BLOCKS** 0.19.1 / GLANCE 0.1.1 validé : `fe1a7cfc122dca09e0e2296017f7fb9b547e687b`. LABO V0.12.5 `2c883437d8a29fd3038409e8b67264b74e0abe71` ; version Worker `b19b3128-8dee-42d2-a678-cf4e444f7fb3` à 100 %.
+- **CENTER V0.1.0** `a2763fa97ff0a7bdfd1528d458e0f82190d142e7` : canonical BLOCKS pin ci-dessus, LINK SDK pin `70eadb176e59120270a1eab4ee663d4b262fab16`. Contrôles SHA-256/graphes d'import et de cache, 25 assets, 3 tests Node, Chromium mobile 393px navigation et clair/sombre OK. Worker `center-app` version `0791ecb1-97bb-41f0-b7e0-857345a3c10f`, déploiement `6fbb480a-fe99-4f76-b96f-6fb514cf1fb8` à 100 %, bundle distant exact SHA-256 `4e5579fd668979a5ab94e86823c3d89bf01979322a0fed0c8c060133bc10ee9f`, zéro binding. Pas de données fictives ni de persistance métier côté CENTER. Le pilote est désactivé en production (`PILOT_READY=false`).
+- **LINK V0.16.7 candidat** : `feature/center-pilot-2026-11-30`, `70eadb176e59120270a1eab4ee663d4b262fab16`. Contrat `rituels-center-routine/routine_summary` distinct, routes `/api/v2/center/routine/{permission,snapshot,current}`, identité, droit/révision, révocation atomique. SQL 0013 (HUB_DB existante) non appliqué. Tests ciblés SQLite/SDK OK. **RITUELS V0.4.12 candidat** : même branche, `b44e4185620f271dad5d13f10754de48603640d0` ; agrégat existant et publication événementielle opt-in. Aucun autre changement de production. Recette physique et qualification pilotée avant migration et activation. [FORGE #112](https://github.com/Leomgl/forge-app/issues/112).
+
+---
+
 ## 30/11/2026 — GLANCE 0.1.1 / LABO V0.12.4 (CENTER)
 
 - **BLOCKS 0.19.1 / GLANCE 0.1.1**, `dd93d36b9ba78fdd58099c5f543a4a8d4c7b3df6`, `blocks.glance.v1`, depends icons/styles. Réutilisation canonique, routes clés mappées par l'hôte, validation date et origine, modes dynamic/always/off, disponibilité, urgence et tri ; aucun stockage/réseau. Registre en testing, LABO seul consommateur. Backup `backup/before-glance-2026-11-30`.
