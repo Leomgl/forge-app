@@ -1,3 +1,11 @@
+## 30/11/2026 — CENTER V0.1.1 · pilote RITUELS en recette réelle
+
+- CENTER V0.1.1 ([PWA](https://center-app.q9pfwtztsc.workers.dev/)) : premier flux RITUELS → LINK → CENTER, résumés quotidiens uniquement après autorisation distincte. LINK V0.16.7 et RITUELS V0.4.12 publiés ; aucune permission ouverte lors du déploiement. Recette Face ID et données réelles sur l'iPhone de Léo attendue.
+- Navigation : limitation iOS hors scope documentée par [Apple](https://developer.apple.com/videos/play/wwdc2023/10120/). Accès web de secours explicite ; pour retrouver les stockages locaux, l'utilisateur ouvre les PWA installées par leurs icônes. Aucun partage de données ni proxy ajouté pour forcer la navigation.
+- [FORGE #112](https://github.com/Leomgl/forge-app/issues/112) — suivi, versions, tests et rollback.
+
+---
+
 ## 30/11/2026 — CENTER V0.1.0 · PWA autonome en recette
 
 - **CENTER** ([ouvrir](https://center-app.q9pfwtztsc.workers.dev/), [repo](https://github.com/Leomgl/center-app), commit `a2763fa97ff0a7bdfd1528d458e0f82190d142e7`) : appId `center`, Accueil contextuel GLANCE, Apps (7 liens racines vérifiés), Réglages BLOCKS. Déployée en prévisualisation autonome, aucun jeu fictif, aucun résumé durable, cache du shell seulement, aucune autorisation ou liaison réelle active. Aucun nouveau D1 / cron / Push. Worker `center-app` zéro binding. Recette physique iPhone encore attendue.
