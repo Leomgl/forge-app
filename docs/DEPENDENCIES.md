@@ -1,3 +1,12 @@
+## 30/11/2026 — CENTER V0.1.1 / LINK V0.16.7 / RITUELS V0.4.12
+
+- LINK main `8d94c98860dde489f3e777cebdbd26aeba18e3bc`, version `f1fb814e-8718-43f4-8452-b515b4cb7a64` à 100 % (déploiement `5e4dc271-ceaf-49df-b16b-3ce0ca460fa5`), 43 modules vérifiés exacts, 69 tests/69 et contrôles UI/syntaxe OK, 25 bindings identiques à V0.16.6, migration DO existante inchangée. Migration additive D1 0013 dans HUB_DB, aucune ligne/grant actif, sauvegarde Time Travel. Contrat `rituels-center-routine / routine_summary` opt-in, indépendant de Cortex. Pas de nouveau cron/DB, pas de polling, pas de transfert sans consentement. Rollback version `9b0b49b7-2edb-4254-83e8-664171246d6a`.
+- RITUELS main `8cd00a422e23b912c752d63a729b10ebe4d26e53`, version `ccb4e254-6548-4a15-9e1e-5df9db422c1a`, déploiement `5b533696-da49-4a00-8689-f5c59180b26a` 100 %, 66/66 tests, 26 routes (13 dépendances exactes), SHA-256 `bb449da713e6873edbb0ce2172345b3d2813e0dd93bf21e4565ccaca5ef19131`, zéro binding. Rollback `2c80f352-7855-493f-8857-bcfe172db3a4`.
+- CENTER main `f3085858532453089302b787887b6ae150afe8c8`, version `4e806406-8dbe-4a6f-bb58-a25368d59d36` déploiement `8d159d7e-79fc-486f-a8fe-eae6fcc38ddd` 100 %, 25 assets, SHA-256 `456b9c520f7e5b8b57da03d09850075da10588ec766ba546765c56ed5aedd27a`, zéro binding. 3 tests Node + navigateur mobile d'intégration simulée (consentement, refus, révocation, navigation) OK ; recette réelle sur iPhone à faire. BLOCKS 0.19.1 pin inchangé ; LINK SDK pin V0.16.7, empreintes identiques. Aucun résumé durable. Rollback `0791ecb1-97bb-41f0-b7e0-857345a3c10f`.
+- Sauvegardes `backup/before-center-pilot-2026-11-30` sur les trois repos. Toute autre branche LINK doit être rebasée avant déploiement pour ne pas perdre les relations CENTER. [FORGE #112](https://github.com/Leomgl/forge-app/issues/112). Observabilité : configuration et quotas existants préservés (LINK observability non configurée, pas de changement/logs supplémentaires dans ce lot).
+
+---
+
 ## 30/11/2026 — CENTER V0.1.0 / GLANCE validé / pilote LINK isolé
 
 - **BLOCKS** 0.19.1 / GLANCE 0.1.1 validé : `fe1a7cfc122dca09e0e2296017f7fb9b547e687b`. LABO V0.12.5 `2c883437d8a29fd3038409e8b67264b74e0abe71` ; version Worker `b19b3128-8dee-42d2-a678-cf4e444f7fb3` à 100 %.
