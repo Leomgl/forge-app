@@ -1,3 +1,11 @@
+## 30/11/2026 — ALLURE V0.5.0 : garde-robe par familles
+
+- [ALLURE](https://allure-app.q9pfwtztsc.workers.dev/) : six familles visuelles, autres pièces si besoin, compteurs et miniatures de pièces locales ; sous-catégories existantes, grille 3 colonnes, accès toutes pièces et recherche globale FR/EN. Réinitialisation de la navigation par l'onglet Inventaire ; valises et entretien conservés.
+- [PR #9](https://github.com/Leomgl/vestiaire-app/pull/9) fusionnée, main `252cb35256404c3968486a61f53d047a5068839e`. Worker `allure-app`, version `136e94cd-6c94-4b3f-ba3d-696078ed8a65`, déploiement `f9d9d902-9764-42c7-83b3-e973414e0b21` à 100 %, bundle distant identique, `/version.json` V0.5.0 confirmé. 70/70 tests locaux, dont parcours DOM simulé ; CI #46449563401 en échec avant toute étape (incident #100). Navigateur local non exécutable ; recette physique iPhone attendue.
+- BLOCKS 0.18.0 (`f49408c373b9715b177e4ba606bcc678f0774c08`) et LINK SDK (`221eac90471cb8d7f7da32406b993c01e168329c`) inchangés, hashes vérifiés. Aucun changement de schéma IndexedDB, références Fits/STUDIO, cache photos, bindings (0), ou nouvelle infrastructure. Backup `backup/allure-before-wardrobe-families-2026-11-30`, rollback Worker V0.4.0 `5c534ae3-d42e-4828-a4a0-4866fd4a9888`. Rebaser les candidats relations ALLURE avant leur prochaine diffusion. [FORGE #114](https://github.com/Leomgl/forge-app/issues/114).
+
+---
+
 ## 30/11/2026 — CENTER : pilote CORTEX publié, recette iPhone attendue
 
 - CENTER V0.1.3 / CORTEX V0.8.14 / LINK V0.16.8. Trois flux unidirectionnels, propriétaires CORTEX : `cortex-center-agenda` / `center_agenda` (trois prochains événements locaux, titres/dates), `cortex-center-reminders` / `center_reminders` (trois rappels haute priorité non terminés, titres/échéances), `cortex-center-trips` / `center_trips` (trois voyages en cours/à J+7, type et dates seulement). Pas de gaming importé, détails de voyage, contacts, budget, notes ni PHARMA. Titres d'agenda/rappels explicitement consentis et conservés en clair dans LINK.
