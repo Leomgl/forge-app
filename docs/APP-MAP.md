@@ -1,3 +1,8 @@
+## 01/12/2026 — ALLURE V0.22.1 : nettoyage des archives (FORGE #128)
+
+- Tenues → Archives → Vider les archives : confirmation et décompte local, contrôle des IDs encore archivés au moment de la persistance. Refus conservés par défaut pour la mémoire du styliste ; action explicite distincte. Tenues actives, propositions pending, dressing, photos et checklists intacts ; seules les références de looks supprimés retirées des listes/valises. Réimport Fits peut ramener ces archives. Aucun nouveau droit/contrat, aucune écriture à distance, mise à jour normale de l'instantané LINK.
+- Basé sur V0.22.0 COMPOSER ; verrous, bindings (0), stockage et dépendances inchangés. 136/136 tests locaux, 55 assets. Commit `1dcb862021ee15d04f1c5680dc75f36aeaa806ce`, backup `backup/before-archive-cleanup-2026-12-01`. Worker actif à 100 % `915ac2d7-59e3-4e96-9d1b-a6ff47655875`, version précédente `83f8cea3-aa22-4ad6-b967-0532213cc9ec`. Aucun effacement exécuté à distance ; confirmation locale de Léo attendue.
+
 ## 01/12/2026 — FORGE #127 : mémoire du styliste ALLURE
 
 - LINK V0.21.0 : consentement propriétaire indépendant, fermé par défaut ; une table D1 additive dédiée, sans nouvelle ressource Cloudflare. Contrats `/api/v2/owner/allure-stylist-memory` et `/api/v2/allure/stylist-memory/{status,publish}`, contrôle origine/app, révision et génération, effacement à révocation. Snapshot privé en clair : pièces (IDs), ID opaque de tenue, statut, nom, style, occasion, saison, température, disponibilité ; aucun agenda, photo, note ou inventaire complet. 500 tenues / 400 kio maximum (limite effective 400 000 octets), anciens dossiers non comparables comptabilisés.
