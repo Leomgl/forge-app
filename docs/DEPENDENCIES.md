@@ -1,3 +1,9 @@
+## 01/12/2026 — ALLURE V0.18.0 : Journal de style
+
+- FORGE #124. Accueil éditorial : salutation locale, silhouette complète et disponible mise en avant, occasion modifiable selon le jour/heure, température manuelle facultative, deux alternatives et critères repliés. Propositions en attente, soins proches/séance en cours et valises incomplètes uniquement ; liens directs. Les deux commandes CORTEX sont désormais dans Tenues → Collection → Partage avec CORTEX. Six onglets et données locales inchangés.
+- Aucun nouveau droit ni flux entrant : pas de météo automatique ni de rendez-vous CORTEX présentés comme réels. BLOCKS 0.21.1 `ee2ebcaf56c7a11cd58559e8d91e1bfbecca747a`, SDK LINK `221eac90471cb8d7f7da32406b993c01e168329c`, CARE et contrats outfits/previews épinglés inchangés ; hashes vérifiés au build. Aucun Worker/D1/cron/binding supplémentaire, aucun changement autres apps.
+- Git `vestiaire-app@3ca3dacfd699fd960a44fc078f401c4499386026` ; backup `backup/before-editorial-home-2026-12-01`. Worker `allure-app` version `9503b558-3eb8-4c26-b9d9-193cb20bda45`, déploiement `7d517b63-3b6c-4cc0-a578-978dfc3d8edb` à 100 %, rollback `cdee75f0-8bb4-4a44-a64c-97ddfef096f0`. Version publique V0.18.0 et script actif vérifié SHA-256 `d35e44b5dc1919400191e81ca59ab4101d140054c3b7b2931d0d7db3189f3d0f`. 48 assets, 127/127 tests en local. Chromium absent, contrôle visuel physique iPhone à effectuer ; ticket ouvert jusqu'à validation Léo.
+
 ## 01/12/2026 — ALLURE V0.17.1 × CORTEX V0.10.1 × LINK V0.19.1 — Miniatures Agenda
 
 - FORGE #123 : Léo valide l'association de tenue et demande une carte visuelle dans la fiche événement. Carte CORTEX compacte, montage JPEG, nom/style, date de publication, accès ALLURE et dissociation. Repli texte si hors ligne, consentement refusé ou aperçu absent. Aucun stockage local de miniature et aucun envoi de RDV.
