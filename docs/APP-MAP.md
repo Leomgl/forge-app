@@ -1,3 +1,8 @@
+## 01/12/2026 — ALLURE V0.14.3 : catalogue visuel styliste
+- [ALLURE](https://allure-app.q9pfwtztsc.workers.dev/) — Tenues → Échanger → Préparer le catalogue visuel → Télécharger le ZIP. Catalogue v1 avec `imagePath` et état par pièce, photos réelles lisibles (restauration/cache/CORS), progression et bilan explicite des absences ; JSON léger et import des propositions par IDs conservés. ZIP local et volontaire, sans URL signée, notes, prix, identité LINK ni upload. Aucun changement de schéma/stockage, cache photos, autres apps ou dépendances.
+- Git `vestiaire-app@79fcf6fda3eda1df4a0c8621894ab57991e49324`, backup `backup/before-allure-visual-catalog-2026-12-01`. Worker `allure-app` version `af4e0e82-ae71-4419-889d-1f617219b7ec`, déploiement `d40f5406-93e6-48ad-aa9d-4bbee7de8a09` à 100 %, 0 binding ; rollback `363c6f84-76b8-4155-b082-aec23822c209`.
+- 110/110 tests locaux, ZIP standard testé avec les 99 IDs et images de test, 41/41 ressources de production identiques, `/version.json` V0.14.3. Locks BLOCKS/LINK/CARE inchangés et empreintes vérifiées. Recette réelle du ZIP et des photos sur l'iPhone de Léo attendue — [FORGE #119](https://github.com/Leomgl/forge-app/issues/119).
+
 ## 01/12/2026 — HOME validée · CORTEX V0.9.3 : sauvegarde & migration
 
 - Léo confirme HOME V0.3.10. CORTEX appId `cortex`, PWA https://cortex-app.q9pfwtztsc.workers.dev/, Worker `cortex-app`, source `Cortex-app@31e890d9413f910826c7ecd1f87cd7ffb70b89f9`. RACK ensuite, LINK toujours dernier.
