@@ -1,4 +1,9 @@
 
+## 01/12/2026 — LINK V0.17.3 : correctif de sauvegarde sur l'installation historique
+
+- Recette utilisateur : export bloqué par une clé locale hors liste. L'export est limité aux trois préférences et au marqueur, sans lire, énumérer, copier ou effacer les autres clés. Restauration toujours strictement réservée à une cible vide, sans session ni Push. Schéma de sauvegarde inchangé. Aucun grant, secret, donnée serveur ou ressource modifié.
+- 88/88 tests et bundle BLOCKS vérifié. Commit `bdea2a9b7c37738c28734c3a4d916b71b10bc4df`, Worker `56ee22b9-b076-4c39-8ae8-5ff374c6925a` actif à 100 %, 50 modules SHA-256 vérifiés, 25 bindings et runtime identiques. Sauvegarde Git `backup/pre-link-v0.17.3-2026-12-01`, rollback `28a62961-fc00-46ac-aa8f-c0d4c89dab8d`. Recette iPhone à poursuivre ; FORGE #121 ouvert.
+
 ## 01/12/2026 — CORTEX validé · LINK V0.17.2 et réassociation des cinq apps
 
 Léo valide CORTEX V0.9.3 et demande LINK avant RACK. LINK + les cinq clients sont publiés à 100 % ; recette réelle iPhone attendue pour LINK et les réassociations. RACK reste inchangé et reporté ; CENTER et HOME/Foyer ne sont pas modifiés.
