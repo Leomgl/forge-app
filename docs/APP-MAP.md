@@ -1,3 +1,13 @@
+## 01/12/2026 — ALLURE validée · HOME V0.3.10 : sauvegarde & migration
+
+- Léo confirme ALLURE V0.14.2 ; ordre : HOME, puis CORTEX, RACK avant LINK (LINK reste le dernier). HOME appId `home`, PWA https://home-concept.q9pfwtztsc.workers.dev/, Worker `home-concept`, release source `releases/home-center/0.3.10/home/` au commit `ad32bdbe82b66d07afdcc787907b39cff88075e1`.
+- BLOCKS migration@0.1.0 / migration-ui@0.1.1, commit `ee2ebcaf56c7a11cd58559e8d91e1bfbecca747a` ; intégrité des trois nouvelles ressources vérifiée par lock. Les routes BLOCKS historiques de base (0.18.0), le contrôleur CENTER, les icônes et le proxy sont inchangés.
+- HOME : quatre réglages et données locales réelles uniquement, archive chiffrée et vérifiable, restauration par marqueur local unique avec relecture exacte, cible sans stockage HOME ni session active. Vérification du statut de session en lecture seule lors de la restauration ; aucune écriture du foyer, aucun nouveau polling. Aucun export de cookie, code personnel, invitation, identifiant du foyer ni accès CENTER. Les données communes restent dans LINK Foyer. Récupération du profil par le code personnel existant (renouvelle le code et révoque les anciennes sessions du même membre, pas celles de l’autre). Pas de création de foyer. Ancien JSON conservé.
+- Worker `9c4c0793-d6c4-453c-b362-f1b011f23cd0` actif à 100 %, rollback `0c6cf0e8-3c97-423a-ac8c-c74e86374a5d`. SHA256 déployé `8ee6b24ad6d783be03bb3271cedf518e96ae2fbc898f6799623cf57b98b8f88a`, 25 routes, 10 delta, binding existant unique `HOUSEHOLD_LINK → link-households (production)`, aucune nouvelle ressource ni frais ajoutés. Sauvegarde Git `backup/before-home-migration-2026-12-01`.
+- 13 tests HOME (incluant bootstrap réel dans un DOM simulé, chiffrement, reprise, refus d'écrasement et contrôleur CENTER) et 111 tests BLOCKS déjà revalidés. Recette réelle iPhone indispensable : conserver le code personnel et l'app originale, exporter/vérifier, restaurer sur nouvelle installation vierge, récupérer le profil et vérifier le foyer partagé avant retrait de l'ancienne icône. [FORGE #121](https://github.com/Leomgl/forge-app/issues/121) en recette.
+
+---
+
 ## 30/11/2026 — Identité visuelle : collection Glass (8 PWA)
 
 - Les 8 logos validés ont été intégrés et publiés à 100 % : CORTEX argent, VAULT façade PS5, RITUELS champagne, REPÈRE émeraude, ALLURE bordeaux, RACK olive, HOME maison ivoire et CENTER améthyste.
