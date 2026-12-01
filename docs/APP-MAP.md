@@ -1,3 +1,14 @@
+## 01/12/2026 — HOME validée · CORTEX V0.9.3 : sauvegarde & migration
+
+- Léo confirme HOME V0.3.10. CORTEX appId `cortex`, PWA https://cortex-app.q9pfwtztsc.workers.dev/, Worker `cortex-app`, source `Cortex-app@31e890d9413f910826c7ecd1f87cd7ffb70b89f9`. RACK ensuite, LINK toujours dernier.
+- Migration BLOCKS 0.1.0 / UI 0.1.1, lock indépendant sur `ee2ebcaf56c7a11cd58559e8d91e1bfbecca747a`. BLOCKS 0.18.0, LINK 0.16.0, CARE et icônes Glass historiques inchangés.
+- Snapshot : 13 kinds (Agenda, Rappels, Notes, Contacts/photos, Budget/mouvements/plans/raccourcis/soldes, Voyages/documents, Catégories/types, PHARMA), archives, corbeille, IDs/révisions/relations et 8 préférences. Champs optionnels conservés sans perte ; 25 Mio de données claires max, refus sans tronquer. Exclut identités/codes/droits LINK, queues et empreintes techniques, tests et cache météo ; les queues source restent intactes. Les collections distantes restent chez leur propriétaire.
+- Cible indépendante vierge uniquement (données, files, réglages, identité). Transaction IDB add-only et relecture intégrale avant commit, annulation sur incident. Marqueur réservé dans la base v2 existante : pas d'upgrade du schéma source. Après restauration, LINK/CENTER/Gaming/notifications suspendus jusqu'à la réassociation coordonnée ; ancien JSON non chiffré distinct et import interdit sur cible restaurée.
+- Worker `f5649214-014c-479d-9c17-1eff92d2744a` actif à 100 %, rollback `0360b848-7523-4a6f-a2ce-f4d7b37d1e5c`. SHA256 déployé `d054ad59e6d3e8c39f1c97c7bca1d0f49fa1d1a5f61bc83dcea91b9c95274eca`, 58 routes, 8 modifiées / 4 ajoutées / 0 retirée ; autres routes identiques et aucun binding ni nouvelle ressource. Branche `backup/pre-migration-v0.9.3-2026-12-01`.
+- 166/166 tests CORTEX (dont tests cryptographiques et IDB transactionnel simulé, refus écrasement, rollback quota/relecture et isolement LINK), 57 routes précachées valides. Recette tactile iPhone réelle en attente : garder la source, exporter/vérifier puis restaurer et contrôler modules, documents, PHARMA, réglages. FORGE #121.
+
+---
+
 ## 01/12/2026 — ALLURE validée · HOME V0.3.10 : sauvegarde & migration
 
 - Léo confirme ALLURE V0.14.2 ; ordre : HOME, puis CORTEX, RACK avant LINK (LINK reste le dernier). HOME appId `home`, PWA https://home-concept.q9pfwtztsc.workers.dev/, Worker `home-concept`, release source `releases/home-center/0.3.10/home/` au commit `ad32bdbe82b66d07afdcc787907b39cff88075e1`.
