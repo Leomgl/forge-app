@@ -1,3 +1,8 @@
+## 01/12/2026 — ALLURE V0.15.0 : propositions styliste et silhouette montée
+
+- Tenues → Collection / Propositions / Archives. Import JSON en attente, validation individuelle, refus archivé, demande de variante exportable localement. Deux vues natives Pièces / Silhouette avec photos existantes et option avec/sans veste ou manteau ; montage indicatif, non essayage. Aucune publication de données privées, nouvelle infrastructure ni changement des locks, du cache photo, des valises, des données Atelier ou de la reprise LINK V0.14.5.
+- Main `b947cc650715c693586d1ea661fb7b2a7ec54c06` ; Worker `6892dfca-d8ed-4e0b-bea1-444609bf8fac` déployé à 100 % (`577e4bd7-2a67-419c-83f1-a6ce4e8f66a7`, 0 binding). 116/116 tests, 41 assets construits, blob SHA `2b66c26f81a617d42271604671ce640b815114e5` vérifié dans GitHub, script effectif Cloudflare identique au bundle testé, endpoint version public V0.15.0. Chromium local indisponible ; recette physique iPhone attendue. Backup `backup/before-allure-stylist-inbox-2026-12-01`, rollback précédent Worker V0.14.5 `9affb5b6-e82a-4a27-a1c5-55232123243b`. FORGE #119 reste en recette.
+
 
 ## 01/12/2026 — LINK V0.17.3 : correctif de sauvegarde sur l'installation historique
 
