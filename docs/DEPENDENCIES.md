@@ -1,3 +1,8 @@
+## 01/12/2026 — ALLURE V0.19.0 : Journal de style enrichi
+
+- FORGE #124. Accueil : héro paysage 16:9 utilisant les pièces réelles, météo actuelle de Lille (Open-Meteo avec cache mémoire 20 min ; réglage manuel prioritaire ; aucune géolocalisation), widgets Inspiration et Entretien, raccourci agenda CORTEX ; alternatives et contexte repliés après les widgets. Propositions et valises conditionnelles. Les RDV entrants attendent leur propre relation CORTEX → ALLURE, aucun réemploi du consentement CENTER ni nouveau droit activé.
+- 130 tests OK, 49 assets, verrous et cache photos inchangés. Commit `aa450f5180c1816f81fdd770fe444a16d231e248`, backup `backup/before-editorial-widgets-2026-12-01`. Worker existant 100 % `7a84a128-076d-4cf6-b280-0b1f554dbf11`, rollback `9503b558-3eb8-4c26-b9d9-193cb20bda45`, vérification SHA exacte. Recette iPhone à effectuer.
+
 ## 01/12/2026 — ALLURE V0.18.0 : Journal de style
 
 - FORGE #124. Accueil éditorial : salutation locale, silhouette complète et disponible mise en avant, occasion modifiable selon le jour/heure, température manuelle facultative, deux alternatives et critères repliés. Propositions en attente, soins proches/séance en cours et valises incomplètes uniquement ; liens directs. Les deux commandes CORTEX sont désormais dans Tenues → Collection → Partage avec CORTEX. Six onglets et données locales inchangés.
