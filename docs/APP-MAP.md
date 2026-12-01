@@ -1,3 +1,22 @@
+
+## 01/12/2026 — CORTEX validé · LINK V0.17.2 et réassociation des cinq apps
+
+Léo valide CORTEX V0.9.3 et demande LINK avant RACK. LINK + les cinq clients sont publiés à 100 % ; recette réelle iPhone attendue pour LINK et les réassociations. RACK reste inchangé et reporté ; CENTER et HOME/Foyer ne sont pas modifiés.
+
+| Application | Commit main | Worker actif 100 % | Rollback | Tests |
+|---|---|---|---|---|
+| LINK V0.17.2 | `3c38629dfa46999f3229652cbb9e1381a8f273e3` | `28a62961-fc00-46ac-aa8f-c0d4c89dab8d` | `e1db3cff-a80c-404f-99c5-28a95402cedd` | 87/87 |
+| VAULT V0.6.4 | `a32ce80bb7befb84fd6d37c74c1a6d57ecd7c129` | `4ac9ec55-a405-42fe-8be2-0c2bc8bd0cf7` | `99c32b10-91bd-4c20-bec7-8dad3a04db29` | 31/31 |
+| RITUELS V0.4.15 | `fde8e9ec2bac165ceaee0a1242863b9570813ae5` | `a3113ba8-fe02-4f5c-8901-e70181e6f0de` | `3b4dc0ce-6a93-46d5-9afc-b9781cfc0ebe` | 76/76 |
+| REPÈRE V0.7.4 | `0b6e41cf9ce9e297fe1dbe022daeb5e964a88a62` | `38ec61ea-02ff-4e71-96e0-fce6896977a5` | `69b4f1dc-0b95-44f1-8a09-855fc628f32c` | 50/50 |
+| ALLURE V0.14.5 | `c3313529abd2abef9d464aa47529ae2119be6438` | `9affb5b6-e82a-4a27-a1c5-55232123243b` | `9d7e5119-bce3-40ac-9964-8c9b950ea1cb` | 113/113 |
+| CORTEX V0.9.4 | `63001c306da6efc08646cc3e65a0d74235884889` | `31c40eb0-c459-49c5-add5-f31a0194507d` | `f5649214-014c-479d-9c17-1eff92d2744a` | 167/167 |
+
+- Sauvegardes Git `backup/pre-link-migration-2026-12-01` sur les six repos. 524 tests automatisés réussis ; 50 modules LINK vérifiés par SHA-256 et cinq Workers stateless vérifiés octet pour octet ; caches versionnés. 25 bindings LINK et runtime (migration DO `link-live-notifications-v1`) identiques ; zéro migration D1, nouveau service, secret exporté, rotation, grant modifié ou révocation automatique.
+- LINK : trois réglages locaux seulement dans la sauvegarde chiffrée BLOCKS ; cible vierge sans session ni abonnement Push. Face ID avec passkey existante, réinscription Push distincte, identification « Cette installation », test ciblé et désactivation de l'ancienne uniquement après réception. Pairing code neuf et grants inchangés ; retrait explicite d'une ancienne identité conditionné à une plus récente active.
+- Clients : Réglages → Connexion LINK → Réassocier cette installation. Maintien du marqueur de restauration et des protections d'écriture. RITUELS récupère les identifiants opaques, révisions et échéances du registre serveur par sa nouvelle identité autorisée, sans écriture ni doublon ; reprise des rappels suspendue si registre ambigu ou grant absent. Pas de rejeu des files locales exclues des sauvegardes. Une seule installation active par app après recette ; anciennes installations conservées jusqu'alors.
+- Validation utilisateur : vérifier sauvegarde, restaurer sur nouvelle icône, Face ID, Push réel, associations une à une, droits et flux, puis éventuel retrait ciblé. [FORGE #121](https://github.com/Leomgl/forge-app/issues/121) reste ouvert pour validation et RACK.
+
 ## 01/12/2026 — ALLURE V0.14.4 : restauration locale des photos
 - Recette V0.14.3 sur iPhone : aucune image lisible (absence d'en-tête CORS côté Fits). Le catalogue visuel privé complet de 99 photos a été vérifié séparément par ID ; aucun octet privé ni lien signé dans le dépôt ou le Worker.
 - Tenues → Échanger → Restaurer les photos du ZIP : validation intégrale du ZIP STORED (CRC, répertoire central, formats image, IDs), aperçu des correspondances et confirmation explicite, copie lisible dans le cache photo déjà existant, bilan. Seules les références Fits du dressing sont concernées ; aucun changement métier, réseau, stockage distant, nouveau binding ou dépendance. Conserver l'archive pour une éventuelle éviction du cache Safari. Export et migration bénéficient du cache désormais lisible.
