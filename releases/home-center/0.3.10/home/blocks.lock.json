@@ -1,0 +1,17 @@
+{
+  "repository": "Leomgl/blocks-app",
+  "commit": "ee2ebcaf56c7a11cd58559e8d91e1bfbecca747a",
+  "version": "0.21.1",
+  "modules": {"migration":"0.1.0","migration-ui":"0.1.1"},
+  "base": "HOME V0.3.9 historical BLOCKS routes are byte-identical",
+  "routes": {
+    "/blocks/migration.mjs": "src/migration.mjs",
+    "/blocks/migration-ui.mjs": "src/migration-ui.mjs",
+    "/blocks/migration.css": "src/migration.css"
+  },
+  "integrity": {
+    "/blocks/migration.mjs": "eb33bd0c0ac0f27fd38112b815b11cfcf18bcef386ecb3956627421cc046d1d3",
+    "/blocks/migration-ui.mjs": "6cbe6566cdee27bf41ed59dd09f9199b39cc5e7a985ce5fce2831d9e4ffa9d3b",
+    "/blocks/migration.css": "2629010bacf0863e8e96397f4bc848cba1383b63244c477cbc2e228ba7d6dd5c"
+  }
+}
