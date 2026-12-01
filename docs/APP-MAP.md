@@ -1,3 +1,19 @@
+## 01/12/2026 — ALLURE V0.17.0 × CORTEX V0.10.0 × LINK V0.19.0 — Tenues & agenda
+
+- FORGE #123 : ALLURE Accueil → suggestions de silhouettes validées, complètes et disponibles, occasion modifiable, saison et température manuelle facultative. Photos existantes, trois résultats, raisons visibles. CORTEX Agenda → fiche RDV → Choisir une tenue, occasion détectée localement et modifiable, saison et cache météo horaire frais si disponible ; associer, changer, dissocier et ouvrir ALLURE. Association locale uniquement, préserve révision, notifications et files de partage. Aucun RDV, photo, note ou ID de pièce transmis.
+- LINK : relation ALLURE → CORTEX `allure-cortex-outfits / outfit_catalog`, grant **fermé par défaut**, autorisation Face ID dans Applications → ALLURE → Tenues ALLURE. Métadonnées minimales en clair dans HUB_DB existante (nom, ID opaque, style, occasion, saison et températures), révision CAS, révocation et réautorisation vérifiées. Migration additive `0017_allure_outfit_catalog.sql` appliquée, zéro grant et zéro catalogue ; bookmark préalable `000001ca-00000000-00005134-a7715a5c1f2af8ad98b95a42a3ad3459`. Aucune autre relation, ressource ou clé modifiée. Locks BLOCKS/LINK/CARE/migration préservés ; contrat vendored indépendant avec SHA-256 vérifié au build.
+- Trois versions actives à 100 %, scripts effectifs vérifiés par SHA-256, versions publiques vérifiées ; LINK 54/54 modules, 25 bindings/runtime/handlers identiques ; apps stateless 0 binding. Tests : 96 LINK, 122 ALLURE, 171 CORTEX = 389/389 ; appel non authentifié 401. Sauvegardes Git `backup/before-outfit-agenda-2026-12-01` sur les trois repos. Rollback par versions Worker ci-dessous, laisser table additive inerte ; ne pas restaurer globalement D1.
+
+| App | Commit | Worker actif | Worker rollback |
+|---|---|---|---|
+| LINK V0.19.0 | `abcc9669c1da0569928f5201dc10df39d7fa3617` | `15882c33-983d-4d32-bbbf-aa0af0d948a8` | `98a93713-e1e8-4e53-a6cc-2b547f54a999` |
+| ALLURE V0.17.0 | `e4771aa26d14e7407fe2e9ce3b4b4625fecf2e50` | `a6739df2-d554-46fe-9a23-0a6686dedba7` | `0b4b898d-5e1a-44fa-8578-d593949b53cc` |
+| CORTEX V0.10.0 | `f4d5e5bf0cbeb2e7fdd67ec3776788a37ba215d6` | `bfc9590b-32a7-4ed0-97ae-b44736ccd832` | `31c40eb0-c459-49c5-add5-f31a0194507d` |
+
+- Recette iPhone attendue : mettre à jour, consentir à la relation dédiée dans LINK, actualiser ALLURE, choisir depuis RDV CORTEX, rouvrir, voir ALLURE, modifier/dissocier. Tester le refus et la révocation. FORGE #119/#122 clôturés par validation Léo. #123 en cours (recette).
+
+---
+
 ## 01/12/2026 — ALLURE V0.16.0 × LINK V0.18.0 : réception directe du styliste
 
 - FORGE #122. LINK → Réglages → Accès propriétaire (Face ID) → Styliste ALLURE. Canal entrant fermé par défaut, activable/révocable uniquement par le propriétaire. Aucun client fictif, photo, inventaire, nouvelle clé, Push, polling, Worker ou D1 supplémentaire. Métadonnées de tenue en clair dans la base privée existante pendant le transit ; expiration 7 jours et suppression au prochain dépôt/changement de permission. Envoi par connecteur Cloudflare autorisé, requête D1 paramétrée strictement conditionnée au consentement et à sa révision. Ne jamais activer par SQL. Protocole opérateur : [docs/ALLURE-STYLIST.md](https://github.com/Leomgl/link-app/blob/main/docs/ALLURE-STYLIST.md). ALLURE vérifie les ID, enregistre localement en attente puis acquitte (contenu effacé), import manuel préservé ; aucun retour de décision à ce stade.
