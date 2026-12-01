@@ -1,3 +1,9 @@
+## 01/12/2026 — FORGE #125 : CORTEX → ALLURE, agenda du journal de style
+
+- LINK V0.20.0 : contrat `cortex-allure-agenda` (`style_agenda`), droit indépendant fermé par défaut, préparé/autorisé par le propriétaire dans Relations. Maximum trois événements à venir sous 7 jours (titre, horaires, occasion estimée, ID opaque tenue associée). Titres potentiellement personnels ; aucun contact, lieu, note, photo ou ID de rendez-vous. Résumé en clair dans la table existante `link_center_snapshots`, masqué après 24 h et supprimé à révocation. Authentification app/origine, révision exacte. Ne réutilise aucun grant CENTER ni ALLURE → CORTEX.
+- CORTEX V0.11.1 : publication après mutation/activation selon grant, fingerprint révision/jour, lien #agenda ; composer préservé. ALLURE V0.20.0 : carte réelle du prochain RDV, aperçu de tenue associée disponible ou suggestion distincte, effacement à la mise en arrière-plan, absence de stockage local. Aucun polling ni nouvelle ressource ; les 25 bindings LINK et le tag de migration DO sont identiques.
+- 413 tests OK et SHA de tous les modules déployés vérifiés. Backups `backup/before-cortex-allure-agenda-2026-12-01`. Recette iPhone après consentement ; aucun grant changé par l'agent.
+
 ## 01/12/2026 — ALLURE V0.19.0 : Journal de style enrichi
 
 - FORGE #124. Accueil : héro paysage 16:9 utilisant les pièces réelles, météo actuelle de Lille (Open-Meteo avec cache mémoire 20 min ; réglage manuel prioritaire ; aucune géolocalisation), widgets Inspiration et Entretien, raccourci agenda CORTEX ; alternatives et contexte repliés après les widgets. Propositions et valises conditionnelles. Les RDV entrants attendent leur propre relation CORTEX → ALLURE, aucun réemploi du consentement CENTER ni nouveau droit activé.
