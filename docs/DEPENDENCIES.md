@@ -1,3 +1,20 @@
+## 01/12/2026 — ALLURE V0.17.1 × CORTEX V0.10.1 × LINK V0.19.1 — Miniatures Agenda
+
+- FORGE #123 : Léo valide l'association de tenue et demande une carte visuelle dans la fiche événement. Carte CORTEX compacte, montage JPEG, nom/style, date de publication, accès ALLURE et dissociation. Repli texte si hors ligne, consentement refusé ou aperçu absent. Aucun stockage local de miniature et aucun envoi de RDV.
+- ALLURE génère localement des JPEG 160×224 des seules tenues complètes et disponibles, avec le layout de silhouette existant et photos lisibles du cache. Publication explicite « Publier les aperçus pour CORTEX », rapport des manquantes, mise à jour manuelle lors de modification. Aucun original, URL ou ID de pièce transmis. Taille ≤16 000 caractères base64 par miniature et ≤900 000 par instantané ; aucun partage à l'ouverture.
+- LINK : nouveau consentement propriétaire indépendant `allure-cortex-outfit-previews / outfit_previews`, fermé par défaut. Les deux grants sont requis. Lecture authentifiée par ID opaque de tenue, vérification du catalogue actif et CAS ; migration additive 0018 dans HUB_DB existante, déclencheur de suppression des miniatures au changement de l'un des grants. Zéro grant et zéro miniature au déploiement, trigger vérifié ; bookmark préalable `000001cd-00000000-00005134-66006f516174e09c87fd1466cefd9865`. Aucun changement autres permissions/notifications/ressources, 25 bindings LINK et runtime identiques. Locks anciens préservés, nouveaux modules de contrat vendored SHA-256 vérifiés.
+- 397 tests automatisés réussis (99 LINK / 125 ALLURE / 173 CORTEX) ; 57/57 modules LINK et 2 scripts apps vérifiés SHA-256, versions publiques vérifiées, endpoint sans authentification 401. Navigateur Chromium local indisponible : recette visuelle réelle iPhone attendue. Backups `backup/before-outfit-previews-2026-12-01`, rollback versions précédentes sans restaurer globalement D1.
+
+| Application | Commit | Worker actif 100 % | Rollback |
+|---|---|---|---|
+| LINK V0.19.1 | `b850f5302c98073c6779ac901e686ddcf1baef18` | `74dcb448-fa46-45eb-b589-f29c43b9f00b` | `15882c33-983d-4d32-bbbf-aa0af0d948a8` |
+| ALLURE V0.17.1 | `99a7e54e272ac4bcc56cbce848c857bd0294fca5` | `cdee75f0-8bb4-4a44-a64c-97ddfef096f0` | `a6739df2-d554-46fe-9a23-0a6686dedba7` |
+| CORTEX V0.10.1 | `f454fe24d861ef2fb7c5bc9c82bd7c12c4528fe1` | `c4e6ff3c-e619-43f1-b2c1-74bc82d9eaec` | `bfc9590b-32a7-4ed0-97ae-b44736ccd832` |
+
+- Recette : mettre à jour les 3 apps, autoriser « Aperçus des tenues ALLURE » dans LINK avec Face ID, depuis ALLURE Accueil publier les aperçus, ouvrir en CORTEX un RDV associé, vérifier la carte, le montage et le lien ; pause/révocation et absence de miniature. Conserver #123 ouvert jusqu'à validation Léo.
+
+---
+
 ## 01/12/2026 — ALLURE V0.17.0 × CORTEX V0.10.0 × LINK V0.19.0 — Tenues & agenda
 
 - FORGE #123 : ALLURE Accueil → suggestions de silhouettes validées, complètes et disponibles, occasion modifiable, saison et température manuelle facultative. Photos existantes, trois résultats, raisons visibles. CORTEX Agenda → fiche RDV → Choisir une tenue, occasion détectée localement et modifiable, saison et cache météo horaire frais si disponible ; associer, changer, dissocier et ouvrir ALLURE. Association locale uniquement, préserve révision, notifications et files de partage. Aucun RDV, photo, note ou ID de pièce transmis.
