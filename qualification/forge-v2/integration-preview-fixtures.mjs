@@ -47,7 +47,7 @@
   return m[2]?res(slice(comments.filter(c=>c.issue_url.endsWith('/'+t.number)))):res(t);
  };
  // Prevent navigation to any real ticket, repository, OAuth page or external form.
- document.addEventListener('click',e=>{const a=e.target.closest('a[href]');if(!a)return;const h=a.getAttribute('href');if(h.startsWith('#')||h==='/forge-qualification/')return;e.preventDefault();const n=document.getElementById('preview-notice');if(n)n.textContent='LAB : lien externe désactivé dans la simulation.'},true);
+ document.addEventListener('click',e=>{const a=e.target.closest('a[href]');if(!a)return;const h=a.getAttribute('href');if((h.startsWith('#')&&h!=='#preview-disabled')||h==='/forge-qualification/')return;e.preventDefault();const n=document.getElementById('preview-notice');if(n)n.textContent='LAB : lien externe désactivé dans la simulation.'},true);
  // All draft/preference/cache operations in preview use this ephemeral store.
  const mem=new Map();
  window.forgeLabStorage={getItem:k=>mem.has(k)?mem.get(k):null,setItem:(k,v)=>mem.set(k,String(v)),removeItem:k=>mem.delete(k)};
