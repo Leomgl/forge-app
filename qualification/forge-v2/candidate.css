@@ -1,0 +1,21 @@
+/* Approved INFRA A, high contrast and compact iPhone layout. */
+:root{--bg:#111418;--surface:#191d23;--surface2:#22272e;--line:#31363d;--text:#f4f4f5;--muted:#b6bbc3;--faint:#a1a7b0;--accent:#ffac82}
+body{background:radial-gradient(ellipse at 70% -30%,#3b2b21 0,transparent 58%),var(--bg)}
+.brandmark{padding:0;object-fit:cover;border:1px solid #70503e;background:#111;width:44px;height:44px}
+.topbar{height:calc(68px + env(safe-area-inset-top));margin-bottom:0}
+.candidate-toolbar{display:flex;align-items:center;justify-content:space-between;font-size:12px}
+.candidate-toolbar a,.candidate-toolbar button{min-height:44px;display:flex;align-items:center;color:var(--accent);font-weight:700;text-decoration:none;padding:0 6px}
+.source{font-size:11px;line-height:1.55;border:1px solid var(--line);border-radius:11px;padding:10px 12px;color:var(--muted);margin:0 0 20px}
+.source.fresh{color:var(--green);border-color:#315244}.source.pending{color:var(--amber);border-color:#554433}
+.stat{background:#1e242b;border-color:#343b43}.stat .value{font-size:29px;tab-size:2}
+.module-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.module-card{display:grid;gap:6px;min-height:94px;padding:13px;border:1px solid var(--line);border-radius:15px;text-align:left;background:var(--surface)}
+.module-icon{color:var(--accent);font-size:22px;line-height:1}.module-card b{font-size:14px}.module-card small{font-size:11px;line-height:1.4}
+.phase-row{grid-template-columns:29px minmax(0,1fr) auto}.phase-row .tag{font-size:12px;color:var(--accent)}
+.bottom{background:#171a1ff5;border-color:#34363c}.nav-glyph{font-size:22px;line-height:1}
+.issue-link{text-decoration:none}.settings-logo{width:128px;height:128px;object-fit:cover;border-radius:20px;justify-self:center}
+.badge.standby{color:#d8bceb;background:#382e43}.unknown-progress{background:repeating-linear-gradient(45deg,#2c3036,#2c3036 6px,#393e44 6px,#393e44 12px)}
+.search input{font-size:16px;padding:13px 0}.tabbar button{min-height:44px}
+@media(max-width:350px){.stat .value{font-size:23px}.module-card{padding:11px}}
+.cp-field p{color:var(--text);line-height:1.55;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.source .action{margin-top:8px}.hero-title h2{overflow-wrap:anywhere}

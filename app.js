@@ -1,4 +1,4 @@
-/* FORGE v0.10.3 — unified settings, modular cockpit and safe GitHub OAuth. */
+/* FORGE v2.0.0 — unified settings, modular cockpit and safe GitHub OAuth. */
 (function () {
 "use strict";
 var REPO="Leomgl/forge-app", API="https://api.github.com/repos/"+REPO+"/issues", CACHE_KEY="forge-current-issues-v3", DRAFT_KEY="forge-draft-v3";
@@ -79,15 +79,23 @@ function render(){
  id("completedIssues").innerHTML=archived.length?archived.map(ticketCard).join("")
   :'<div class="column-empty archive-empty">Aucun ticket terminé ne correspond aux filtres.</div>';
 }
-const VIEWS=["tickets","completed","composer","context","settings"];
+const VIEWS=["tickets","completed","composer","context","settings","control"];
 let activeView="tickets";
+function controlNav(hash){
+ const path=String(hash).replace(/^#control\//,"");
+ if(/^(?:roadmap|phase)\//.test(path)||path==="view/roadmaps")return "roadmaps";
+ if(/^(?:ticket|filter)\//.test(path)||path==="view/tickets")return "tickets";
+ if(path.startsWith("app/")||path==="view/apps")return "apps";
+ return "cockpit";
+}
 function showView(name){
  if(!VIEWS.includes(name))return;
  activeView=name;
  VIEWS.forEach(function(view){id(view).hidden=view!==name;});
  id("homeIntro").hidden=name!=="tickets";
  document.querySelectorAll(".bottom-nav-item").forEach(function(link){
-  var selected=link.dataset.view===name;
+  var navName=name==="control"?controlNav(location.hash):name==="completed"||name==="composer"?"tickets":name==="context"?"apps":name;
+  var selected=link.dataset.view===navName;
   link.classList.toggle("active",selected);
   if(selected)link.setAttribute("aria-current","page");else link.removeAttribute("aria-current");
  });
@@ -95,11 +103,13 @@ function showView(name){
 }
 function routeView(){
  var name=location.hash.slice(1);
- if(VIEWS.includes(name)){showView(name);return;}
+ if(name.startsWith("control/")){showView("control");return;}
+ if(VIEWS.includes(name)&&name!=="control"){showView(name);return;}
+ if(/^ticket\/[1-9]\d*$/.test(name)){if(VIEWS.every(view=>id(view).hidden))showView("tickets");return;}
  if(!name){
-  var preferred="tickets";
-  try{preferred=localStorage.getItem("forge-start-view-v1")||"tickets";}catch(e){}
-  showView(["tickets","completed","context"].includes(preferred)?preferred:"tickets");
+  var preferred="control";
+  try{preferred=localStorage.getItem("forge-start-view-v1")||"control";}catch(e){}
+  if(preferred==="control"||!["tickets","completed","context"].includes(preferred)){location.hash="#control/view/cockpit";showView("control");}else showView(preferred);
  }
 }
 function initSettings(){
@@ -107,11 +117,11 @@ function initSettings(){
  if(select){
   try{
    var saved=localStorage.getItem("forge-start-view-v1");
-   if(["tickets","completed","context"].includes(saved))select.value=saved;
+   if(["control","tickets","completed","context"].includes(saved))select.value=saved;
   }catch(e){}
   select.addEventListener("change",function(){
    var chosen=select.value;
-   if(!["tickets","completed","context"].includes(chosen))return;
+   if(!["control","tickets","completed","context"].includes(chosen))return;
    try{localStorage.setItem("forge-start-view-v1",chosen);}catch(e){}
   });
  }
@@ -236,6 +246,7 @@ async function saveWorkflow(number,target){
   issues=issues.map(x=>x.number===number?updated:x).sort((a,b)=>new Date(b.updated_at)-new Date(a.updated_at));
   try{localStorage.setItem(CACHE_KEY,JSON.stringify({at:Date.now(),issues}));}catch{}
   setStatus("Ticket #"+number+" → "+WORKFLOW[target]+" : enregistré sur GitHub.");
+  window.dispatchEvent(new Event("forge-native-write"));
   if(workflow(current)==="done"&&target!=="done")location.hash="#tickets";
  }catch(e){setStatus("Non enregistré : "+e.message);}
  finally{saving=false;render();}
@@ -309,7 +320,7 @@ async function publish(){
   const btn=id("publish");btn.disabled=true;msg.textContent="Création du ticket dans GitHub…";
   try{
    const result=await writeApi("/api/issues",{title,body});
-   resetAfterPublication();msg.textContent="Ticket #"+result.issue.number+" publié !";await load();
+   resetAfterPublication();msg.textContent="Ticket #"+result.issue.number+" publié !";window.dispatchEvent(new Event("forge-native-write"));await load();
   }catch(e){msg.textContent="Publication non effectuée : "+e.message;}
   finally{btn.disabled=false;}return;
  }
