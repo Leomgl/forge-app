@@ -102,6 +102,7 @@ assert.match(sw,/u\.pathname\.startsWith\("\/api\/"\)/);
 assert.equal(JSON.parse(read("manifest.webmanifest")).display,"standalone");
 for(const path of ["README.md","AGENTS.md","docs/APP-MAP.md","docs/AI-START-HERE.md","docs/DEPENDENCIES.md","docs/DECISIONS.md","docs/TICKET-PROTOCOL.md"]){
  const source=read(path);
- assert.doesNotMatch(source,/github\.com\/Leomgl\/(?:nexus-app|gaming-app|rituel-app|Vestiaire-app|sante-app|garage-app)/i,path);
+ // ALLURE réutilise le dépôt vestiaire-app ; GitHub ne distingue pas la casse.
+ assert.doesNotMatch(source,/github\.com\/Leomgl\/(?:nexus-app|gaming-app|rituel-app|sante-app|garage-app)(?=[/#?.\s)\"']|$)/i,path);
 }
-console.log("FORGE V0.10.0: catalogue LINK/FORGE, séparation des générations, tickets, OAuth, commentaires et PWA — OK");
+console.log("FORGE : catalogue LINK/FORGE, séparation des générations, tickets, OAuth, commentaires et PWA — OK");

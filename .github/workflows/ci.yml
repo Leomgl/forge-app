@@ -17,6 +17,8 @@ jobs:
           node-version: '22'
       - name: Release version and no destructive cache reset
         run: node scripts/check-release-version.cjs
+      - name: Release guard regression tests
+        run: node --test tests/release-guard.test.cjs
       - name: Syntax checks
         run: |
           for file in app.js ticket-detail.js sw.js edge-worker/index.mjs; do node --check "$file"; done
