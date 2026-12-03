@@ -24,6 +24,8 @@ jobs:
           for file in app.js ticket-detail.js sw.js edge-worker/index.mjs; do node --check "$file"; done
       - name: Existing issue, OAuth, Markdown and navigation smoke tests
         run: node tests/smoke.mjs
+      - name: Offline gateway OAuth and write-guard regressions
+        run: node --test tests/edge-auth-regression.test.mjs
       - name: Rebuild and verify integrated candidate
         run: |
           node qualification/forge-v2/build-integration.mjs
