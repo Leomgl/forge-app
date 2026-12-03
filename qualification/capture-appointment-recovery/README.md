@@ -54,3 +54,18 @@ schema/transaction integration, receipt retention, storage eviction, backup
 and cross-device sync, enrollment lifecycle/revocation on installed iPhone PWA,
 owner approval user journey and actual Safari installed PWA remains mandatory.
 No production flag or migration has been enabled. Studio owns the visual design.
+
+## Phase 4 final repetition — 03/12/2026
+
+The 17/17 scenarios were replayed against the pinned cumulative LINK #35
+(`6249ae5e...`), CENTER #1 and latest CORTEX #16 (`82cbecd8...`) source
+blobs. The exact native transaction source hash is updated; this suite
+still injects its native store and authentication, not an installed PWA.
+The separate CORTEX Chromium CI passed 13 + 12 + 3 = 28 browser scenarios
+including the actual previous v2 reader and safe v3 rollback reader.
+The LINK CI passed 13 workerd/D1 cases including the actual-schema
+structural rehearsal. No live data or migration. The cross-app recovery
+protocol remains fail closed without positive evidence; all app mounts,
+owner approvals and actual iPhone/Cloudflare qualification await STUDIO.
+FORGE #142 is temporarily based on #144 to qualify the existing CI guard;
+retarget to main after the approved #144 merge.
