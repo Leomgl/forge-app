@@ -2,11 +2,12 @@ import {readPublicIssues,readOnlyProjection,snapshotHealth} from './live-source.
 import {catalogForSnapshot} from './roadmap-catalog.mjs';
 import {ticketState} from './engine.mjs';
 import {readJournal,journalHealth} from './journal.mjs';
+import {REGISTRY_TICKET} from './registry.mjs';
 const $=id=>document.getElementById(id);
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const labels={done:'Validé',doing:'En cours',review:'À qualifier',blocked:'Bloqué',todo:'À faire',unknown:'À vérifier',cancelled:'Annulé',standby:'Stand-by'};
 const nav=[['cockpit','⌘','Cockpit'],['roadmaps','⎇','Roadmaps'],['tickets','▤','Tickets'],['apps','▦','Apps'],['settings','⚙','Réglages']];
-const modules=[['roadmaps','⎇','Roadmaps','Phases, preuves et dépendances'],['tickets','▤','Tickets','Rechercher et filtrer'],['apps','▦','Applications','Chantiers par application'],['journal','◷','Journal','Checkpoints et reprise']];
+const modules=[['roadmaps','⎇','Roadmaps','Phases, preuves et dépendances'],['tickets','▤','Tickets','Rechercher et filtrer'],['apps','▦','Applications','Chantiers par application'],['journal','◷','Journal','Checkpoints et reprise'],['decisions','✓','Décisions','Validations consignées'],['deliveries','⇧','Livraisons','Releases et recettes']];
 const roles={FORGE:'Pilotage',STUDIO:'Design',LAB:'Qualification',BLOCKS:'Modules',LINK:'Infrastructure',CORTEX:'Organisation',CENTER:'Cockpit personnel',ALLURE:'Vestiaire',RITUELS:'Soins','REPÈRE':'Inventaire',VAULT:'Gaming',FLUX:'Budget',TABLE:'Cuisine',ARCHIVES:'Documents',HOME:'Foyer'};
 const state={view:'cockpit',roadmap:null,phase:null,ticket:null,app:null,filter:'all',search:'',snapshot:null,loading:false,health:null,journal:null,journalLoading:false,journalState:null,ticketJournals:new Map(),journalSeq:0,checkpoint:null};
 const badge=(s,label=labels[s])=>'<span class="badge '+esc(s)+'"><i></i>'+esc(label)+'</span>';
@@ -17,12 +18,39 @@ const section=(t,body)=>'<section class="section"><div class="section-title"><h2
 const back=(a,t)=>button(a,'‹ '+esc(t),'back');
 const value=n=>n==null?'—':esc(n);
 const fmt=at=>new Intl.DateTimeFormat('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Europe/Paris'}).format(new Date(at));
-const projection=()=>readOnlyProjection(state.snapshot,catalogForSnapshot(state.snapshot));
+const registrySnapshot=()=>state.ticketJournals.get(REGISTRY_TICKET)?.snapshot;
+const registryData=()=>journalHealth(registrySnapshot())==='fresh'?registrySnapshot()?.registry:null;
+const projection=()=>{const r=registryData();return readOnlyProjection(state.snapshot,catalogForSnapshot(state.snapshot,r?.catalog?.roadmaps),{catalogReady:!!r?.catalog});};
 const isFresh=p=>!state.loading&&p.health==='fresh';
 const available=p=>isFresh(p)?p.tickets:[];
 const currentStatus=t=>t.standby?'standby':ticketState(t);
 const ticketLabel=t=>currentStatus(t)==='done'?'Terminé':labels[currentStatus(t)];
 const stats=(label,n,sub,action)=>button(action,'<span class="label">'+esc(label)+'</span><span class="value">'+value(n)+'</span><span class="foot">'+esc(sub)+'</span>','stat');
+function registryNotice(){
+ const s=registrySnapshot(),r=registryData(),busy=state.ticketJournals.get(REGISTRY_TICKET)?.loading;
+ if(busy)return '<div class="notice">Lecture du registre des roadmaps…</div>';
+ if(r?.catalog)return '<div class="source fresh">Registre GitHub · révision '+r.catalog.revision+' · '+fmt(s.observedAt)+' · '+commentAnchor(r.revisionSource,'Source de la révision')+'</div>';
+ return '<div class="notice">'+esc(r?.roadmapErrors?.length?'Conflit ou référence invalide dans le registre.':journalHealth(s)==='stale'?'Registre périmé.':s?.error?errorMessages[s.error]||'Registre indisponible.':'Registre non confirmé.')+' Structure indicative uniquement · progression masquée.</div>';
+}
+const deliveriesFor=app=>{const r=registryData();return state.health==='fresh'&&r&&!r.deliveryErrors.length?r.releases.filter(d=>!app||d.data.app===app):[];};
+const proofLabels={passed:'Validé',failed:'Échec',pending:'En attente',unknown:'Non vérifié'};
+function deliveryCard(e){
+ const d=e.data,dep=d.deployment;
+ return '<article class="card"><div class="hero-title"><div><div class="eyebrow">'+esc(d.app)+' · '+(d.environment==='candidate'?'CANDIDAT':'PRODUCTION')+'</div><h2>'+esc(d.version)+'</h2></div>'+badge(dep.status==='observed'?'done':dep.status==='preview'?'review':'unknown',dep.status==='observed'?'Déploiement constaté':dep.status==='preview'?'Preview uniquement':dep.status==='not_deployed'?'Non déployé':'Non vérifié')+'</div>'+
+ '<div class="small-row"><span>Tests</span><span>'+esc(proofLabels[d.tests.status])+'</span></div><p class="sub">'+esc(d.tests.evidence||'Preuve attendue')+'</p>'+
+ '<div class="small-row"><span>Recette propriétaire</span><span>'+esc(proofLabels[d.acceptance.status])+'</span></div><p class="sub">'+esc(d.acceptance.evidence||'Preuve attendue')+'</p>'+
+ '<p class="sub">'+esc(dep.evidence||'Aucune preuve de déploiement')+(dep.observedAt?' · constat '+fmt(dep.observedAt):'')+'</p><p class="sub">Commit '+esc(d.commit.slice(0,12))+' · #'+d.ticket+'</p><p class="sub">'+esc(d.notes)+'</p>'+commentAnchor(e.url,'Preuve consignée')+button('ticket:'+d.ticket,'Voir le ticket ›')+'</article>';
+}
+function deliveriesPage(app=null){
+ const r=registryData(),list=deliveriesFor(app);
+ return (!app?h('Suivi des livraisons','Releases & recettes','Déploiement constaté à la date indiquée, distinct d’une recette ou de tests réussis.'):'')+
+ (!r||state.health!=='fresh'?'<div class="notice">Registre des livraisons indisponible ou périmé.</div>':r.deliveryErrors.length?'<div class="notice">Preuves de livraison contradictoires ou invalides. Indicateurs masqués.</div>':list.length?list.map(deliveryCard).join(''):'<p class="sub">Aucune preuve structurée enregistrée pour cette application ; aucun état de production déduit.</p>');
+}
+function decisionsPage(){
+ const j=state.journal;
+ const list=state.health==='fresh'&&journalUsable(j)?j.entries.filter(e=>!e.superseded&&e.data.kind==='validation'):[];
+ return h('Gouvernance','Décisions','Validations explicites consignées dans les checkpoints · elles ne déclenchent aucun déploiement.')+journalNotice(j,state.journalLoading)+checkpointRows(list)+button('view:journal','Ouvrir tout le journal ›');
+}
 function progress(r){return '<div class="progress-header"><span>'+value(r.donePhases)+' / '+r.phases.length+' phases validées</span><b>'+value(r.progress)+(r.progress==null?'':' %')+'</b></div>'+(r.progress==null?'<div class="progress unknown-progress" aria-label="Progression indisponible"></div>':'<div class="progress" role="progressbar" aria-label="Phases validées" aria-valuenow="'+r.progress+'" aria-valuemin="0" aria-valuemax="100"><i style="width:'+r.progress+'%"></i></div>')}
 function roadmapCard(r,expanded=false){return '<article class="card '+(expanded?'hero':'')+'"><div class="hero-title"><div><div class="eyebrow">'+esc(r.priority)+' · ROADMAP</div><h2>'+esc(r.title)+'</h2></div>'+badge(r.status)+'</div>'+progress(r)+(expanded?r.phases.map(p=>button('phase:'+r.id+':'+p.id,'<span class="tag">'+esc(p.tag)+'</span><span class="phase-name">'+esc(p.title)+'<small>'+value(p.completed)+'/'+p.total+' critères · '+labels[p.status]+'</small></span><span aria-hidden="true">›</span>','phase-row')).join(''):'<p class="sub">'+esc(r.description)+'</p>')+button('roadmap:'+r.id,'Ouvrir la roadmap ›')+'</article>'}
 function ticketRows(list){return '<div class="list">'+(list.length?list.map(t=>button('ticket:'+t.number,'<div class="grow"><b>'+esc(t.title)+'</b><small>#'+t.number+' · '+esc(t.project)+' · '+esc(t.priority)+'</small></div>'+badge(currentStatus(t),ticketLabel(t))+'<span aria-hidden="true">›</span>','listrow')).join(''):'<p class="empty">'+(state.health==='fresh'&&!state.loading?'Aucun ticket correspondant.':'Tickets indisponibles · actualise la lecture.')+'</p>')+'</div>'}
@@ -43,8 +71,9 @@ function recentCheckpoints(match=()=>true){
  return checkpointRows(state.journal.entries.filter(match).slice(0,3))+(journalHealth(state.journal)==='window'?'<p class="sub">Parmi les commentaires récents uniquement.</p>':'');
 }
 function nextAction(r){
+ if(state.health!=='fresh'||!registryData()?.catalog)return '<div class="notice">Prochaine intervention non confirmée. '+linkIssue(r.references[0],'Lire le ticket maître')+'</div>';
  const j=state.journal;
- const entry=state.health==='fresh'&&journalUsable(j)&&!j.conflicts.length&&!j.rejected.length?j.entries.find(e=>!e.superseded&&e.data.phases.some(a=>a.roadmap===r.id&&r.phases.some(p=>p.id===a.phase))):null;
+ const entry=state.health==='fresh'&&!!registryData()?.catalog&&journalUsable(j)&&!j.conflicts.length&&!j.rejected.length?j.entries.find(e=>!e.superseded&&e.data.phases.some(a=>a.roadmap===r.id&&r.phases.some(p=>p.id===a.phase))):null;
  if(entry)return '<article class="card next"><div><div class="eyebrow">DERNIER CHECKPOINT VISIBLE · #'+entry.data.ticket+'</div><p>'+esc(entry.data.next)+'</p>'+button('checkpoint:'+entry.data.id,'Voir la source ›')+'</div></article>';
  return '<article class="card next"><div><div class="eyebrow">À REPRENDRE · CATALOGUE</div><p>'+esc(r.next)+'</p>'+linkIssue(r.references[0],'Consulter le ticket maître #'+r.references[0])+'</div></article>';
 }
@@ -71,17 +100,18 @@ function checkpointDetail(p,e){
  button('ticket:'+d.ticket,'Ouvrir le ticket #'+d.ticket+' ›')+commentAnchor(e.url,'Commentaire GitHub original');
 }
 function cockpit(p){
- const rs=p.roadmaps, fresh=isFresh(p), count=fresh?p.counts:null, done=fresh?rs.reduce((n,r)=>n+r.donePhases,0):null, blocked=fresh?rs.flatMap(r=>r.phases).filter(p=>p.status==='blocked').length:null;
- return h('Development control','Cockpit','Vue opérationnelle · FORGE 2.0')+'<div class="grid">'+stats('Roadmaps',rs.length,'Catalogue candidat','view:roadmaps')+stats('Tickets en cours',count?.doing,'Hors stand-by','filter:doing')+stats('Phases validées',done==null?null:done+' / '+rs.reduce((n,r)=>n+r.phases.length,0),'Critères et preuves','view:roadmaps')+stats('Phases bloquées',blocked,'Dépendances ou critères','view:roadmaps')+'</div>'+section('Modules',moduleCards())+section('Chantier prioritaire',roadmapCard(rs[0],true))+section('Prochaine intervention',nextAction(rs[0]))+section('En parallèle',roadmapCard(rs[1]))+section('Derniers checkpoints',recentCheckpoints()+button('view:journal','Ouvrir le journal ›'));
+ const rs=p.roadmaps.filter(r=>r.priority!=='Archivée'), fresh=isFresh(p), count=fresh?p.counts:null, ready=p.catalogReady, done=ready?rs.reduce((n,r)=>n+r.donePhases,0):null, blocked=ready?rs.flatMap(r=>r.phases).filter(p=>p.status==='blocked').length:null;
+ const priority=rs.find(r=>r.priority==='Prioritaire')||rs[0];
+ return h('Development control','Cockpit','Vue opérationnelle · FORGE 2.0')+'<div class="grid">'+stats('Roadmaps',ready?rs.length:null,'Registre GitHub','view:roadmaps')+stats('Tickets en cours',count?.doing,'Hors stand-by','filter:doing')+stats('Phases validées',done==null?null:done+' / '+rs.reduce((n,r)=>n+r.phases.length,0),'Critères et preuves','view:roadmaps')+stats('Phases bloquées',blocked,'Dépendances ou critères','view:roadmaps')+'</div>'+section('Modules',moduleCards())+registryNotice()+(priority?section('Chantier prioritaire',roadmapCard(priority,true))+section('Prochaine intervention',nextAction(priority)):'')+section('Autres roadmaps',rs.filter(r=>r!==priority).map(r=>roadmapCard(r)).join('')||'<p class="sub">Aucune autre roadmap active.</p>')+section('Derniers checkpoints',recentCheckpoints()+button('view:journal','Ouvrir le journal ›'));
 }
 function roadmapPage(p){
  const r=p.roadmaps.find(r=>r.id===state.roadmap);
- if(!r)return h('Planification','Roadmaps','Catalogue initial maintenu manuellement · les états de tickets viennent de GitHub.')+p.roadmaps.map(r=>roadmapCard(r)).join('');
+ if(!r)return h('Planification','Roadmaps','Catalogue versionné · les états de tickets viennent de GitHub.')+registryNotice()+p.roadmaps.map(r=>roadmapCard(r)).join('')+(registryData()?.catalog?section('Historique des révisions',registryData().history.slice().reverse().map(v=>commentAnchor(v.url,'Révision '+v.revision+' · '+fmt(v.at))).join('')):'');
  const phase=r.phases.find(p=>p.id===state.phase);
- if(!phase)return back('view:roadmaps','Roadmaps')+h('Roadmap · '+r.priority,r.title,r.description)+roadmapCard(r,true)+section('Références',r.references.map(n=>linkIssue(n,'Ticket #'+n)).join(''))+section('Prochaine intervention',nextAction(r))+section('Derniers checkpoints',recentCheckpoints(e=>e.data.phases.some(a=>a.roadmap===r.id)));
+ if(!phase)return back('view:roadmaps','Roadmaps')+h('Roadmap · '+r.priority,r.title,r.description)+registryNotice()+roadmapCard(r,true)+section('Références',r.references.map(n=>linkIssue(n,'Ticket #'+n)).join(''))+section('Prochaine intervention',nextAction(r))+section('Derniers checkpoints',recentCheckpoints(e=>e.data.phases.some(a=>a.roadmap===r.id)));
  const related=new Set([...(phase.tickets||[]),...(phase.references||[])]);
  const rows=available(p).filter(t=>related.has(t.number));
- return back('roadmap:'+r.id,r.title)+h('Phase '+phase.tag,phase.title)+badge(phase.status)+'<div class="card"><p>'+value(phase.completed)+' / '+phase.total+' critères satisfaits.</p>'+(phase.blockedBy.length&&isFresh(p)?'<p class="warning">Dépend de : '+esc(phase.blockedBy.map(id=>r.phases.find(q=>q.id===id).title).join(', '))+'</p>':'')+'</div>'+section('Critères et preuves','<div class="card">'+(phase.gates||[]).map(g=>'<div class="gate"><div>'+esc(g.name)+'<small>'+esc(g.evidence||'Preuve attendue')+'</small></div>'+badge(isFresh(p)?(g.status==='passed'&&g.evidence?'done':g.status==='failed'?'blocked':'review'):'unknown')+'</div>').join('')+'</div>')+section('Checkpoints de la phase',recentCheckpoints(e=>e.data.phases.some(a=>a.roadmap===r.id&&a.phase===phase.id)))+section('Tickets d’exécution',ticketRows(rows.filter(t=>phase.tickets.includes(t.number))))+section('Références de suivi',(phase.references||[]).map(n=>linkIssue(n,'Ticket maître #'+n)).join('')||'<p class="sub">Aucune référence distincte.</p>')+(!isFresh(p)?'<div class="notice">Données non confirmées : les statuts restent indisponibles.</div>':'');
+ return back('roadmap:'+r.id,r.title)+h('Phase '+phase.tag,phase.title)+badge(phase.status)+'<div class="card"><p>'+value(phase.completed)+' / '+phase.total+' critères satisfaits.</p>'+(phase.blockedBy.length&&isFresh(p)?'<p class="warning">Dépend de : '+esc(phase.blockedBy.map(id=>r.phases.find(q=>q.id===id).title).join(', '))+'</p>':'')+'</div>'+section('Critères et preuves','<div class="card">'+(phase.gates||[]).map(g=>'<div class="gate"><div>'+esc(g.name)+'<small>'+esc(p.catalogReady?(g.evidence||'Preuve attendue'):'Preuve non confirmée')+'</small></div>'+badge(p.catalogReady?(g.status==='passed'&&g.evidence?'done':g.status==='failed'?'blocked':'review'):'unknown')+'</div>').join('')+'</div>')+section('Checkpoints de la phase',recentCheckpoints(e=>e.data.phases.some(a=>a.roadmap===r.id&&a.phase===phase.id)))+section('Tickets d’exécution',ticketRows(rows.filter(t=>phase.tickets.includes(t.number))))+section('Références de suivi',(phase.references||[]).map(n=>linkIssue(n,'Ticket maître #'+n)).join('')||'<p class="sub">Aucune référence distincte.</p>')+(!isFresh(p)?'<div class="notice">Données non confirmées : les statuts restent indisponibles.</div>':'');
 }
 function matches(t){return (state.filter==='all'||currentStatus(t)===state.filter)&&(!state.search||[t.number,t.title,t.project].join(' ').toLocaleLowerCase('fr').includes(state.search.toLocaleLowerCase('fr')))}
 function ticketPage(p){
@@ -91,7 +121,7 @@ function ticketPage(p){
 }
 function appsPage(p){
  const known=[...new Set([...Object.keys(roles),...available(p).map(t=>t.project)])].sort((a,b)=>a.localeCompare(b,'fr'));
- if(state.app&&known.includes(state.app)){const app=state.app;return back('view:apps','Applications')+h('Fiche application',app,Object.hasOwn(roles,app)?roles[app]:'Catégorie GitHub')+'<div class="notice">Versions et déploiements non vérifiés dans ce candidat.</div>'+section('Tickets associés',ticketRows(available(p).filter(t=>t.project===app)))+section('Roadmaps',p.roadmaps.filter(r=>r.apps.includes(app)).map(r=>button('roadmap:'+r.id,esc(r.title)+' ›')).join('')||'<p class="sub">Aucune roadmap rattachée.</p>');}
+ if(state.app&&known.includes(state.app)){const app=state.app;return back('view:apps','Applications')+h('Fiche application',app,Object.hasOwn(roles,app)?roles[app]:'Catégorie GitHub')+section('Releases et recettes',deliveriesPage(app))+section('Tickets associés',ticketRows(available(p).filter(t=>t.project===app)))+section('Roadmaps',p.roadmaps.filter(r=>r.apps.includes(app)).map(r=>button('roadmap:'+r.id,esc(r.title)+' ›')).join('')||'<p class="sub">Aucune roadmap rattachée.</p>');}
  return h('Catalogue','Applications','Accéder aux chantiers par application ; aucun état de déploiement supposé.')+'<div class="list">'+known.map(a=>button('app:'+a,'<span class="app-icon">'+esc(a.slice(0,2))+'</span><span class="grow"><b>'+esc(a)+'</b><small>'+esc(Object.hasOwn(roles,a)?roles[a]:'Catégorie GitHub')+'</small></span><span class="chip">'+value(isFresh(p)?p.tickets.filter(t=>t.project===a).length:null)+' tickets</span>','listrow')).join('')+'</div>';
 }
 function journal(p){
@@ -102,16 +132,16 @@ function journal(p){
  button('refresh-journal','Actualiser le journal')+
  section('Tickets maîtres',linkIssue(146,'FORGE 2.0 · #146')+linkIssue(141,'BLOCKS · #141')+linkIssue(145,'LINK · #145')+linkIssue(135,'Raccordements · #135'));
 }
-function settings(){return h('Hors production','Réglages','Candidat A · INFRA · logo définitif fourni par Léo')+'<div class="card"><img class="settings-logo" alt="Logo FORGE, enclume noire et canal orange" src="/forge-candidate/logo.webp"><div class="small-row"><span>Source</span><span>GitHub public · GET</span></div><div class="small-row"><span>Écriture</span><span>Assistant via GitHub</span></div><div class="small-row"><span>Catalogue</span><span>Révision manuelle</span></div><div class="small-row"><span>Production</span><span>Intacte</span></div></div>'+button('refresh','Actualiser les tickets')+button('view:journal','Consulter le journal ›')+'<a class="action issue-link" href="/">Retour à STUDIO</a>'}
+function settings(){return h('Hors production','Réglages','Candidat A · INFRA · logo définitif fourni par Léo')+'<div class="card"><img class="settings-logo" alt="Logo FORGE, enclume noire et canal orange" src="/forge-candidate/logo.webp"><div class="small-row"><span>Source</span><span>GitHub public · GET</span></div><div class="small-row"><span>Écriture</span><span>Assistant via GitHub</span></div><div class="small-row"><span>Catalogue</span><span>Versionné dans GitHub</span></div><div class="small-row"><span>Production</span><span>Intacte</span></div></div>'+button('refresh','Actualiser les tickets')+button('view:journal','Consulter le journal ›')+'<a class="action issue-link" href="/">Retour à STUDIO</a>'}
 const errorMessages={rate_limited:'Limite GitHub atteinte.',http_error:'Réponse GitHub non disponible.',invalid_response:'Réponse invalide.',pagination_overlap:'Pagination incohérente.',invalid_pagination:'Pagination invalide.',page_limit:'Limite de lecture atteinte.',aborted:'Lecture interrompue.',unavailable:'GitHub inaccessible depuis cet appareil.'};
 function render(scroll=false){
- const p=projection();state.health=p.health;state.journalState=journalHealth(state.journal)+':'+journalHealth(state.ticketJournals.get(state.ticket)?.snapshot);
+ const p=projection();state.health=p.health;state.journalState=journalHealth(state.journal)+':'+journalHealth(state.ticketJournals.get(state.ticket)?.snapshot)+':'+journalHealth(registrySnapshot());
  const fresh=isFresh(p);
  $('source').innerHTML=state.loading?'Lecture GitHub en cours…':fresh?'GitHub · Lecture seule · '+fmt(p.observedAt)+' · '+p.counts.total+' tickets (hors archives et PR)':p.health==='stale'?'Lecture périmée · Actualise pour revoir les indicateurs.':esc(errorMessages[state.snapshot?.error]||'Données non confirmées.')+' · Indicateurs masqués.';
  $('source').className='source '+(fresh?'fresh':'pending');
  $('refresh').disabled=state.loading;
  $('nav').innerHTML=nav.map(([id,ico,title])=>button('view:'+id,'<span aria-hidden="true" class="nav-glyph">'+ico+'</span>'+title,'','aria-current="'+(state.view===id?'page':'false')+'"')).join('');
- const view={cockpit:()=>cockpit(p),roadmaps:()=>roadmapPage(p),tickets:()=>ticketPage(p),apps:()=>appsPage(p),journal:()=>journal(p),settings}[state.view];
+ const view={cockpit:()=>cockpit(p),roadmaps:()=>roadmapPage(p),tickets:()=>ticketPage(p),apps:()=>appsPage(p),journal:()=>journal(p),decisions:decisionsPage,deliveries:deliveriesPage,settings}[state.view];
  $('main').innerHTML=view();
  if(scroll)window.scrollTo(0,0);
 }
@@ -122,7 +152,7 @@ async function refresh(){
  try{state.snapshot=await readPublicIssues({fetcher:globalThis.fetch.bind(globalThis),signal:controller.signal});}
  catch{state.snapshot=null;}
  finally{clearTimeout(timeout);state.loading=false;render();}
- if(snapshotHealth(state.snapshot)==='fresh'){loadJournal();if(state.view==='tickets'&&state.ticket)loadJournal(state.ticket);}
+ if(snapshotHealth(state.snapshot)==='fresh'){loadJournal();loadJournal(REGISTRY_TICKET);if(state.view==='tickets'&&state.ticket&&state.ticket!==REGISTRY_TICKET)loadJournal(state.ticket);}
 }
 async function loadJournal(ticket=null){
  const p=projection();if(!isFresh(p)||ticket!==null&&!p.tickets.some(t=>t.number===ticket))return;
@@ -130,7 +160,7 @@ async function loadJournal(ticket=null){
  let entry=null;
  if(ticket===null){if(state.journalLoading)return;state.journalLoading=true;state.journal=null;}
  else{if(state.ticketJournals.get(ticket)?.loading)return;entry={loading:true,snapshot:null};state.ticketJournals.set(ticket,entry);}
- const shouldRender=()=>['cockpit','roadmaps','journal'].includes(state.view)||(state.view==='tickets'&&state.ticket!==null&&(ticket===null||ticket===state.ticket));
+ const shouldRender=()=>['cockpit','roadmaps','journal','apps','decisions','deliveries'].includes(state.view)||(state.view==='tickets'&&state.ticket!==null&&(ticket===null||ticket===state.ticket));
  if(shouldRender())render();
  const ctrl=new AbortController(),timeout=setTimeout(()=>ctrl.abort(),15000);
  let snapshot=null;
@@ -146,7 +176,7 @@ function action(raw){
  if(kind==='refresh')return refresh();
  if(kind==='refresh-journal')return isFresh(projection())?loadJournal():refresh();
  if(kind==='load-journal')return loadJournal(Number(a));
- if(kind==='view'&&['cockpit','roadmaps','tickets','apps','settings','journal'].includes(a)){state.view=a;state.roadmap=state.phase=state.ticket=state.app=state.checkpoint=null;state.filter='all';state.search='';}
+ if(kind==='view'&&['cockpit','roadmaps','tickets','apps','settings','journal','decisions','deliveries'].includes(a)){state.view=a;state.roadmap=state.phase=state.ticket=state.app=state.checkpoint=null;state.filter='all';state.search='';}
  else if(kind==='roadmap'){state.view='roadmaps';state.roadmap=a;state.phase=null;}
  else if(kind==='phase'){state.view='roadmaps';[state.roadmap,state.phase]=args;}
  else if(kind==='ticket'){state.view='tickets';state.ticket=Number(a);}
@@ -159,7 +189,7 @@ function action(raw){
 }
 document.addEventListener('click',e=>{const el=e.target.closest('button[data-action]');if(el)action(el.dataset.action)});
 document.addEventListener('input',e=>{if(e.target.id==='ticket-search'){state.search=e.target.value;$('ticket-results').innerHTML=ticketRows(available(projection()).filter(matches).sort((a,b)=>b.number-a.number));}});
-function checkFreshness(){const j=journalHealth(state.journal),t=state.ticketJournals.get(state.ticket)?.snapshot;const signature=j+':'+journalHealth(t);if(!state.loading&&(snapshotHealth(state.snapshot)!==state.health||state.journalState!==signature)){state.journalState=signature;render();}}
+function checkFreshness(){const j=journalHealth(state.journal),t=state.ticketJournals.get(state.ticket)?.snapshot;const signature=j+':'+journalHealth(t)+':'+journalHealth(registrySnapshot());if(!state.loading&&(snapshotHealth(state.snapshot)!==state.health||state.journalState!==signature)){state.journalState=signature;render();}}
 document.addEventListener('visibilitychange',checkFreshness);
 setInterval(checkFreshness,1000);
 render();refresh();

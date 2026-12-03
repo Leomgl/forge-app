@@ -69,6 +69,7 @@ export function readOnlyProjection(snapshot,roadmaps,options={}){
   cancelled:tickets.filter(t=>ticketState(t)==='cancelled').length
  }:null;
  const projected=projectAll(roadmaps,tickets);
- return {source:'github-public',health,observedAt:snapshot?.observedAt??null,counts,tickets,
-  roadmaps:projected.map(r=>health==='fresh'?r:{...r,progress:null,donePhases:null,uniqueDone:null,status:'unknown',phases:r.phases.map(p=>({...p,status:'unknown',completed:null,completeTickets:null,passed:null}))})};
+ const catalogReady=options.catalogReady!==false&&health==='fresh';
+ return {source:'github-public',health,observedAt:snapshot?.observedAt??null,counts,tickets,catalogReady,
+  roadmaps:projected.map(r=>catalogReady?r:{...r,progress:null,donePhases:null,uniqueDone:null,status:'unknown',phases:r.phases.map(p=>({...p,status:'unknown',completed:null,completeTickets:null,passed:null}))})};
 }

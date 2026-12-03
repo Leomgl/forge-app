@@ -1,5 +1,6 @@
 /** FORGE journal candidate. Canonical append-only comments authored via authenticated GitHub tooling.
  * The PWA is strictly read-only. No Markdown rendering, credentials, or remote mutation. */
+import {projectRegistry,REGISTRY_TICKET} from './registry.mjs';
 export const JOURNAL_OWNER_ID=242448324;
 export const JOURNAL_ENDPOINT='https://api.github.com/repos/Leomgl/forge-app/issues';
 const MARKER='FORGE_CHECKPOINT_V1';
@@ -88,7 +89,7 @@ export async function readJournal({fetcher,knownTickets,ticket=null,maxPages=tic
  }catch(err){error=err?.name==='AbortError'?'aborted':'unavailable'}
  // Only a bounded global window may be rendered with an explicit label. Per-ticket pagination must be exhaustive.
  if(!complete&&!error&&ticket!==null)error='page_limit';
- return {source:'github-comments',observedAt,ticket,pages,complete,error,scanned:comments.length,...(!error?projectJournal(comments,knownTickets,{ticket}):{entries:[],legacy:[],conflicts:[],rejected:[]})};
+ return {source:'github-comments',observedAt,ticket,pages,complete,error,scanned:comments.length,registry:!error&&complete&&ticket===REGISTRY_TICKET?projectRegistry(comments,knownTickets):null,...(!error?projectJournal(comments,knownTickets,{ticket}):{entries:[],legacy:[],conflicts:[],rejected:[]})};
 }
 export function journalHealth(snapshot,{now=new Date(),maxAgeMs=300000}={}){
  if(!snapshot||snapshot.source!=='github-comments'||!timeOK(snapshot.observedAt))return 'unavailable';
