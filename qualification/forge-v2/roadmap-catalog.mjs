@@ -6,11 +6,11 @@ export const liveRoadmapCatalog=[
   {id:'7c',tag:'7C',title:'Compléments et raccordements',tickets:[141,135],dependsOn:['7b'],gates:[{id:'parity',name:'Parité et couverture métier',status:'pending'},{id:'iphone',name:'Recettes physiques et autorisations de bascule',status:'pending'}]},
   {id:'fin',tag:'8',title:'Finitions app par app',tickets:[],references:[141],dependsOn:['7c'],gates:[{id:'review',name:'Passe générale finale',status:'pending'}]}
  ]},
- {id:'forge-v2',title:'FORGE 2.0',description:'Rénovation en candidat isolé.',priority:'En parallèle',apps:['FORGE','STUDIO','LAB'],references:[146],next:'Qualifier le lecteur public en lecture seule, puis préparer la continuité des chantiers.',phases:[
+ {id:'forge-v2',title:'FORGE 2.0',description:'Rénovation en candidat isolé.',priority:'En parallèle',apps:['FORGE','STUDIO','LAB'],references:[146],next:'Renseigner les checkpoints structurés et qualifier la continuité dans LAB.',phases:[
   {id:'audit',tag:'0–1',title:'Audit et architecture de base',tickets:[],references:[146],gates:[{id:'audit',name:'Audit et moteur initial candidat',status:'passed',evidence:'FORGE #146 · checkpoint 01, commit 2da643a.'}]},
   {id:'design',tag:'2',title:'Direction artistique et cockpit A',tickets:[],references:[146],gates:[{id:'studio',name:'Variante A confirmée par Léo',status:'passed',evidence:'STUDIO V1.1.6 · app-decisions.json, forge-cockpit-r1 · a0c3ee724bf59fff1932c2833e4acc96239b99a2.'}]},
-  {id:'reader',tag:'3',title:'Lecture seule et moteur de roadmaps',tickets:[],references:[146],dependsOn:['audit','design'],gates:[{id:'read',name:'Qualification du raccordement réel dans le candidat',status:'pending'}]},
-  {id:'continuity',tag:'4–5',title:'Journal, décisions et fiches apps',tickets:[],references:[146],dependsOn:['reader'],gates:[{id:'append',name:'Écritures additives et conflit qualifiés',status:'pending'}]},
+  {id:'reader',tag:'3',title:'Lecture seule et moteur de roadmaps',tickets:[],references:[146],dependsOn:['audit','design'],gates:[{id:'read',name:'Raccordement candidat et validation propriétaire',status:'passed',evidence:'FORGE #146 · checkpoint 04 : 29 tests candidats, STUDIO V1.1.7 ; Léo confirme « c’est PARFAIT » le 03/12/2026. Validation du candidat, pas autorisation de production ni détail de tous les sous-cas Safari.'}]},
+  {id:'continuity',tag:'4–5',title:'Journal, décisions et fiches apps',tickets:[],references:[146],dependsOn:['reader'],gates:[{id:'append',name:'Journal structuré, conflits et persistance de la roadmap qualifiés',status:'pending'}]},
   {id:'release',tag:'6–7',title:'Recette iPhone et bascule',tickets:[146],dependsOn:['continuity'],gates:[{id:'lab',name:'Qualification LAB',status:'pending'},{id:'iphone',name:'Recette physique et bascule autorisée',status:'pending'}]}
  ]}
 ];

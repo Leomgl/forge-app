@@ -42,7 +42,7 @@ test('real-shaped descriptors separate 7A, 7B, 7C and approved FORGE A',()=>{
  const p=readOnlyProjection(s,catalogForSnapshot(s),{now:now()});
  assert.equal(p.health,'fresh');assert.equal(p.counts.doing,3);assert.equal(p.counts.done,1);
  assert.deepEqual(p.roadmaps[0].phases.map(p=>p.status),['done','done','doing','blocked']);
- assert.deepEqual(p.roadmaps[1].phases.map(p=>p.status),['done','done','review','blocked','blocked']);
+ assert.deepEqual(p.roadmaps[1].phases.map(p=>p.status),['done','done','done','review','blocked']);
  assert.equal(p.roadmaps[0].progress,50);
 });
 test('missing reference never confirms a manually curated gate',()=>{
