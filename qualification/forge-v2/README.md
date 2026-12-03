@@ -36,3 +36,11 @@ Le build génère `preview.html` autonome. Moteur 11 tests + 4 scénarios UI via
 5. Tests historiques, contrôle version PWA/SW, recette iPhone de Léo et plan de retour arrière avant toute fusion/déploiement.
 
 **Ne pas merger ni déployer ce candidat.** Les tickets et branches existants sont hors périmètre. Aucun changement de produit actif ; seule cette qualification isolée.
+
+
+## Checkpoint 03 — DA A confirmée et lecteur GitHub candidat
+- Léo valide explicitement le **cockpit A** sur STUDIO, avec accès aux modules et section Roadmaps dédiée. Révision officielle `forge-cockpit-r1` (STUDIO V1.1.6, commit `a0c3ee724bf59fff1932c2833e4acc96239b99a2`, registre distinct `public/app-decisions.json`). FORGE reste en attente de déploiement.
+- `live-source.mjs` : adaptateur injecté, GET uniquement sur l'API publique de `Leomgl/forge-app/issues`, pagination complète bornée, pas de token ni cookie, pas de persistance ni d'écriture. Archives < #40 et PR exclues ; stand-by explicite conservé dans les fiches mais exclu du backlog actif ; états annulés séparés. Une erreur, réponse partielle, doublon, limite de pagination ou lecture périmée masque les compteurs et la progression au lieu de retomber sur les fixtures. Les issues ne sont jamais modifiées.
+- `roadmap-catalog.mjs` : deux descripteurs initiaux humains, #141/#145/#135 et #146. Les références et preuves explicites sont distinctes des tickets d'exécution. 7A première implantation seulement ; 7B validé ; 7C ouvert et finitions bloquées. Cadrage et DA FORGE validés ; intégration lecteur + qualification restent à valider. Le catalogue est un candidat maintenu manuellement, pas un parseur de Markdown, pas encore un registre persistant. Il ne distribue pas de droits LINK.
+- Une lecture complète réelle via le connecteur GitHub a collecté 146 éléments (8 pages de 20 en ordre de création, sans chevauchement). Projection contrôlée sur les seules métadonnées nécessaires ; aucun corps de ticket réel ni snapshot réel versionné. Ce contrôle n'est pas un test CORS/Safari du réseau depuis la PWA.
+- `node --test engine.test.mjs ui.test.mjs live-source.test.mjs` : suite candidate. La maquette HTML initiale demeure strictement fictive ; l'adaptateur doit encore être raccordé à l'interface et qualifié sur LAB et iPhone. Aucune modification du runtime principal ni des PR techniques #142–#144.
