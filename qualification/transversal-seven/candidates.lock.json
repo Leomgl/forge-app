@@ -1,0 +1,95 @@
+{
+  "capture": {
+    "repo": "Leomgl/link-app",
+    "commit": "6249ae5e40addf1bec94c7700397ffdd0eb40d72",
+    "sha256": {
+      "migrations/0027_capture_appointment_pilot.sql": "28fe3d9ea6449ad40b7e6360b7ade6a26be16e1279b0fac65d630db4b075cceb",
+      "src/capture-appointment-pilot.mjs": "9b4b10f196556eb9cfd48510b5aa7f859d4d9467c65442063aee3936b9f8627a",
+      "src/capture-appointment-schema.mjs": "a35318dc8253b9af7e0d80c29a6ae2dbd80274d7d786021867d841c601eb8bf0"
+    }
+  },
+  "rituels": {
+    "repo": "Leomgl/rituels-app",
+    "commit": "29c1fb175a039534862e022addaf45a35464f0ba",
+    "sha256": {
+      "notification-plan.mjs": "1026a526e34ef4ef4c41a96304ebd082972c4c0d5f1cc893956eb1be9afa2b12",
+      "stock-reminder-pilot.mjs": "a67f197806a1d66395d18f4a17493c4143bccde7eca17964c124ed16b228b3a9",
+      "stock-reminder-schema.mjs": "3092a1a752be305f4fef5c11e101b33824c90053d22647c4b94aa7fcd72daf40",
+      "domain.mjs": "0a562dd598c42b78a780a5a5c2f9e8d8472948a566fd62774be0cfbde8240c72",
+      "store.mjs": "f4b2fd2d5eeaffdcbb6b3bfc35cc55e70edcdb7a314e617b59c2a42116abeb17",
+      "link-connection.mjs": "3e7c90a5da93feb368d896a007aab6c1f9a36f199c375e78f1c2a809350ae720",
+      "stock-reminder-outbox.mjs": "308eeb8ac48d786380fc575bda515b8f2fca0557707907e4de07ea9bec4581ff"
+    }
+  },
+  "stock": {
+    "repo": "Leomgl/link-app",
+    "commit": "6249ae5e40addf1bec94c7700397ffdd0eb40d72",
+    "sha256": {
+      "migrations/0029_stock_reminder_pilot.sql": "fbd2a966dcad77615a6574249ba069b7f0f2e2b02968aa2aa99fb6ae7f09ea1a",
+      "src/stock-reminder-pilot.mjs": "d6b57c8f4dda6b867026861a6303acc4a96c58f182e01ab4db289a9063bad7dd",
+      "src/stock-reminder-schema.mjs": "3092a1a752be305f4fef5c11e101b33824c90053d22647c4b94aa7fcd72daf40"
+    }
+  },
+  "cortex": {
+    "repo": "Leomgl/Cortex-app",
+    "commit": "4e5ae1f4100d3d120ca02e67a0724540745dd0e2",
+    "sha256": {
+      "cortex-capture.mjs": "8ed0d0ea9816eeea7115a219c8584b26d510aaab63ecf7ee9223ca07e91a36d0",
+      "stock-reminder-pilot.mjs": "0f58fe256961606dbdc2362d1832786fea2a0956a645490780be66e732187b1b",
+      "stock-reminder-schema.mjs": "3092a1a752be305f4fef5c11e101b33824c90053d22647c4b94aa7fcd72daf40"
+    }
+  },
+  "context": {
+    "repo": "Leomgl/link-app",
+    "commit": "6249ae5e40addf1bec94c7700397ffdd0eb40d72",
+    "sha256": {
+      "migrations/0028_context_center_pilot.sql": "8c402ab01612f83cb7dba9a58669b747556aaea7a705696820b3c147050f54a0",
+      "src/center-cortex-schema.mjs": "ce7cf5d6a4dfe9cda2d3cafae99d0306e541dbf7fb0e56b9c9de19d5a03ff0a6",
+      "src/center-vault-schema.mjs": "f4d61be6426780006132a5d587b8b04f9c05b8a0405abe504eeb52c431a5baaa",
+      "src/context-center-projection.mjs": "e47c38db16e179c435d1b1814b415e1f6bf30b790e5b6ac56f86ad2101dd0703",
+      "src/context-center-route.mjs": "872c4af625c85416dc7cf55d95c0b3f702af6d2a873ad2f0b07f1a971931ccb0",
+      "src/context.mjs": "52209288bf6d53dc598d4b940a654b80f94a3b3df886498a4ae1b5393c4aa426"
+    }
+  },
+  "main": {
+    "repo": "Leomgl/link-app",
+    "commit": "7710ca57fe62d6e38f5df931ec23d151104a04c3",
+    "sha256": {
+      "migrations/0001_hub.sql": "2c7dbad2bd273d2df122947318248cc73a5666c747546a101d3dceb107fbd886",
+      "migrations/0013_center_snapshots.sql": "cfef6421f69e0a9ced610fb61fc73a1761f44e7382101fd9ec846a50dd0c065c",
+      "migrations/0023_appointment_outfit_pilot.sql": "06c049a64760e64c002e436805d0355504f374095dda8cfa075fd987fd44320c",
+      "migrations/0024_appointment_outfit_return.sql": "1f68a3f0c346d0649a634d8fd5a32ae6f7ddcda4571ab4a56991f47c47a24941",
+      "migrations/0025_spotlight_titles.sql": "fa9fb1307f4cdbaa4f20332c92724d4151e1357c500d7b26eb3ce07c994bd851",
+      "migrations/0026_timeline_activity.sql": "6fac2c41266dadb04a40440c3783f75ca38abb9a1e1214d95bf7f37dabd88503",
+      "src/actions-events.mjs": "5b4572691303e8f5787c068d7b0717e676245461141a195838709a63f335a302",
+      "src/automations.mjs": "a109943213d38117628724f8c1b9585f01a428f60d3212c329eed50b627daebf",
+      "src/center-cortex-schema.mjs": "ce7cf5d6a4dfe9cda2d3cafae99d0306e541dbf7fb0e56b9c9de19d5a03ff0a6",
+      "src/center-vault-schema.mjs": "f4d61be6426780006132a5d587b8b04f9c05b8a0405abe504eeb52c431a5baaa",
+      "src/hub.mjs": "ab66db9747f5b00eae66fe2d6586fdee906cfdb7cf57dc907965f1194f91af1a",
+      "src/owner-auth.mjs": "d966bc3078b36942afdaf4c754577264da530a0382b46fa2b78d6f7d0a237a12",
+      "src/protocol.mjs": "86410833c464309cf5cd4bf1a234ff8a0a0c3e0dec93444e18ea80f1cb69a16a",
+      "src/relation-batch.mjs": "fb37de9e252e3bc922e76ed39ec91f198377d94731ab156aad5f417933924c0e",
+      "src/relation-catalog.mjs": "f2f5dd020584322b81f4cf85261d97e65e47b44835d35f20945fe053f823ae80",
+      "src/relation.mjs": "35998645bf059cc2b092450954fde19a34aede93416cea8c21000d20cb0e8de2",
+      "src/routine-progress.mjs": "05b3cbbf7573eef1cb03a2735bb9a77f4c78009d46f4872634327c74d7a30b7e",
+      "src/spotlight-cortex-schema.mjs": "f3486ffe76d4e14d7b1a85ca14313e867342e6797aa9fe80b2786cc79f8f73dc",
+      "src/spotlight-cortex.mjs": "e62cc7282b607b6258cfdeeb5ed7e05727b9f96c7a3e86ee6d2bd3e52126a143",
+      "src/spotlight.mjs": "0ace1088376834c2605dfa364758b5343fc8a5d40cc90c34677084ad73f1c9cc",
+      "src/timeline.mjs": "7e33c53db3c6317c54bc5963a0d3b449a7372d9a8cef4abfabfab0e4bc475c7e",
+      "src/transversal-overview.mjs": "d8931b080965b85164d22fe1344e6bf4cc23f5ab45e6ac38deb08062ce866ee4",
+      "tests/actions-events.test.mjs": "385b4bd4374a7a142881684f1d0fac9a3109e1ef9a979e5b9a7983fad5cc9ceb",
+      "tests/automations.test.mjs": "e47b1f3aee9e90d5516f8c57c7933bff54d3484568fc7aadad2ca698370fd9a4",
+      "tests/relation.test.mjs": "4c1d0447f589214f20e2db68715269c65337213c4c4558d6598ba730a5610db9",
+      "tests/spotlight-cortex.test.mjs": "a3ccfe655d8ec65f3f31cf308c02db635b5dabae5a242b93a9188a94929c07ec",
+      "tests/spotlight.test.mjs": "f8698496433958c05a0385681fe24b1d982f377e60c5ef2e9fd4fcf13153889c",
+      "tests/transversal-integration.test.mjs": "a35e5b1d8090f09da0b2d43bd7d9888aadca984887f6b7f86b55188f4fcf92cc"
+    }
+  },
+  "center": {
+    "repo": "Leomgl/center-app",
+    "commit": "6040731af293de37a4971539e34be28353d1a0dc",
+    "sha256": {
+      "context-reader.mjs": "18bf2c8352fded845b0ead35993c674a1cf9860a5560531811272d2cf5f97542"
+    }
+  }
+}

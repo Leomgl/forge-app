@@ -1,0 +1,9 @@
+{
+  "name": "transversal-seven-qualification",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "fake-indexeddb": "6.2.8"
+  }
+}
