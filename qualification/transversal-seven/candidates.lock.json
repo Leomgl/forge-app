@@ -80,5 +80,12 @@
       "tests/spotlight.test.mjs": "f8698496433958c05a0385681fe24b1d982f377e60c5ef2e9fd4fcf13153889c",
       "tests/transversal-integration.test.mjs": "a35e5b1d8090f09da0b2d43bd7d9888aadca984887f6b7f86b55188f4fcf92cc"
     }
+  },
+  "center": {
+    "repo": "Leomgl/center-app",
+    "commit": "6040731af293de37a4971539e34be28353d1a0dc",
+    "sha256": {
+      "context-reader.mjs": "18bf2c8352fded845b0ead35993c674a1cf9860a5560531811272d2cf5f97542"
+    }
   }
 }

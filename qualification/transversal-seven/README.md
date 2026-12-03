@@ -1,7 +1,7 @@
 # Recette commune des sept BLOCKS — 03/12/2026
 
 FORGE #135/#136/#137/#141. Qualification technique, indépendante de STUDIO.
-Six checkouts aux commits exacts de candidates.lock.json (46 fichiers dont
+Sept checkouts aux commits exacts de candidates.lock.json (47 fichiers dont
 les Git blob SHA ont été vérifiés à la source, puis SHA-256 verrouillés).
 Aucun téléchargement ou accès aux PWA LIVE dans la recette.
 
@@ -12,6 +12,7 @@ export LINK_CAPTURE_DIR=/path/to/link-capture-candidate
 export LINK_STOCK_DIR=/path/to/link-stock-candidate
 export RITUELS_STOCK_DIR=/path/to/rituels-stock-candidate
 export CORTEX_STOCK_DIR=/path/to/cortex-stock-candidate
+export CENTER_CONTEXT_DIR=/path/to/center-context-candidate
 node --test qualification/transversal-seven/flow.test.mjs \
  "$LINK_MAIN_DIR/tests/actions-events.test.mjs" \
  "$LINK_MAIN_DIR/tests/automations.test.mjs" \
@@ -21,8 +22,8 @@ node --test qualification/transversal-seven/flow.test.mjs \
  "$LINK_MAIN_DIR/tests/spotlight-cortex.test.mjs"
 ```
 
-Résultat local : 31/31 (27 contrôles historiques aux commits exacts et
-4 nouveaux scénarios inter-capacités). Node 24, vraies migrations SQL
+Résultat local : 32/32 (27 contrôles historiques aux commits exacts et
+5 nouveaux scénarios inter-capacités). Node 24, vraies migrations SQL
 en mémoire, adaptateur D1 minimal, authentification injectée avec
 identités fictives ; ni workerd complet, ni authentification production,
 ni PWA iPhone. Les trois migrations candidates 0027, 0028 et 0029
@@ -54,8 +55,8 @@ rebaser et vérifier leur composition avant une promotion commune.
   intégration du vrai formulaire, décision de migration/rollback et essai
   iPhone restent à faire (risque v3 / clients v2).
 - CONTEXT : LINK #33, 15/15 tests ciblés, CI complète verte,
-  flag fermé, migration 0028 non appliquée. Écran propriétaire et CENTER
-  non montés, qualification workerd et cadence de fraîcheur à faire.
+  flag fermé, migration 0028 non appliquée. Lecteur CENTER candidat #2 (3/3 tests) intégré à la recette ; écran
+  propriétaire et vue CENTER non montés, qualification workerd et cadence de fraîcheur à faire.
 - RITUELS → CORTEX : LINK #34, RITUELS #16, CORTEX #17. 6/6 tests ciblés,
   CI des trois verte. Flag fermé, migration 0029 non appliquée. Source
   et preset propriétaires isolés : intégration transactionnelle/outbox

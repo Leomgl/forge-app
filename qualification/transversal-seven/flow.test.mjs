@@ -6,7 +6,7 @@ import {createHash} from "node:crypto";
 import {resolve} from "node:path";
 import {pathToFileURL} from "node:url";
 const pins=JSON.parse(readFileSync(new URL("./candidates.lock.json",import.meta.url),"utf8"));
-const paths={main:process.env.LINK_MAIN_DIR,context:process.env.LINK_CONTEXT_DIR,capture:process.env.LINK_CAPTURE_DIR,stock:process.env.LINK_STOCK_DIR,rituels:process.env.RITUELS_STOCK_DIR,cortex:process.env.CORTEX_STOCK_DIR};
+const paths={main:process.env.LINK_MAIN_DIR,context:process.env.LINK_CONTEXT_DIR,capture:process.env.LINK_CAPTURE_DIR,stock:process.env.LINK_STOCK_DIR,rituels:process.env.RITUELS_STOCK_DIR,cortex:process.env.CORTEX_STOCK_DIR,center:process.env.CENTER_CONTEXT_DIR};
 for(const [app,pin] of Object.entries(pins)){
  if(!paths[app])throw Error(app.toUpperCase()+" checkout required");
  for(const [path,sha] of Object.entries(pin.sha256))assert.equal(createHash("sha256").update(readFileSync(resolve(paths[app],path))).digest("hex"),sha,"candidate drift: "+app+"/"+path);
@@ -22,6 +22,7 @@ const {stockReminderFetch,stockReminderOwnerFetch}=await from("stock","src/stock
 const {STOCK_REMINDER_ROOT,STOCK_REMINDER_OWNER}=await from("stock","src/stock-reminder-schema.mjs");
 const {projectStockReminder}=await from("rituels","stock-reminder-pilot.mjs");
 const {prepareStockReminder}=await from("cortex","stock-reminder-pilot.mjs");
+const {createCenterContextReader}=await from("center","context-reader.mjs");
 const now="2026-12-03T10:00:00.000Z",prior="2026-12-03T09:00:00.000Z",LINK="https://link-app.q9pfwtztsc.workers.dev";
 const day="2026-12-03",origins=Object.fromEntries(["center","cortex","rituels","vault","allure","repere"].map(app=>[app,"https://"+app+"-app.q9pfwtztsc.workers.dev"]));
 const tokens=Object.fromEntries(Object.keys(origins).map((a,i)=>[a,String(i+1).repeat(64)]));
@@ -105,4 +106,16 @@ test("ACTIONS & AUTOMATIONS reference contract: suggestion-only mode never execu
  const engine=createAutomationEngine({events,actions,routes,handlers,authorizeEvent:()=>true,authorizeAction:()=>true,rules:[{id:"stock",enabled:true,mode:"suggestion",trigger:{name:events[0].name,version:1},conditions:[],routes:["stock-reminder"]}]});
  const result=engine.emit({actor:"rituels",event});assert.equal(result.runs[0].status,"suggested");assert.equal(writes,0);
  assert.equal(engine.emit({actor:"rituels",event}).status,"duplicate");
+});
+
+test("actual CENTER context client reads LINK projection and clears it when consent is revoked",async t=>{
+ const f=fixture(t);f.grant("cortex","cortex-center-trips","center_trips");
+ f.sql.prepare("INSERT INTO link_center_snapshots VALUES(?,?,?,?)").run("cortex-center-trips",prior,JSON.stringify({day,items:[{kind:"trip",startAt:prior,endAt:"2026-12-04T10:00:00.000Z"}]}),prior);
+ const set=enabled=>f.owner(contextCenterOwnerFetch,CONTEXT_OWNER,{action:"set",capability:"context.read",source:"cortex",kind:"trip",enabled});
+ await json(await set(true));const reader=createCenterContextReader({getCredential:async()=>tokens.center,isAvailable:()=>true,now:()=>Date.parse(now),fetchImpl:(url,opts)=>contextCenterFetch(new Request(url,{...opts,headers:{...opts.headers,Origin:origins.center}}),f.env,f.options)});
+ t.after(()=>reader.destroy());
+ assert.equal((await reader.refresh()).active.kind,"trip");
+ await json(await set(false));
+ assert.equal((await reader.refresh()).active,null);
+ assert.equal(reader.read().active,null);
 });
