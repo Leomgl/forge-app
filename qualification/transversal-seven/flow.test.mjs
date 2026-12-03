@@ -119,3 +119,46 @@ test("actual CENTER context client reads LINK projection and clears it when cons
  assert.equal((await reader.refresh()).active,null);
  assert.equal(reader.read().active,null);
 });
+
+test("actual RITUELS durable outbox, LINK cumulative SQL route and CORTEX preset survive lost ACK and revocation",async t=>{
+ // Browser CI tests the exact same producer against native IDB. This cross-app
+ // harness uses fake-indexeddb solely for the local producer, the real pinned
+ // LINK route/SQL and CORTEX preset; no external request or private record.
+ await import("fake-indexeddb/auto");
+ const f=fixture(t);
+ const {save,load,stockReminderTransaction}=await from("rituels","store.mjs");
+ const {initialState,setRemainingPercent}=await from("rituels","domain.mjs");
+ const {createStockReminderOutbox}=await from("rituels","stock-reminder-outbox.mjs");
+ const consent=await json(await f.owner(stockReminderOwnerFetch,STOCK_REMINDER_OWNER,{action:"set",enabled:true,thresholdPercent:20}));
+ let lose=false,posts=0;
+ const newAdapter=()=>createStockReminderOutbox({clock:()=>Date.parse(now),canAct:()=>true,readCredential:async()=>tokens.rituels,
+  fetchImpl:async(url,init)=>{
+   assert.equal(new URL(url).origin,LINK);assert.equal(init.headers.Authorization,"Bearer "+tokens.rituels);
+   const request=new Request(url,{...init,headers:{...init.headers,Origin:origins.rituels}});
+   const response=await stockReminderFetch(request,f.env,f.options);
+   if(init.method==="POST"){posts++;if(lose){lose=false;assert.equal(response.status,200);throw Error("synthetic transport loss after successful SQL commit");}}
+   return response;
+ }});
+ const seed={...initialState(),...stockState(21)};await save(seed);
+ let a=newAdapter(),p=await a.prepare();assert.ok(p);
+ await a.commit(s=>setRemainingPercent(s,"private-product",20),p);
+ assert.equal((await load()).products[0].remaining,20);
+ const pending=()=>stockReminderTransaction("readonly",false,({outbox})=>({value:outbox.items}));
+ assert.equal((await pending())[0].status,"pending");
+ lose=true;assert.equal((await a.drain()).state,"retry");
+ const sqlRows=()=>f.sql.prepare("SELECT COUNT(*) AS n FROM link_stock_reminder_suggestions").get().n;
+ assert.equal(sqlRows(),1);assert.equal((await pending())[0].status,"pending");
+ a=newAdapter();assert.equal((await a.drain()).sent,1);assert.equal(posts,2);assert.equal(sqlRows(),1);assert.equal((await pending())[0].status,"closed");
+ const current=await json(await f.app(stockReminderFetch,STOCK_REMINDER_ROOT+"current","cortex"));
+ assert.equal(current.items.length,1);assert.equal((await prepareStockReminder(current.items[0],consent,now)).preset.dueAt,"");
+ // A subsequent generation can queue a distinct event, but revoke before
+ // reconnecting; no POST and no native creation/Push/Timeline/Spotlight.
+ await json(await f.owner(stockReminderOwnerFetch,STOCK_REMINDER_OWNER,{action:"set",enabled:true,thresholdPercent:25}));
+ p=await a.prepare();await a.commit(s=>setRemainingPercent(s,"private-product",26),p);await a.commit(s=>setRemainingPercent(s,"private-product",25),p);
+ assert.equal((await pending()).filter(x=>x.status==="pending").length,1);
+ await json(await f.owner(stockReminderOwnerFetch,STOCK_REMINDER_OWNER,{action:"set",enabled:false}));
+ await a.drain();assert.equal(posts,2);assert.equal(sqlRows(),0);assert.equal((await pending()).filter(x=>x.status==="pending").length,0);
+ assert.equal((await json(await f.owner(timelineOwnerFetch,TIMELINE_OWNER,{}))).entries.length,0);
+ assert.equal((await buildSearchModel(await loadSpotlightRows(f.db),{now:new Date(now)})).rows.length,0);
+ assert.equal((await json(await f.owner(captureAppointmentOwnerFetch,CAPTURE_OWNER,{action:"status"}))).enabled,false);
+});

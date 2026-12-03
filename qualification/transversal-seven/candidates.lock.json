@@ -1,7 +1,7 @@
 {
   "capture": {
     "repo": "Leomgl/link-app",
-    "commit": "c99305efb24296b011a1ef230c8a68b499fdd3a3",
+    "commit": "6249ae5e40addf1bec94c7700397ffdd0eb40d72",
     "sha256": {
       "migrations/0027_capture_appointment_pilot.sql": "28fe3d9ea6449ad40b7e6360b7ade6a26be16e1279b0fac65d630db4b075cceb",
       "src/capture-appointment-pilot.mjs": "9b4b10f196556eb9cfd48510b5aa7f859d4d9467c65442063aee3936b9f8627a",
@@ -10,16 +10,20 @@
   },
   "rituels": {
     "repo": "Leomgl/rituels-app",
-    "commit": "5088543c6907a7bad07c546af1bb3bc783bf4cdb",
+    "commit": "29c1fb175a039534862e022addaf45a35464f0ba",
     "sha256": {
       "notification-plan.mjs": "1026a526e34ef4ef4c41a96304ebd082972c4c0d5f1cc893956eb1be9afa2b12",
       "stock-reminder-pilot.mjs": "a67f197806a1d66395d18f4a17493c4143bccde7eca17964c124ed16b228b3a9",
-      "stock-reminder-schema.mjs": "3092a1a752be305f4fef5c11e101b33824c90053d22647c4b94aa7fcd72daf40"
+      "stock-reminder-schema.mjs": "3092a1a752be305f4fef5c11e101b33824c90053d22647c4b94aa7fcd72daf40",
+      "domain.mjs": "0a562dd598c42b78a780a5a5c2f9e8d8472948a566fd62774be0cfbde8240c72",
+      "store.mjs": "f4b2fd2d5eeaffdcbb6b3bfc35cc55e70edcdb7a314e617b59c2a42116abeb17",
+      "link-connection.mjs": "3e7c90a5da93feb368d896a007aab6c1f9a36f199c375e78f1c2a809350ae720",
+      "stock-reminder-outbox.mjs": "308eeb8ac48d786380fc575bda515b8f2fca0557707907e4de07ea9bec4581ff"
     }
   },
   "stock": {
     "repo": "Leomgl/link-app",
-    "commit": "c28ddee0340568028df38ae3f426c65738061cf8",
+    "commit": "6249ae5e40addf1bec94c7700397ffdd0eb40d72",
     "sha256": {
       "migrations/0029_stock_reminder_pilot.sql": "fbd2a966dcad77615a6574249ba069b7f0f2e2b02968aa2aa99fb6ae7f09ea1a",
       "src/stock-reminder-pilot.mjs": "d6b57c8f4dda6b867026861a6303acc4a96c58f182e01ab4db289a9063bad7dd",
@@ -37,7 +41,7 @@
   },
   "context": {
     "repo": "Leomgl/link-app",
-    "commit": "616f0200323b33af6b723b0c4170f24ce519421f",
+    "commit": "6249ae5e40addf1bec94c7700397ffdd0eb40d72",
     "sha256": {
       "migrations/0028_context_center_pilot.sql": "8c402ab01612f83cb7dba9a58669b747556aaea7a705696820b3c147050f54a0",
       "src/center-cortex-schema.mjs": "ce7cf5d6a4dfe9cda2d3cafae99d0306e541dbf7fb0e56b9c9de19d5a03ff0a6",

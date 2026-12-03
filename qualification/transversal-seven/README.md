@@ -1,18 +1,20 @@
 # Recette commune des sept BLOCKS — 03/12/2026
 
 FORGE #135/#136/#137/#141. Qualification technique, indépendante de STUDIO.
-Sept checkouts aux commits exacts de candidates.lock.json (47 fichiers dont
+Sept rôles (cinq checkouts distincts) aux commits exacts de candidates.lock.json (51 fichiers dont
 les Git blob SHA ont été vérifiés à la source, puis SHA-256 verrouillés).
 Aucun téléchargement ou accès aux PWA LIVE dans la recette.
 
 ```sh
 export LINK_MAIN_DIR=/path/to/link-main
-export LINK_CONTEXT_DIR=/path/to/link-context-candidate
-export LINK_CAPTURE_DIR=/path/to/link-capture-candidate
-export LINK_STOCK_DIR=/path/to/link-stock-candidate
+export LINK_CONTEXT_DIR=/path/to/link-cumulative-candidate
+export LINK_CAPTURE_DIR="$LINK_CONTEXT_DIR"
+export LINK_STOCK_DIR="$LINK_CONTEXT_DIR"
 export RITUELS_STOCK_DIR=/path/to/rituels-stock-candidate
 export CORTEX_STOCK_DIR=/path/to/cortex-stock-candidate
 export CENTER_CONTEXT_DIR=/path/to/center-context-candidate
+npm ci --prefix qualification/transversal-seven --ignore-scripts
+npm audit --prefix qualification/transversal-seven --audit-level=high
 node --test qualification/transversal-seven/flow.test.mjs \
  "$LINK_MAIN_DIR/tests/actions-events.test.mjs" \
  "$LINK_MAIN_DIR/tests/automations.test.mjs" \
@@ -22,14 +24,14 @@ node --test qualification/transversal-seven/flow.test.mjs \
  "$LINK_MAIN_DIR/tests/spotlight-cortex.test.mjs"
 ```
 
-Résultat local : 32/32 (27 contrôles historiques aux commits exacts et
-5 nouveaux scénarios inter-capacités). Node 24, vraies migrations SQL
+Résultat local : 33/33 (27 contrôles historiques aux commits exacts et
+6 nouveaux scénarios inter-capacités). Node 24, vraies migrations SQL
 en mémoire, adaptateur D1 minimal, authentification injectée avec
 identités fictives ; ni workerd complet, ni authentification production,
 ni PWA iPhone. Les trois migrations candidates 0027, 0028 et 0029
 coexistent avec les tables de leurs pilotes existants.
-Le test de contrat ne fusionne pas les patches Worker divergents :
-rebaser et vérifier leur composition avant une promotion commune.
+Les trois rôles serveur sont désormais épinglés au même commit cumulatif
+LINK #35 ; les 12 empreintes historiques restent identiques.
 
 | BLOCK | Épreuve |
 |---|---|
@@ -59,8 +61,8 @@ rebaser et vérifier leur composition avant une promotion commune.
   propriétaire et vue CENTER non montés ; workerd qualifié dans LINK #35, cadence de fraîcheur à confirmer.
 - RITUELS → CORTEX : LINK #34, RITUELS #16, CORTEX #17. 6/6 tests ciblés,
   CI des trois verte. Flag fermé, migration 0029 non appliquée. Source
-  et preset propriétaires isolés : intégration transactionnelle/outbox
-  durable, formulaire et recette appareil restent nécessaires.
+  et preset propriétaires isolés : intégration transactionnelle/outbox durable isolée et qualifiée dans
+  RITUELS #16 ; montage du host, formulaire et recette appareil restent nécessaires.
 
 ## Qualification cumulative complémentaire (03/12/2026)
 
@@ -69,8 +71,8 @@ rebaser et vérifier leur composition avant une promotion commune.
   ont aussi été rejouées sur un clone local de structure, sans données réelles :
   4/4 scénarios, cinq tables vides et deux index ajoutés, anciennes structures
   et fixtures préservées. Les preuves de schéma restent dans le dépôt LINK privé.
-- Les sources et 47 empreintes de **cette** recette restent les mêmes ; les
-  checkouts privés ne sont pas téléchargés par la CI publique FORGE.
+- Les 51 empreintes de cette recette couvrent aussi le nouveau producteur
+  durable RITUELS ; les checkouts privés ne sont pas téléchargés par la CI publique FORGE.
 - PR #143 empilée temporairement sur la correction technique FORGE #144,
   candidat 0.10.4 non déployé. Ce dernier réconcilie les métadonnées et le
   guard de release, sans intégrer de BLOCKS ni changer la DA. Après fusion
@@ -80,3 +82,31 @@ Avant activation : contrôles de migrations/rollback D1 et IDB, consentements
 explicites, relecture droits et révocations, tests PWA iPhone. Sur décision de
 Léo du 03/12, l'intégration dans les apps est reportée à la fin de STUDIO.
 
+## Phase 4 — derniers contrôles de reprise (03/12/2026)
+
+- RITUELS #16 commit `29c1fb175a039534862e022addaf45a35464f0ba`,
+  [CI](https://github.com/Leomgl/rituels-app/actions/runs/47109859910) :
+  13/13 vrais scénarios Chromium IDB (stock + outbox même transaction v1,
+  offline, ACK perdu/malformé, révocation, réappairage, expiration et
+  restauration). Pas de montage, pas de Push.
+- CORTEX #16 commit `82cbecd88a97dae92f8674f16077e01fc92d0447`,
+  [CI](https://github.com/Leomgl/Cortex-app/actions/runs/47110140813) :
+  13 + 12 + 3 = 28 scénarios Chromium ; le vrai lecteur historique v2
+  cohabite avec le candidat avant upgrade. Après v3 il échoue avec
+  VersionError ; le lecteur compatible (CAPTURE inactif) conserve les
+  deux files, les lignes, les reçus, et peut écrire normalement.
+- Nouveau scénario inter-apps : producteur et store RITUELS réels,
+  route SQL LINK cumulative réelle, preset CORTEX réel. fake-indexeddb
+  6.2.8 uniquement dans la qualification locale (dépendance et audit isolés,
+  0 vulnérabilité connue) : perte de réponse après commit SQL, reprise
+  avec une seule suggestion, révocation avant replay, aucune activité
+  native ni nouveau droit SPOTLIGHT/CAPTURE/TIMELINE. Auth injectée,
+  données fictives ; ni production ni navigateur iPhone ni workerd complet
+  dans cette recette. Les bancs Chromium et workerd complémentaires sont
+  dans leurs propres dépôts, verts.
+
+La phase 4 est qualifiée **sur candidats isolés**. Vérifier leurs bases,
+locks et compatibilités au moment du raccordement ; pas de fusion ou
+déploiement ici. Restent les points d'entrée et consentements réels,
+lifecycle et fraîcheur, consolidation des candidats clients, recette
+Safari/iPhone et Cloudflare hors production après STUDIO.
