@@ -87,7 +87,7 @@
 - **Stockage** : réglages `cortex-slots-v1` migrés/normalisés sans perdre les choix antérieurs ; nouvel état `cortex-home-layout-v1` dans `localStorage`. **Pas de changement** dans BLOCKS V0.3.3, LINK V0.13.0, la logique Budget, les notifications ni la base locale.
 - **État** : tests automatiques au vert, déploiement confirmé. **Recette iPhone réelle en attente** : comportement tactile du déplacement, sous-menu réglages, persistance après fermeture, thèmes/densité et raccourcis. **FORGE #53 reste ouvert**.
 
-# FORGE — Development Memory · V0.10.2
+# FORGE — Development Memory · V0.10.4 (candidat)
 
 ## Validation officielle — deux premiers modules de BLOCKS
 
@@ -120,6 +120,12 @@
 FORGE est le cockpit de suivi des **nouvelles applications iPhone**. L'architecture conservée au 15 novembre 2026 compte exactement deux applications : [LINK](https://github.com/Leomgl/link-app) et [FORGE](https://github.com/Leomgl/forge-app).
 
 **Application :** https://forge-hub.q9pfwtztsc.workers.dev/
+
+## V0.10.4 — cohérence de la version et des contrôles de qualification (candidat)
+
+- 03/12/2026 : réconciliation des métadonnées 0.10.2/0.10.3 (Réglages, pied de page, en-têtes et cache SW). Le numéro 0.10.4 reste un candidat non publié ; aucun changement métier, DA, OAuth, données ou cache en production.
+- Le contrôle release distingue les bancs de qualification hors runtime des fichiers déployables ; un changement runtime exige toujours un incrément. Le test d'archives ne rejette plus le dépôt GitHub réutilisé pour ALLURE (`vestiaire-app`, identique sans distinction de casse).
+- Recette locale et CI à confirmer avant fusion, sans déploiement.
 
 ## V0.10.2 — CORTEX dans le catalogue
 
