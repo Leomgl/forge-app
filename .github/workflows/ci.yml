@@ -17,8 +17,22 @@ jobs:
           node-version: '22'
       - name: Release version and no destructive cache reset
         run: node scripts/check-release-version.cjs
+      - name: Release guard regression tests
+        run: node --test tests/release-guard.test.cjs
       - name: Syntax checks
         run: |
           for file in app.js ticket-detail.js sw.js edge-worker/index.mjs; do node --check "$file"; done
       - name: Existing issue, OAuth, Markdown and navigation smoke tests
         run: node tests/smoke.mjs
+      - name: Rebuild and verify integrated candidate
+        run: |
+          node qualification/forge-v2/build-integration.mjs
+          git diff --exit-code -- forge-control.js forge-control.css forge-logo.webp
+          node --test tests/control-integration.test.mjs
+      - name: FORGE engine and LAB fixture regressions
+        run: |
+          cd qualification/forge-v2
+          node build-preview.mjs
+          node build-candidate.mjs
+          node build-lab.mjs
+          node --test *.test.mjs

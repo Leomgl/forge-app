@@ -1,4 +1,4 @@
-/* FORGE v0.10.2 — ticket detail retaining source tab for navigation. */
+/* FORGE v2.0.0 — ticket detail retaining source tab for navigation. */
 (function () {
 "use strict";
 const ROOT="https://api.github.com/repos/Leomgl/forge-app/issues/";
@@ -103,7 +103,7 @@ async function loadComments(number,key){
 function open(number){
  if(!Number.isSafeInteger(number)||number<=0)return;
  const selected=document.querySelector(".bottom-nav-item.active");
- returnHash=selected?.getAttribute("href")||"#tickets";
+ if(!returnHash) returnHash=selected?.getAttribute("href")||"#tickets";
  current=number;const key=++loadKey;previousFocus=document.activeElement;
  dlg.hidden=false;document.body.classList.add("ticket-open");$("ticketClose").focus();
  $("ticketTitle").textContent="Ticket #"+number;
@@ -135,9 +135,12 @@ function close(){
  ++loadKey;current=0;dlg.hidden=true;document.body.classList.remove("ticket-open");
  if(previousFocus?.isConnected)previousFocus.focus();
 }
-function syncHash(){
+function syncHash(e){
  const m=location.hash.match(/^#ticket\/([1-9]\d*)$/);
- if(m){const n=Number(m[1]);if(n!==current)open(n);}else if(current)close();
+ if(m){
+  if(!current){let prior="";try{prior=new URL(e?.oldURL||location.href).hash}catch{}
+   returnHash=/^#(?:tickets|completed|composer|context|settings)$/.test(prior)||prior.startsWith("#control/")?prior:"#tickets";}
+  const n=Number(m[1]);if(n!==current)open(n);}else if(current)close();
 }
 async function reply(e){
  e.preventDefault();if(posting||!current)return;
@@ -151,6 +154,7 @@ async function reply(e){
   const data=await r.json().catch(()=>({}));
   if(r.status===401){await auth();throw Error("Session expirée, reconnecte-toi.");}
   if(!r.ok||!data.comment?.id)throw Error(data.error||"GitHub n'a pas confirmé le commentaire.");
+  window.dispatchEvent(new Event("forge-native-write"));
   if(number!==current)return;
   $("ticketReply").value="";
   const key=loadKey;

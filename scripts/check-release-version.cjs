@@ -8,6 +8,7 @@ if(!match)throw Error('FORGE_VERSION_CACHE_MISSING');
 const version=match[1];
 if(!html.includes('FORGE <strong>v'+version+'</strong>')||
  !html.includes('<span>V'+version+'</span>')||
+ !html.includes('FORGE V'+version+' · Pilotage')||
  !app.startsWith('/* FORGE v'+version)||
  !detail.startsWith('/* FORGE v'+version)||
  !doc.includes('## V'+version+' —'))
@@ -19,7 +20,7 @@ if(process.env.GITHUB_ACTIONS){
  const base=process.env.GITHUB_EVENT_NAME==='pull_request'?
   git('merge-base','origin/'+process.env.GITHUB_BASE_REF,'HEAD'):git('rev-parse','HEAD^');
  const changed=git('diff','--name-only',base,'HEAD').split('\n').filter(Boolean);
- const deployable=p=>!p.startsWith('tests/')&&!p.startsWith('scripts/')&&!p.startsWith('.github/')&&p!=='README.md'&&/\.(js|mjs|css|html|webmanifest|svg|png)$/.test(p);
+ const deployable=p=>!p.startsWith('tests/')&&!p.startsWith('scripts/')&&!p.startsWith('.github/')&&!p.startsWith('qualification/')&&p!=='README.md'&&/\.(js|mjs|css|html|webmanifest|svg|png)$/.test(p);
  if(changed.some(deployable)){
   const prior=git('show',base+':sw.js').match(/forge-v(\d+\.\d+\.\d+)/)?.[1];
   if(!prior)throw Error('FORGE_PREVIOUS_VERSION_UNKNOWN');
