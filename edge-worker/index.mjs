@@ -186,7 +186,7 @@ async function action(req,env,kind){
 async function staticFile(req){
  const url=new URL(req.url);let path=url.pathname==="/"?"index.html":decodeURIComponent(url.pathname.slice(1));
  // No arbitrary paths, dotfiles or private files. HTML/JS/CSS belong to repo main.
- if(!/^(?:index\.html|app\.js|ticket-detail\.js|icon-navigation\.mjs|blocks\/icons\.mjs|forge-control\.js|forge-control\.css|forge-logo\.webp|styles\.css|sw\.js|manifest\.webmanifest|icon\.svg|icon-180\.png|docs\/[A-Za-z0-9_-]+\.md)$/.test(path))return fail("Introuvable",404);
+ if(!/^(?:index\.html|app\.js|ticket-detail\.js|icon-navigation\.mjs|blocks\/icons\.mjs|forge-control\.js|forge-control\.css|forge-logo\.webp|styles\.css|sw\.js|manifest\.webmanifest|icon\.svg|icon-180\.png|forge-icon-(?:180|192|512)-v2\.png|docs\/[A-Za-z0-9_-]+\.md)$/.test(path))return fail("Introuvable",404);
  const upstream=await fetch(ROOT+path,{cf:{cacheTtl:30,cacheEverything:true}});
  if(!upstream.ok)return fail("Source FORGE indisponible",502);
  const types={html:"text/html; charset=utf-8",js:"text/javascript; charset=utf-8",mjs:"text/javascript; charset=utf-8",webp:"image/webp",css:"text/css; charset=utf-8",svg:"image/svg+xml",png:"image/png",webmanifest:"application/manifest+json",md:"text/plain; charset=utf-8"};

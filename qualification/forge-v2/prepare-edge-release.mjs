@@ -2,7 +2,7 @@
 import {readFileSync,writeFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {pathToFileURL} from 'node:url';
-const EXPECTED='1f02d9f771d8f3723b968e2169dfe4483c3647517f5012a5d5ad0401885a6e12';
+const EXPECTED='8a5783f053efb00eab73ca68030fd1f641d7a51697807ba83f85cab61dd3960a';
 const root='const ROOT = "https://raw.githubusercontent.com/Leomgl/forge-app/main/";';
 export function pinEdgeSource(source,commit){
  if(!/^[a-f0-9]{40}$/.test(commit)||createHash('sha256').update(source).digest('hex')!==EXPECTED||source.split(root).length!==2)throw Error('UNVERIFIED_EDGE_SOURCE_OR_COMMIT');

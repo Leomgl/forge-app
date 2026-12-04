@@ -1,3 +1,6 @@
+## V2.0.1 — icône FORGE sur l’écran d’accueil
+L’icône iOS et les icônes du manifeste reprennent le logo FORGE validé. Identifiant, origine et données inchangés.
+
 ## V2.0.0 — candidat intégré (hors production)
 
 Cockpit et registre FORGE 2.0 reliés aux écrans historiques. Préférences, brouillons, OAuth, création/états/commentaires et archives conservés. Version candidate seulement ; recette iPhone, contrôle des actifs et bascule explicite encore attendus.
