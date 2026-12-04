@@ -19,6 +19,8 @@ jobs:
         run: node scripts/check-release-version.cjs
       - name: Release guard regression tests
         run: node --test tests/release-guard.test.cjs
+      - name: PWA install icons
+        run: node --test tests/install-icons.test.mjs
       - name: Syntax checks
         run: |
           for file in app.js ticket-detail.js sw.js edge-worker/index.mjs; do node --check "$file"; done
