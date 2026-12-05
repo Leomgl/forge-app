@@ -1,0 +1,113 @@
+{
+  "schema": 1,
+  "observedAt": "2026-12-05T20:14:10Z",
+  "preview": {
+    "id": "32b238b7a2e042a8bbe25c45a1395be4",
+    "name": "prod-qa",
+    "slug": "prod-qa",
+    "urls": [
+      "https://prod-qa-forge-hub.q9pfwtztsc.workers.dev"
+    ],
+    "created_on": "2026-12-05T20:06:39.659991Z",
+    "observability": false,
+    "logpush": false
+  },
+  "initialAttempt": {
+    "deployment": "5dbb33c3-abc8-4285-be5f-38dba3b3bede",
+    "result": "root HTTP 502 PREVIEW_SOURCE_ERROR; superseded by self-contained artifacts"
+  },
+  "stages": [
+    {
+      "name": "baseline",
+      "id": "a4ac55e4-6a6a-4fc1-a289-78c37da2ee9c",
+      "immutable": "https://a4ac55e4-forge-hub.q9pfwtztsc.workers.dev",
+      "createdAt": "2026-12-05T20:11:00.739161Z",
+      "sha256": "c48559d558d01b84a39f38ed86e638c658ff758eedb01eb59b2f6929f5fc5dc0",
+      "http": {
+        "status": "PASS",
+        "origin": "https://prod-qa-forge-hub.q9pfwtztsc.workers.dev",
+        "version": "2.0.2",
+        "commit": "2dc3887d56de363bd7bc5b8ed874520546b76bd4",
+        "assets": 16,
+        "readOnly": true,
+        "bindings": 0,
+        "expiry": "2026-12-12T20:06:27.864Z",
+        "auth": "disabled",
+        "writeBlocked": true
+      }
+    },
+    {
+      "name": "candidate",
+      "id": "355fbf6c-db3f-4a33-ac1c-adbde5be67fe",
+      "immutable": "https://355fbf6c-forge-hub.q9pfwtztsc.workers.dev",
+      "createdAt": "2026-12-05T20:12:14.730614Z",
+      "sha256": "0301b6b376866ab2fa5d707b3802ff2451b711c48a0d77b4e08eed11aa956ecc",
+      "http": {
+        "status": "PASS",
+        "origin": "https://prod-qa-forge-hub.q9pfwtztsc.workers.dev",
+        "version": "2.0.3",
+        "commit": "ee47290a651513d7d7c7ec165ee5e4ee4032cabb",
+        "assets": 16,
+        "readOnly": true,
+        "bindings": 0,
+        "expiry": "2026-12-12T20:06:27.864Z",
+        "auth": "disabled",
+        "writeBlocked": true
+      }
+    },
+    {
+      "name": "rollback",
+      "id": "86befb36-b38e-40f2-b14c-118c75a88778",
+      "immutable": "https://86befb36-forge-hub.q9pfwtztsc.workers.dev",
+      "createdAt": "2026-12-05T20:12:45.020353Z",
+      "sha256": "c48559d558d01b84a39f38ed86e638c658ff758eedb01eb59b2f6929f5fc5dc0",
+      "http": {
+        "status": "PASS",
+        "origin": "https://prod-qa-forge-hub.q9pfwtztsc.workers.dev",
+        "version": "2.0.2",
+        "commit": "2dc3887d56de363bd7bc5b8ed874520546b76bd4",
+        "assets": 16,
+        "readOnly": true,
+        "bindings": 0,
+        "expiry": "2026-12-12T20:06:27.864Z",
+        "auth": "disabled",
+        "writeBlocked": true
+      }
+    },
+    {
+      "name": "reapply",
+      "id": "cd7b8975-52e1-4d66-a34a-4fd137ed4125",
+      "immutable": "https://cd7b8975-forge-hub.q9pfwtztsc.workers.dev",
+      "createdAt": "2026-12-05T20:13:23.483518Z",
+      "sha256": "0301b6b376866ab2fa5d707b3802ff2451b711c48a0d77b4e08eed11aa956ecc",
+      "http": {
+        "status": "PASS",
+        "origin": "https://prod-qa-forge-hub.q9pfwtztsc.workers.dev",
+        "version": "2.0.3",
+        "commit": "ee47290a651513d7d7c7ec165ee5e4ee4032cabb",
+        "assets": 16,
+        "readOnly": true,
+        "bindings": 0,
+        "expiry": "2026-12-12T20:06:27.864Z",
+        "auth": "disabled",
+        "writeBlocked": true
+      }
+    }
+  ],
+  "production": {
+    "id": "440ccc55-7cef-4cbd-b445-ec7e0a6a91c2",
+    "versions": [
+      {
+        "version_id": "14f2f6d7-e2eb-49cb-8786-5c788539f60b",
+        "percentage": 100
+      }
+    ]
+  },
+  "tests": {
+    "local": 44,
+    "passed": 44,
+    "priorChromium": 9
+  },
+  "acceptance": "physical iPhone and production OAuth pending; no actual production promotion",
+  "billing": "No plan or paid resource activated; account subscription read permission denied."
+}
