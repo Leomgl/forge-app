@@ -1,22 +1,22 @@
 {
   "schema": 1,
-  "revision": 43,
+  "revision": 45,
   "claims": [
     {
-      "id": "forge-registry-release-204",
+      "id": "forge-registry-record-204",
       "ticket": 204,
       "owner": "prod-coordinator",
-      "lane": "PATCH",
+      "lane": "CORE",
       "repo": "leomgl/forge-app",
-      "mode": "release",
+      "mode": "registry",
       "paths": [
         "*"
       ],
-      "branch": "fix/forge-authenticated-read-2026-12-05",
-      "baseSha": "626e4056103e4ca20a8e8d19712064bfdb66d0f9",
-      "createdAt": "2026-12-05T23:40:27.368Z",
-      "expiresAt": "2026-12-06T00:40:27.368Z",
-      "purpose": "Deploy tested 2.0.6 registry compatibility patch"
+      "branch": "production/coordination-v1",
+      "baseSha": "a24ad860f789bdee2fd8e12cdd00e190b4cddd19",
+      "createdAt": "2026-12-05T23:42:06.406Z",
+      "expiresAt": "2026-12-06T00:12:06.406Z",
+      "purpose": "Append exact 2.0.6 release record, acceptance pending"
     }
   ]
 }
