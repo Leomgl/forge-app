@@ -1,24 +1,5 @@
 {
   "schema": 1,
-  "revision": 51,
-  "claims": [
-    {
-      "id": "prod-198-qa-profile-integrate",
-      "ticket": 198,
-      "owner": "prod-coordinator",
-      "lane": "QA",
-      "repo": "leomgl/forge-app",
-      "mode": "work",
-      "paths": [
-        "production/profiles/forge.json",
-        "production/README.md",
-        "production/evidence/forge-preflight-20261206.json"
-      ],
-      "branch": "production/coordination-v1",
-      "baseSha": "c8eea10f8086df49e8ee64e8b4c4e460adab23e9",
-      "createdAt": "2026-12-05T23:55:46.596Z",
-      "expiresAt": "2026-12-06T00:55:46.596Z",
-      "purpose": "Intégration du profil qualifié et de la preuve dans le toolkit PROD uniquement."
-    }
-  ]
+  "revision": 52,
+  "claims": []
 }
