@@ -1,3 +1,7 @@
+## V2.0.4 — correctif #204 : lecture GitHub authentifiée
+
+- Utilise la session existante pour les GET autorisés du dépôt FORGE, sans nouveau droit ni secret. Les origines de démonstration restent en lecture publique. Déduplication des lectures concurrentes et délai selon les en-têtes de quota; aucun repli sur une autre identité après une limite. Routes, stockage, DA et écritures historiques préservés. Recette propriétaire réelle requise.
+
 ## V2.0.3 — Production Center (candidat, hors production)
 Module Production du cockpit : lecture GET sans authentification du registre coopératif `production/claims.json` sur `production/coordination-v1`, vérification SHA du blob et schéma, chaînes BUILD/PATCH/CORE/QA et réservations actives ou expirées bloquantes, source horodatée, accès roadmap PROD et preuves. En cas de registre indisponible, invalide ou trop ancien, les indicateurs sont masqués. Le registre ne bloque pas nativement GitHub ni les travaux non déclarés. Aucune écriture de réservation, modification OAuth ou modification de registre par le navigateur. Candidat fondé sur le correctif #194 (V2.0.2), recette iPhone et promotion non effectuées.
 

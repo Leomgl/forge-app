@@ -1,4 +1,4 @@
-/* FORGE v2.0.3 — ticket detail retaining source tab for navigation. */
+/* FORGE v2.0.4 — ticket detail retaining source tab for navigation. */
 (function () {
 "use strict";
 const ROOT="https://api.github.com/repos/Leomgl/forge-app/issues/";
@@ -54,7 +54,7 @@ function markdown(target,value){
 function date(iso){try{return new Date(iso).toLocaleString("fr-FR",{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"});}catch{return "—";}}
 function status(text){$("ticketMessage").textContent=text;}
 async function api(path){
- const r=await fetch(ROOT+path,{headers:{Accept:"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28"},cache:"no-store"});
+ const r=await (globalThis.forgeRead||fetch)(ROOT+path,{headers:{Accept:"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28"},cache:"no-store"});
  if(!r.ok)throw Error("GitHub indisponible ("+r.status+(r.status===403?" — limite API possible":"")+")");
  return r.json();
 }

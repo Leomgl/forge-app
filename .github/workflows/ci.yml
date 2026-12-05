@@ -27,7 +27,7 @@ jobs:
       - name: Existing issue, OAuth, Markdown and navigation smoke tests
         run: node tests/smoke.mjs
       - name: Offline gateway OAuth and write-guard regressions
-        run: node --test tests/edge-auth-regression.test.mjs
+        run: node --test tests/edge-auth-regression.test.mjs tests/authenticated-read-transport.test.mjs
       - name: Rebuild and verify integrated candidate
         run: |
           node qualification/forge-v2/build-integration.mjs
