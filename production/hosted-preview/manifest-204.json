@@ -1,0 +1,73 @@
+[
+  {
+    "version": "2.0.4",
+    "commit": "9e44130921c5cffcb7edadea8c3ed24bd61acc70",
+    "tree": "9e44130921c5cffcb7edadea8c3ed24bd61acc70",
+    "assets": {
+      "index.html": {
+        "gitBlob": "0b87beb08dd07d167b2d347379b5978798b274ae",
+        "size": 18387
+      },
+      "styles.css": {
+        "gitBlob": "e39753ec6f8b00fa3c25d3d80d943cc58ab374a6",
+        "size": 26671
+      },
+      "app.js": {
+        "gitBlob": "1544b3159304e2a5eaf0c73dc2ea2f4cd4785edc",
+        "size": 28217
+      },
+      "icon-navigation.mjs": {
+        "gitBlob": "a28b2776a3f6beca191e54897d91c7b22d5161e4",
+        "size": 475
+      },
+      "blocks/icons.mjs": {
+        "gitBlob": "c424b79d36e01b7997dc7a0afcb0303a9b20c0cc",
+        "size": 8244
+      },
+      "ticket-detail.js": {
+        "gitBlob": "f4619101820bb3a03f29508c84ac4fd7572ed383",
+        "size": 11059
+      },
+      "manifest.webmanifest": {
+        "gitBlob": "4773a3cfe2c64fc288b11fc808063d4bea804a04",
+        "size": 568
+      },
+      "icon.svg": {
+        "gitBlob": "04048107c0e22738d2db917bb1dfe5faa3d74596",
+        "size": 311
+      },
+      "icon-180.png": {
+        "gitBlob": "81e8741882c51e3a2e51c5a2c8fae9650462c5d5",
+        "size": 30130
+      },
+      "forge-icon-180-v2.png": {
+        "gitBlob": "81e8741882c51e3a2e51c5a2c8fae9650462c5d5",
+        "size": 30130
+      },
+      "forge-icon-192-v2.png": {
+        "gitBlob": "6ff75f01f4fa19b989c0453bd126f65e9f62905e",
+        "size": 34006
+      },
+      "forge-icon-512-v2.png": {
+        "gitBlob": "03afbc9223ecc153bf408dc8a181e0c9754ca03f",
+        "size": 155239
+      },
+      "forge-control.js": {
+        "gitBlob": "0c4d458adbafbb1f8c19bea18902fcceaf184852",
+        "size": 69937
+      },
+      "forge-control.css": {
+        "gitBlob": "88497df21ea5a59631a0531152bdba630cd040a6",
+        "size": 18142
+      },
+      "forge-logo.webp": {
+        "gitBlob": "a313f7b5a38d6b0194f9f53b7c21a169ee2bf726",
+        "size": 2914
+      },
+      "sw.js": {
+        "gitBlob": "99a20056b4668acaa2085f475e75a7eb4a771d09",
+        "size": 1306
+      }
+    }
+  }
+]

@@ -1,0 +1,203 @@
+{
+  "schema": 1,
+  "observedAt": "2026-12-05T22:52:51Z",
+  "plan": {
+    "ticket": 204,
+    "risk": "green",
+    "targetSha": "9e44130921c5cffcb7edadea8c3ed24bd61acc70",
+    "testedSha": "9e44130921c5cffcb7edadea8c3ed24bd61acc70",
+    "artifactSha256": "4cc5006dc1f66bd452b618cb4ff95017d2bd6d21e52b67c023687b385a0db916",
+    "tests": {
+      "status": "passed",
+      "evidence": "96 native/qualification tests local (including 7 added); GitHub run https://github.com/Leomgl/forge-app/actions/runs/47578996972 green; fake existing encrypted session via real handler, allowlist, denial, rate backoff and de-duplication."
+    },
+    "build": {
+      "status": "passed",
+      "evidence": "Exact pinned build, checked-in runtime deterministic, 16 remote asset Git blob pins verified; secrets unchanged."
+    },
+    "preview": {
+      "status": "passed",
+      "evidence": "Real version URL smoke passed 16/16 pinned assets, configured auth and PKCE initiation, untrusted/cross-origin/anonymous requests denied; authenticated existing session handler tested with fictional encrypted cookie in CI. Owner session acceptance pending."
+    },
+    "authority": "Scoped reversible bug #204 after owner's actual screenshot and previous carte blanche for authorized bounded patches; no new permission, secret, data, or other app change.",
+    "ownerGate": {
+      "status": "pending",
+      "evidence": "Screenshot confirms prior production session recognized and quota symptom; actual 2.0.4 owner acceptance must remain pending."
+    },
+    "dataChange": "unchanged",
+    "backup": {},
+    "migration": {},
+    "rollback": {
+      "compatible": true,
+      "target": "Cloudflare 0d5f2ff1-dae8-44bf-a1e1-10f5d458c281 previous 2.0.3 deployment 6d3091fd-4bd2-465f-adfd-297aa647879f",
+      "evidence": "Same session and storage format, no migration, exact inherited bindings/runtime verified; 2.0.3 staged/production smoke previously green, eligible immutable version."
+    },
+    "productionTarget": "FORGE forge-hub only; stage 14d8d68c-86b8-466f-9be5-dbb0b23ab12a, 100% one version",
+    "smokePlan": "Stage and production exact 16 files, auth/status and PKCE initiation unauthenticated, reject untrusted read and write/unknown paths; rollback to prior version on failure; ask owner to verify actual existing session and Cockpit metrics.",
+    "externalCosts": 0,
+    "otherTicketGates": "satisfied"
+  },
+  "manifest": {
+    "version": "2.0.4",
+    "commit": "9e44130921c5cffcb7edadea8c3ed24bd61acc70",
+    "tree": "9e44130921c5cffcb7edadea8c3ed24bd61acc70",
+    "assets": {
+      "index.html": {
+        "gitBlob": "0b87beb08dd07d167b2d347379b5978798b274ae",
+        "size": 18387
+      },
+      "styles.css": {
+        "gitBlob": "e39753ec6f8b00fa3c25d3d80d943cc58ab374a6",
+        "size": 26671
+      },
+      "app.js": {
+        "gitBlob": "1544b3159304e2a5eaf0c73dc2ea2f4cd4785edc",
+        "size": 28217
+      },
+      "icon-navigation.mjs": {
+        "gitBlob": "a28b2776a3f6beca191e54897d91c7b22d5161e4",
+        "size": 475
+      },
+      "blocks/icons.mjs": {
+        "gitBlob": "c424b79d36e01b7997dc7a0afcb0303a9b20c0cc",
+        "size": 8244
+      },
+      "ticket-detail.js": {
+        "gitBlob": "f4619101820bb3a03f29508c84ac4fd7572ed383",
+        "size": 11059
+      },
+      "manifest.webmanifest": {
+        "gitBlob": "4773a3cfe2c64fc288b11fc808063d4bea804a04",
+        "size": 568
+      },
+      "icon.svg": {
+        "gitBlob": "04048107c0e22738d2db917bb1dfe5faa3d74596",
+        "size": 311
+      },
+      "icon-180.png": {
+        "gitBlob": "81e8741882c51e3a2e51c5a2c8fae9650462c5d5",
+        "size": 30130
+      },
+      "forge-icon-180-v2.png": {
+        "gitBlob": "81e8741882c51e3a2e51c5a2c8fae9650462c5d5",
+        "size": 30130
+      },
+      "forge-icon-192-v2.png": {
+        "gitBlob": "6ff75f01f4fa19b989c0453bd126f65e9f62905e",
+        "size": 34006
+      },
+      "forge-icon-512-v2.png": {
+        "gitBlob": "03afbc9223ecc153bf408dc8a181e0c9754ca03f",
+        "size": 155239
+      },
+      "forge-control.js": {
+        "gitBlob": "0c4d458adbafbb1f8c19bea18902fcceaf184852",
+        "size": 69937
+      },
+      "forge-control.css": {
+        "gitBlob": "88497df21ea5a59631a0531152bdba630cd040a6",
+        "size": 18142
+      },
+      "forge-logo.webp": {
+        "gitBlob": "a313f7b5a38d6b0194f9f53b7c21a169ee2bf726",
+        "size": 2914
+      },
+      "sw.js": {
+        "gitBlob": "99a20056b4668acaa2085f475e75a7eb4a771d09",
+        "size": 1306
+      }
+    }
+  },
+  "staged": {
+    "id": "14d8d68c-86b8-466f-9be5-dbb0b23ab12a",
+    "number": 23,
+    "annotations": {
+      "workers/commit_sha": "9e44130921c5cffcb7edadea8c3ed24bd61acc70",
+      "workers/message": "FORGE 2.0.4 — read-only authenticated gateway, rate limit fix #204",
+      "workers/triggered_by": "version_upload"
+    },
+    "preview": true,
+    "bindings": [
+      {
+        "name": "GITHUB_CLIENT_ID",
+        "type": "plain_text"
+      },
+      {
+        "name": "GITHUB_CLIENT_SECRET",
+        "type": "plain_text"
+      },
+      {
+        "name": "SESSION_KEY",
+        "type": "plain_text"
+      }
+    ],
+    "runtime": {
+      "compatibility_date": "2026-11-11",
+      "usage_model": "standard"
+    }
+  },
+  "bindingProof": {
+    "bindingEquality": true,
+    "runtimeEquality": true,
+    "active": [
+      {
+        "version_id": "0d5f2ff1-dae8-44bf-a1e1-10f5d458c281",
+        "percentage": 100
+      }
+    ],
+    "staged": "14d8d68c-86b8-466f-9be5-dbb0b23ab12a",
+    "stagedCommit": "9e44130921c5cffcb7edadea8c3ed24bd61acc70"
+  },
+  "production": {
+    "deployment": {
+      "id": "6130e918-73ad-4c31-b6bf-f74e4da3c5ea",
+      "versions": [
+        {
+          "version_id": "14d8d68c-86b8-466f-9be5-dbb0b23ab12a",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-12-05T22:51:31.07282Z"
+    },
+    "bindings": [
+      {
+        "name": "GITHUB_CLIENT_ID",
+        "type": "plain_text"
+      },
+      {
+        "name": "GITHUB_CLIENT_SECRET",
+        "type": "plain_text"
+      },
+      {
+        "name": "SESSION_KEY",
+        "type": "plain_text"
+      }
+    ],
+    "compatibility_date": "2026-11-11",
+    "usage_model": "standard"
+  },
+  "smoke": {
+    "staged": {
+      "status": "PASS",
+      "origin": "https://14d8d68c-forge-hub.q9pfwtztsc.workers.dev",
+      "version": "2.0.4",
+      "commit": "9e44130921c5cffcb7edadea8c3ed24bd61acc70",
+      "assets": 16,
+      "authenticated": false,
+      "auth": "configured; unauthenticated; PKCE start redirect",
+      "guards": "forbidden paths, cross-origin and unauthenticated reads/writes denied"
+    },
+    "production": {
+      "status": "PASS",
+      "origin": "https://forge-hub.q9pfwtztsc.workers.dev",
+      "version": "2.0.4",
+      "commit": "9e44130921c5cffcb7edadea8c3ed24bd61acc70",
+      "assets": 16,
+      "authenticated": false,
+      "auth": "configured; unauthenticated; PKCE start redirect",
+      "guards": "forbidden paths, cross-origin and unauthenticated reads/writes denied"
+    }
+  },
+  "acceptance": "Real owner session read not exercised; screenshot for 2.0.3 confirms connected header but rate-limited cockpit. Wait for 2.0.4 iPhone confirmation.",
+  "billing": "No paid subscription/resource activated; billing permission unavailable."
+}
