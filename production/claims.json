@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 6,
+  "revision": 7,
   "claims": [
     {
       "createdAt": "2026-12-05T19:21:27.965Z",
@@ -44,6 +44,28 @@
       "branch": "production/coordination-v1",
       "baseSha": "b5f6a640247b46792dad12c3888ae417463cd3dd",
       "purpose": "Qualify and harden starter with canonical BLOCKS export"
+    },
+    {
+      "id": "prod-198-offline-qa-20261205",
+      "ticket": 198,
+      "owner": "prod-coordinator",
+      "lane": "QA",
+      "repo": "leomgl/forge-app",
+      "mode": "work",
+      "paths": [
+        "production/preflight.mjs",
+        "production/preflight-cli.mjs",
+        "production/snapshot-preflight.mjs",
+        "production/snapshot-preflight-cli.mjs",
+        "production/tests/snapshot-preflight.test.mjs",
+        "production/README.md",
+        "production/profiles"
+      ],
+      "branch": "candidate/prod-3-offline-qa",
+      "baseSha": "b5f6a640247b46792dad12c3888ae417463cd3dd",
+      "createdAt": "2026-12-05T19:22:09.640Z",
+      "expiresAt": "2026-12-05T21:22:09.640Z",
+      "purpose": "Generalize exact GitHub snapshot QA without cross-repo credential"
     }
   ]
 }
