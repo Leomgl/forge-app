@@ -1,0 +1,137 @@
+{
+  "schema": 1,
+  "observedAt": "2026-12-05T22:23:07Z",
+  "plan": {
+    "ticket": 200,
+    "risk": "orange",
+    "targetSha": "ee47290a651513d7d7c7ec165ee5e4ee4032cabb",
+    "testedSha": "ee47290a651513d7d7c7ec165ee5e4ee4032cabb",
+    "artifactSha256": "b07382b7a8676fbfea965b604c37961aee131257ea8b0efa2de0a70632858316",
+    "tests": {
+      "status": "passed",
+      "evidence": "CI SHA exact https://github.com/Leomgl/forge-app/actions/runs/47559755669; Chromium exact source 9/9 https://github.com/Leomgl/forge-app/actions/runs/47562049229; toolkit 44/44 and preview CI."
+    },
+    "build": {
+      "status": "passed",
+      "evidence": "Downloaded all 16 asset pins; Worker production source equals 2.0.2 exactly except pinned ROOT; candidate digest verified."
+    },
+    "preview": {
+      "status": "passed",
+      "evidence": "4/4 hosted smoke and rollback identical artifacts; CI https://github.com/Leomgl/forge-app/actions/runs/47564201370; physical iPhone user declares everything seems good, minor graphic details deferred."
+    },
+    "authority": "User expressly accepted the hosted iPhone QA and said to advance after scope explained: controlled FORGE promotion, previous carte blanche for PROD; no other apps/main changes",
+    "ownerGate": {
+      "status": "passed",
+      "evidence": "Léo confirms the iPhone Preview looks good throughout and authorizes moving forward; minor design refinements deferred. Previous 2.0.2 restoration separately confirmed."
+    },
+    "dataChange": "unchanged",
+    "backup": {},
+    "migration": {},
+    "rollback": {
+      "compatible": true,
+      "target": "Cloudflare 14f2f6d7-e2eb-49cb-8786-5c788539f60b, previous 2.0.2 (440ccc55-7cef-4cbd-b445-ec7e0a6a91c2)",
+      "evidence": "Hosted rehearsal 2.0.2→2.0.3→2.0.2→2.0.3 + exact code auth and bindings unchanged; previous provider 100% rollback version re-observed; cache and draft preserved in Chromium."
+    },
+    "productionTarget": "FORGE forge-hub only; stage version 0d5f2ff1-dae8-44bf-a1e1-10f5d458c281, 100% one version to avoid mixing assets",
+    "smokePlan": "Stage URL then production exact 16 files, auth/status and PKCE initiation without credentials or callback, guards; re-read Cloudflare 100% and rollback to 2.0.2 if any failure. Real user session test not simulated.",
+    "externalCosts": 0,
+    "otherTicketGates": "satisfied"
+  },
+  "staged": {
+    "id": "0d5f2ff1-dae8-44bf-a1e1-10f5d458c281",
+    "number": 22,
+    "annotations": {
+      "workers/commit_sha": "ee47290a651513d7d7c7ec165ee5e4ee4032cabb",
+      "workers/message": "FORGE 2.0.3 — Production Center; recette iPhone approuvée; rollback 2.0.2 préparé",
+      "workers/triggered_by": "version_upload"
+    },
+    "preview": true,
+    "bindings": [
+      {
+        "name": "GITHUB_CLIENT_ID",
+        "type": "plain_text"
+      },
+      {
+        "name": "GITHUB_CLIENT_SECRET",
+        "type": "plain_text"
+      },
+      {
+        "name": "SESSION_KEY",
+        "type": "plain_text"
+      }
+    ],
+    "runtime": {
+      "compatibility_date": "2026-11-11",
+      "usage_model": "standard"
+    }
+  },
+  "bindingProof": {
+    "bindingEquality": true,
+    "runtimeEquality": true,
+    "active": [
+      {
+        "version_id": "14f2f6d7-e2eb-49cb-8786-5c788539f60b",
+        "percentage": 100
+      }
+    ],
+    "staged": "0d5f2ff1-dae8-44bf-a1e1-10f5d458c281",
+    "stagedCommit": "ee47290a651513d7d7c7ec165ee5e4ee4032cabb"
+  },
+  "production": {
+    "deployment": {
+      "id": "6d3091fd-4bd2-465f-adfd-297aa647879f",
+      "versions": [
+        {
+          "version_id": "0d5f2ff1-dae8-44bf-a1e1-10f5d458c281",
+          "percentage": 100
+        }
+      ],
+      "created_on": "2026-12-05T22:21:41.156856Z"
+    },
+    "bindings": [
+      {
+        "name": "GITHUB_CLIENT_ID",
+        "type": "plain_text"
+      },
+      {
+        "name": "GITHUB_CLIENT_SECRET",
+        "type": "plain_text"
+      },
+      {
+        "name": "SESSION_KEY",
+        "type": "plain_text"
+      }
+    ],
+    "compatibility_date": "2026-11-11",
+    "usage_model": "standard"
+  },
+  "smoke": {
+    "staged": {
+      "status": "PASS",
+      "origin": "https://0d5f2ff1-forge-hub.q9pfwtztsc.workers.dev",
+      "version": "2.0.3",
+      "commit": "ee47290a651513d7d7c7ec165ee5e4ee4032cabb",
+      "assets": 16,
+      "authenticated": false,
+      "auth": "configured; unauthenticated; PKCE start redirect",
+      "guards": "forbidden paths and unauthenticated writes denied"
+    },
+    "production": {
+      "status": "PASS",
+      "origin": "https://forge-hub.q9pfwtztsc.workers.dev",
+      "version": "2.0.3",
+      "commit": "ee47290a651513d7d7c7ec165ee5e4ee4032cabb",
+      "assets": 16,
+      "authenticated": false,
+      "auth": "configured; unauthenticated; PKCE start redirect",
+      "guards": "forbidden paths and unauthenticated writes denied"
+    }
+  },
+  "main": "26c83229dc2243c434cc641fc1b146328dbd378a",
+  "acceptance": {
+    "iPhone": "passed per owner declaration",
+    "productionSession": "not exercised; user session and real OAuth exchange not accessed",
+    "design": "minor refinements deferred"
+  },
+  "billing": "No paid plan or resource activated; billing permission unavailable."
+}
