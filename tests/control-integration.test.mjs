@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import fs from 'node:fs';
 import {execFileSync} from 'node:child_process';
-import {webcrypto} from 'node:crypto';
+import {webcrypto,createHash} from 'node:crypto';
 import {registryMarker,normalizeCatalog} from '../qualification/forge-v2/registry.mjs';
 import {liveRoadmapCatalog} from '../qualification/forge-v2/roadmap-catalog.mjs';
 const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');
@@ -19,13 +19,14 @@ const fixture=[
 const at=new Date().toISOString();
 const registry={id:100001,issue_url:'https://api.github.com/repos/Leomgl/forge-app/issues/146',user:{id:242448324},created_at:at,updated_at:at,body:registryMarker('roadmap',{id:'registry-test-r1',at,revision:1,previous:null,roadmaps:normalizeCatalog(liveRoadmapCatalog)})};
 const flush=()=>new Promise(r=>setImmediate(r));
-async function harness({firstRequest}={}){
+async function harness({firstRequest,ledgerResponse}={}){
  const els=new Map(), listeners={},rootListeners={},requests=[];
  const el=id=>{if(!els.has(id))els.set(id,{innerHTML:'',className:'',hidden:false,disabled:false,contains:()=>true,addEventListener:(name,fn)=>rootListeners[name]=fn});return els.get(id)};
  let hash='#control/view/cockpit';
  const loc={get hash(){return hash},set hash(v){hash=v;listeners.hashchange?.()}};
- const ctx={document:{getElementById:el,addEventListener(){}},window:{scrollTo(){},addEventListener:(name,fn)=>listeners[name]=fn},location:loc,Intl,Date,AbortController,setTimeout,clearTimeout,setInterval:()=>{},queueMicrotask,fetch:async(url,options)=>{
+ const ctx={document:{getElementById:el,addEventListener(){}},window:{scrollTo(){},addEventListener:(name,fn)=>listeners[name]=fn},location:loc,Intl,Date,crypto:webcrypto,atob,TextDecoder,TextEncoder,AbortController,setTimeout,clearTimeout,setInterval:()=>{},queueMicrotask,fetch:async(url,options)=>{
  requests.push({url,options});if(firstRequest&&requests.length===1)return firstRequest;
+ if(url.includes('/contents/production/claims.json'))return ledgerResponse?ledgerResponse():{ok:false,status:429};
  return {ok:true,status:200,headers:{get:()=>null},json:async()=>url.includes('/comments?')?[registry]:fixture};}};
  vm.createContext(ctx);vm.runInContext(read('forge-control.js'),ctx);await flush();
  return {el,loc,listeners,requests,click:action=>rootListeners.click({target:{closest:()=>({dataset:{action}})}}),flush};
@@ -93,4 +94,23 @@ test('LAB preview permits ephemeral operations only, including concurrent seed, 
  assert.equal((await call('https://example.invalid')).status,403);assert.equal((await call('https://api.github.com/repos/Leomgl/forge-app/issues/201',{method:'PATCH'})).status,403);
  assert.doesNotMatch(read('qualification/forge-v2/integration-dist/app.js'),/serviceWorker\.register|window\.open\(|window\.location\.href=/);
  assert.match(read('qualification/forge-v2/integration-dist/app.js'),/const localStorage=window.forgeLabStorage/);
+});
+
+const ledgerEnvelope=claims=>{const bytes=Buffer.from(JSON.stringify({schema:1,revision:6,claims}));return {type:'file',path:'production/claims.json',encoding:'base64',size:bytes.length,content:bytes.toString('base64'),sha:createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex')}};
+const reservation=(extra={})=>({id:'claim-test',ticket:146,owner:'agent-test',lane:'BUILD',repo:'leomgl/forge-app',mode:'work',paths:['src'],branch:'candidate/test',baseSha:'a'.repeat(40),createdAt:new Date(Date.now()-3600000).toISOString(),expiresAt:new Date(Date.now()+3600000).toISOString(),purpose:'Test <img src=x>',...extra});
+test('Production Center integrated route, actual active and stale statuses, escaped payload, SHA, GET only',async()=>{
+ const claims=[reservation(),reservation({id:'claim-expired',lane:'QA',paths:['tests'],branch:'candidate/qa',expiresAt:new Date(Date.now()-1000).toISOString()})];
+ const x=await harness({ledgerResponse:()=>({ok:true,status:200,json:async()=>ledgerEnvelope(claims)})});
+ assert.match(x.el('forge-control-main').innerHTML,/data-action="view:production"/);
+ assert.ok(!x.requests.some(r=>r.url.includes('/contents/production/claims.json')));
+ x.click('view:production');assert.equal(x.loc.hash,'#control/view/production');
+ for(let i=0;i<20;i++){await x.flush();if(x.el('forge-control-main').innerHTML.includes('claim-expired'))break}
+ const html=x.el('forge-control-main').innerHTML;assert.match(html,/Production Center/);assert.match(html,/Expiré · bloquant/);assert.match(html,/claim-expired/);assert.match(html,/claim-test/);assert.match(html,/Registre des réservations · r6/);assert.match(html,/Test &lt;img src=x&gt;/);assert.doesNotMatch(html,/<img src=x>/);assert.match(html,/Un verrou expiré reste bloquant/);assert.match(html,/Aucun verrou natif GitHub/);assert.match(html,/Chaînes de production/);
+ const req=x.requests.filter(r=>r.url.includes('/contents/production/claims.json'));assert.equal(req.length,1);assert.equal(req[0].options.method,'GET');assert.equal(req[0].options.credentials,'omit');
+});
+test('Production Center fails closed when refresh fails; confirmed empty never claims all work safe',async()=>{
+ let good=true;const x=await harness({ledgerResponse:()=>good?{ok:true,status:200,json:async()=>ledgerEnvelope([])}:{ok:false,status:429}});
+ x.click('view:production');for(let i=0;i<20;i++){await x.flush();if(x.el('forge-control-main').innerHTML.includes('Aucune réservation enregistrée'))break}
+ assert.match(x.el('forge-control-main').innerHTML,/Aucune réservation enregistrée/);assert.match(x.el('forge-control-main').innerHTML,/ne garantit pas l’absence/);
+ good=false;x.click('refresh-production');await x.flush();const html=x.el('forge-control-main').innerHTML;assert.match(html,/Limite GitHub atteinte/);assert.match(html,/indicateurs masqués/);assert.doesNotMatch(html,/Aucune réservation enregistrée|Chaînes de production|prod-stat/);assert.match(x.el('forge-control-source').innerHTML,/5 tickets/);
 });

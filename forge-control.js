@@ -380,6 +380,81 @@ function journalHealth(snapshot,{now=new Date(),maxAgeMs=300000}={}){
  return snapshot.complete?'fresh':'window';
 }
 
+/** Read-only projection of the PROD cooperative ledger (schema 1).
+ * Validation matches production/coordination.mjs at e511f7742baa40e95f4b956bddfb46fc84abd13e.
+ * No reconciliation, acquire, renew, release, write, local cache or mutation.
+ */
+const PRODUCTION_LEDGER_URL='https://api.github.com/repos/Leomgl/forge-app/contents/production/claims.json?ref=production%2Fcoordination-v1';
+const PRODUCTION_LEDGER_SOURCE='https://github.com/Leomgl/forge-app/blob/production/coordination-v1/production/claims.json';
+const PRODUCTION_LANES=['BUILD','PATCH','CORE','QA'];
+const prodId=x=>typeof x==='string'&&/^[a-z0-9][a-z0-9-]{0,79}$/.test(x);
+const prodSha=x=>typeof x==='string'&&/^[a-f0-9]{40}$/.test(x);
+const prodTicket=x=>Number.isSafeInteger(x)&&x>=40;
+const prodIso=x=>typeof x==='string'&&/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{1,3})?Z$/.test(x)&&Number.isFinite(Date.parse(x));
+const prodExact=(x,k)=>x&&typeof x==='object'&&!Array.isArray(x)&&Object.keys(x).length===k.length&&k.every(i=>Object.hasOwn(x,i));
+const prodRepo=x=>typeof x==='string'&&/^[a-z0-9_.-]+\/[a-z0-9_.-]+$/.test(x);
+const prodPath=x=>typeof x==='string'&&(x==='*'||/^[a-zA-Z0-9_.@ -]+(?:\/[a-zA-Z0-9_.@ -]+)*$/.test(x)&&x.split('/').every(p=>p!=='.'&&p!=='..'&&p.trim()===p&&p.length));
+const prodBranch=x=>typeof x==='string'&&/^[a-zA-Z0-9][a-zA-Z0-9/_.-]{0,127}$/.test(x)&&!x.includes('..')&&!x.includes('//')&&!x.endsWith('/')&&!x.endsWith('.lock')&&x!=='main'&&x!=='master';
+const prodText=x=>typeof x==='string'&&x.trim()===x&&x.length>0&&x.length<=500&&!/[\r\n]/.test(x);
+const prodOverlap=(a,b)=>a==='*'||b==='*'||a===b||a.startsWith(b+'/')||b.startsWith(a+'/');
+const prodConflict=(a,b)=>{
+ if(a.repo!==b.repo)return false;
+ if(a.mode==='registry'||b.mode==='registry')return a.mode===b.mode;
+ if(a.mode==='release'||b.mode==='release')return true;
+ return a.branch===b.branch||a.paths.some(p=>b.paths.some(q=>prodOverlap(p,q)));
+};
+function validateProductionLedger(l){
+ if(!prodExact(l,['schema','revision','claims'])||l.schema!==1||!Number.isSafeInteger(l.revision)||l.revision<0||!Array.isArray(l.claims)||l.claims.length>200)throw Error('INVALID_LEDGER');
+ for(const c of l.claims){
+  if(!prodExact(c,['id','ticket','owner','lane','repo','mode','paths','branch','baseSha','createdAt','expiresAt','purpose'])||!prodId(c.id)||!prodTicket(c.ticket)||!prodId(c.owner)||!PRODUCTION_LANES.includes(c.lane)||!prodRepo(c.repo)||!['work','release','registry'].includes(c.mode)||!Array.isArray(c.paths)||c.paths.length===0||c.paths.length>100||!c.paths.every(prodPath)||new Set(c.paths).size!==c.paths.length||c.paths.includes('*')&&c.paths.length!==1||!prodBranch(c.branch)||!prodSha(c.baseSha)||!prodIso(c.createdAt)||!prodIso(c.expiresAt)||!prodText(c.purpose)||Date.parse(c.expiresAt)<=Date.parse(c.createdAt)||Date.parse(c.expiresAt)-Date.parse(c.createdAt)>8*3600000)throw Error('INVALID_CLAIM');
+  if(c.mode!=='work'&&JSON.stringify(c.paths)!=='["*"]')throw Error('EXCLUSIVE_SCOPE_REQUIRED');
+ }
+ if(new Set(l.claims.map(c=>c.id)).size!==l.claims.length)throw Error('DUPLICATE_CLAIM');
+ for(let i=0;i<l.claims.length;i++)for(let j=i+1;j<l.claims.length;j++)if(prodConflict(l.claims[i],l.claims[j]))throw Error('CONFLICTING_LEDGER');
+ return l;
+}
+async function decodeProductionContent(raw){
+ if(!raw||raw.type!=='file'||raw.path!=='production/claims.json'||!prodSha(raw.sha)||raw.encoding!=='base64'||typeof raw.content!=='string'||raw.content.length>1500000||!Number.isSafeInteger(raw.size)||raw.size<0)throw Error('INVALID_CONTENT');
+ const binary=atob(raw.content.replace(/\s/g,''));
+ if(binary.length!==raw.size)throw Error('INVALID_SIZE');
+ // UTF-8 strictly decoded, including accented purpose strings.
+ const payload=Uint8Array.from(binary,x=>x.charCodeAt(0));
+ const prefix=new TextEncoder().encode('blob '+payload.length+'\0');
+ const bytes=new Uint8Array(prefix.length+payload.length);
+ bytes.set(prefix);bytes.set(payload,prefix.length);
+ const verified=Array.from(new Uint8Array(await globalThis.crypto.subtle.digest('SHA-1',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
+ if(verified!==raw.sha)throw Error('INVALID_BLOB_HASH');
+ const decoded=new TextDecoder('utf-8',{fatal:true}).decode(payload);
+ return {ledger:validateProductionLedger(JSON.parse(decoded)),sha:raw.sha};
+}
+async function readProductionLedger({fetcher,now=()=>new Date(),signal}={}){
+ if(typeof fetcher!=='function')throw Error('INVALID_READER_CONFIG');
+ const observedAt=now().toISOString();
+ try{
+  const response=await fetcher(PRODUCTION_LEDGER_URL,{method:'GET',headers:{Accept:'application/vnd.github+json'},credentials:'omit',cache:'no-store',redirect:'error',signal});
+  if(!response?.ok)return {source:'github-prod-ledger',observedAt,error:response?.status===403||response?.status===429?'rate_limited':'http_error',ledger:null,sha:null};
+  try{return {source:'github-prod-ledger',observedAt,error:null,...await decodeProductionContent(await response.json())}}
+  catch{return {source:'github-prod-ledger',observedAt,error:'invalid_response',ledger:null,sha:null}}
+ }catch(e){return {source:'github-prod-ledger',observedAt,error:e?.name==='AbortError'?'aborted':'unavailable',ledger:null,sha:null}}
+}
+function productionProjection(snapshot,{now=new Date(),maxAgeMs=300000}={}){
+ const unavailable={health:'unavailable',observedAt:snapshot?.observedAt??null,error:snapshot?.error??null,revision:null,sha:null,claims:[],counts:null,lanes:[]};
+ if(!snapshot||snapshot.source!=='github-prod-ledger'||snapshot.error||!prodIso(snapshot.observedAt)||!prodSha(snapshot.sha)||!Number.isFinite(now.getTime()))return unavailable;
+ let l;try{l=validateProductionLedger(snapshot.ledger)}catch{return {...unavailable,error:'invalid_response'}}
+ const age=now.getTime()-Date.parse(snapshot.observedAt);
+ if(age<0||age>maxAgeMs)return {...unavailable,health:'stale'};
+ // Future-created claims reveal a clock skew or invalid source; do not infer a lock status.
+ if(l.claims.some(c=>Date.parse(c.createdAt)>now.getTime()+60000))return {...unavailable,error:'invalid_response'};
+ const claims=l.claims.map(c=>({...c,status:Date.parse(c.expiresAt)<=now.getTime()?'stale':'active'})).sort((a,b)=>a.repo.localeCompare(b.repo)||a.id.localeCompare(b.id));
+ const counter=rows=>({active:rows.filter(c=>c.status==='active').length,stale:rows.filter(c=>c.status==='stale').length,total:rows.length});
+ return {health:'fresh',observedAt:snapshot.observedAt,error:null,revision:l.revision,sha:snapshot.sha,claims,counts:counter(claims),lanes:PRODUCTION_LANES.map(lane=>({lane,...counter(claims.filter(c=>c.lane===lane))}))};
+}
+function productionSignature(snapshot,now=new Date()){
+ const p=productionProjection(snapshot,{now});
+ return p.health+':'+p.revision+':'+p.claims.map(c=>c.id+'='+c.status).join(',');
+}
+
+
 
 
 
@@ -389,9 +464,9 @@ const $=id=>document.getElementById(['source','main','refresh'].includes(id)?'fo
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const labels={done:'Validé',doing:'En cours',review:'À qualifier',blocked:'Bloqué',todo:'À faire',unknown:'À vérifier',cancelled:'Annulé',standby:'Stand-by'};
 const navUnused=[['cockpit','⌘','Cockpit'],['roadmaps','⎇','Roadmaps'],['tickets','▤','Tickets'],['apps','▦','Apps'],['settings','⚙','Réglages']];
-const modules=[['roadmaps','⎇','Roadmaps','Phases, preuves et dépendances'],['tickets','▤','Tickets','Rechercher et filtrer'],['apps','▦','Applications','Chantiers par application'],['journal','◷','Journal','Checkpoints et reprise'],['decisions','✓','Décisions','Validations consignées'],['deliveries','⇧','Livraisons','Releases et recettes']];
+const modules=[['roadmaps','⎇','Roadmaps','Phases, preuves et dépendances'],['production','◈','Production','Lots, réservations et livraisons'],['tickets','▤','Tickets','Rechercher et filtrer'],['apps','▦','Applications','Chantiers par application'],['journal','◷','Journal','Checkpoints et reprise'],['decisions','✓','Décisions','Validations consignées'],['deliveries','⇧','Livraisons','Releases et recettes']];
 const roles={FORGE:'Pilotage',STUDIO:'Design',LAB:'Qualification',BLOCKS:'Modules',LINK:'Infrastructure',CORTEX:'Organisation',CENTER:'Cockpit personnel',ALLURE:'Vestiaire',RITUELS:'Soins','REPÈRE':'Inventaire',VAULT:'Gaming',FLUX:'Budget',TABLE:'Cuisine',ARCHIVES:'Documents',HOME:'Foyer'};
-const state={view:'cockpit',roadmap:null,phase:null,ticket:null,app:null,filter:'all',search:'',snapshot:null,loading:false,health:null,journal:null,journalLoading:false,journalState:null,ticketJournals:new Map(),journalSeq:0,checkpoint:null};
+const state={view:'cockpit',roadmap:null,phase:null,ticket:null,app:null,filter:'all',search:'',snapshot:null,loading:false,health:null,journal:null,journalLoading:false,journalState:null,ticketJournals:new Map(),journalSeq:0,checkpoint:null,production:null,productionLoading:false,productionState:null};
 const badge=(s,label=labels[s])=>'<span class="badge '+esc(s)+'"><i></i>'+esc(label)+'</span>';
 const button=(action,body,cls='action',extra='')=>'<button type="button" class="'+cls+'" data-action="'+esc(action)+'" '+extra+'>'+body+'</button>';
 const linkIssue=(n,label='Ouvrir sur GitHub')=>Number.isSafeInteger(n)&&n>=40?'<a class="action issue-link" href="https://github.com/Leomgl/forge-app/issues/'+n+'" target="_blank" rel="noopener noreferrer">'+esc(label)+' ↗</a>':'';
@@ -482,6 +557,32 @@ function checkpointDetail(p,e){
  section('Phases liées',d.phases.map(a=>{const r=p.roadmaps.find(r=>r.id===a.roadmap);const ph=r?.phases.find(x=>x.id===a.phase);return ph?button('phase:'+r.id+':'+ph.id,esc(r.title)+' · '+esc(ph.tag)+' '+esc(ph.title)+' ›'):'<p class="sub">'+esc(a.roadmap+' / '+a.phase)+' · référence non résolue.</p>'}).join('')||'<p class="sub">Aucune phase déclarée.</p>')+
  button('ticket:'+d.ticket,'Ouvrir le ticket #'+d.ticket+' ›')+commentAnchor(e.url,'Commentaire GitHub original');
 }
+const laneLabels={BUILD:'Construction',PATCH:'Correctifs',CORE:'Infrastructure',QA:'Qualification'};
+const modeLabels={work:'Lot de travail',release:'Livraison exclusive',registry:'Registre exclusif'};
+function productionPage(p){
+ const pr=productionProjection(state.production),roadmap=p.roadmaps.find(r=>r.id==='prod');
+ const source=commentAnchor(PRODUCTION_LEDGER_SOURCE,'Source · production/coordination-v1');
+ const sourceInfo=pr.observedAt&&Number.isFinite(Date.parse(pr.observedAt))?' · constat '+fmt(pr.observedAt):'';
+ const notice=state.productionLoading?'<div class="notice" role="status">Lecture du registre des réservations…</div>':
+ pr.health==='fresh'?'<div class="source fresh">Registre des réservations · r'+pr.revision+sourceInfo+' · blob '+esc(pr.sha.slice(0,12))+'</div>':
+ '<div class="notice">'+esc(pr.health==='stale'?'Lecture des réservations périmée. Aucun statut confirmé.':(errorMessages[pr.error]||'Registre des réservations indisponible.'))+esc(sourceInfo)+' · indicateurs masqués.</div>';
+ const laneCards=pr.health==='fresh'&&!state.productionLoading?pr.lanes.map(l=>'<div class="card prod-lane"><div><b>'+esc(l.lane)+'</b><small>'+esc(laneLabels[l.lane])+'</small></div><div>'+badge('doing',l.active+' actif'+(l.active===1?'':'s'))+' '+badge(l.stale?'blocked':'unknown',l.stale+' expiré'+(l.stale===1?'':'s'))+'</div></div>').join(''):'';
+ const claims=pr.health==='fresh'&&!state.productionLoading?pr.claims.map(c=>'<article class="card prod-claim"><div class="hero-title"><div><div class="eyebrow">'+esc(c.lane)+' · '+esc(modeLabels[c.mode])+'</div><h2>'+esc(c.repo)+'</h2></div>'+badge(c.status==='active'?'doing':'blocked',c.status==='active'?'Actif':'Expiré · bloquant')+'</div><p>'+esc(c.purpose)+'</p><div class="small-row"><span>Lot</span><span>'+esc(c.id)+'</span></div><div class="small-row"><span>Responsable</span><span>'+esc(c.owner)+'</span></div><div class="small-row"><span>Branche</span><span>'+esc(c.branch)+'</span></div><div class="small-row"><span>Échéance</span><span>'+fmt(c.expiresAt)+'</span></div><p class="sub">Base '+esc(c.baseSha.slice(0,12))+' · réservé le '+fmt(c.createdAt)+'</p><p class="sub">Périmètre : '+esc(c.paths.join(' · '))+'</p>'+button('ticket:'+c.ticket,'Ticket #'+c.ticket+' ›')+'</article>').join(''):'';
+ return back('view:cockpit','Cockpit')+h('Pilotage opérationnel','Production Center','Réservations coopératives · suivi des lots et des gates PROD.')+
+ notice+source+button('refresh-production','Actualiser les réservations')+
+ '<div class="notice">Un verrou expiré reste bloquant jusqu’à réconciliation. Aucun verrou natif GitHub : les anciens fils ne sont pas automatiquement empêchés d’agir. Cette vue est en lecture seule.</div>'+
+ (pr.health==='fresh'&&!state.productionLoading?'<div class="grid"><div class="card prod-stat"><small>Actifs</small><b>'+pr.counts.active+'</b></div><div class="card prod-stat"><small>Expirés bloquants</small><b>'+pr.counts.stale+'</b></div></div>'+section('Chaînes de production',laneCards)+section('Réservations réelles',claims||'<p class="sub">Aucune réservation enregistrée à cet instant. Cela ne garantit pas l’absence de travaux non réservés.</p>'):'')+
+ section('Industrialisation PROD',roadmap?(registryNotice()+roadmapCard(roadmap,true)):('<p class="sub">Roadmap PROD non confirmée dans le registre.</p>'+linkIssue(195,'Ticket maître PROD #195')))+
+ section('Livraisons et décisions',button('view:deliveries','Voir les preuves de livraison ›')+button('view:decisions','Voir les validations consignées ›'));
+}
+async function loadProduction(){
+ if(state.productionLoading)return;
+ state.productionLoading=true;state.production=null;if(state.view==='production')render();
+ const ctrl=new AbortController(),timeout=setTimeout(()=>ctrl.abort(),15000);
+ let snapshot=null;
+ try{snapshot=await readProductionLedger({fetcher:globalThis.fetch.bind(globalThis),signal:ctrl.signal});}catch{}
+ finally{clearTimeout(timeout);state.productionLoading=false;state.production=snapshot;if(state.view==='production')render();}
+}
 function cockpit(p){
  const rs=p.roadmaps.filter(r=>r.priority!=='Archivée'), fresh=isFresh(p), count=fresh?p.counts:null, ready=p.catalogReady, done=ready?rs.reduce((n,r)=>n+r.donePhases,0):null, blocked=ready?rs.flatMap(r=>r.phases).filter(p=>p.status==='blocked').length:null;
  const priority=rs.find(r=>r.priority==='Prioritaire')||rs[0];
@@ -518,12 +619,12 @@ function journal(p){
 function settings(){return h('Hors production','Réglages','Candidat A · INFRA · logo définitif fourni par Léo')+'<div class="card"><img class="settings-logo" alt="Logo FORGE, enclume noire et canal orange" src="/forge-candidate/logo.webp"><div class="small-row"><span>Source</span><span>GitHub public · GET</span></div><div class="small-row"><span>Écriture</span><span>Assistant via GitHub</span></div><div class="small-row"><span>Catalogue</span><span>Versionné dans GitHub</span></div><div class="small-row"><span>Production</span><span>Intacte</span></div></div>'+button('refresh','Actualiser les tickets')+button('view:journal','Consulter le journal ›')+'<a class="action issue-link" href="/">Retour à STUDIO</a>'}
 const errorMessages={rate_limited:'Limite GitHub atteinte.',http_error:'Réponse GitHub non disponible.',invalid_response:'Réponse invalide.',pagination_overlap:'Pagination incohérente.',invalid_pagination:'Pagination invalide.',page_limit:'Limite de lecture atteinte.',aborted:'Lecture interrompue.',unavailable:'GitHub inaccessible depuis cet appareil.'};
 function render(scroll=false){
- const p=projection();state.health=p.health;state.journalState=journalHealth(state.journal)+':'+journalHealth(state.ticketJournals.get(state.ticket)?.snapshot)+':'+journalHealth(registrySnapshot());
+ const p=projection();state.health=p.health;state.journalState=journalHealth(state.journal)+':'+journalHealth(state.ticketJournals.get(state.ticket)?.snapshot)+':'+journalHealth(registrySnapshot());state.productionState=state.view==='production'?productionSignature(state.production):null;
  const fresh=isFresh(p);
  $('source').innerHTML=state.loading?'Lecture GitHub en cours…':fresh?'GitHub · Lecture seule · '+fmt(p.observedAt)+' · '+p.counts.total+' tickets (hors archives et PR)':p.health==='stale'?'Lecture périmée · Actualise pour revoir les indicateurs.':esc(errorMessages[state.snapshot?.error]||'Données non confirmées.')+' · Indicateurs masqués.';
  $('source').className='source '+(fresh?'fresh':'pending');
  $('refresh').disabled=state.loading;
- const view={cockpit:()=>cockpit(p),roadmaps:()=>roadmapPage(p),tickets:()=>ticketPage(p),apps:()=>appsPage(p),journal:()=>journal(p),decisions:decisionsPage,deliveries:deliveriesPage,settings}[state.view];
+ const view={cockpit:()=>cockpit(p),roadmaps:()=>roadmapPage(p),tickets:()=>ticketPage(p),apps:()=>appsPage(p),journal:()=>journal(p),decisions:decisionsPage,deliveries:deliveriesPage,production:()=>productionPage(p),settings}[state.view];
  $('main').innerHTML=view();
  if(scroll)window.scrollTo(0,0);
 }
@@ -534,6 +635,7 @@ async function refresh(){
  try{state.snapshot=await readPublicIssues({fetcher:globalThis.fetch.bind(globalThis),signal:controller.signal});}
  catch{state.snapshot=null;}
  finally{clearTimeout(timeout);state.loading=false;if(observedEpoch!==controlEpoch){state.snapshot=null;render();if(!controlRoot.hidden)queueMicrotask(refresh);return;}render();}
+ if(state.view==='production')loadProduction();
  if(snapshotHealth(state.snapshot)==='fresh'){loadJournal();loadJournal(REGISTRY_TICKET);if(state.view==='tickets'&&state.ticket&&state.ticket!==REGISTRY_TICKET)loadJournal(state.ticket);}
 }
 async function loadJournal(ticket=null){
@@ -542,7 +644,7 @@ async function loadJournal(ticket=null){
  let entry=null;
  if(ticket===null){if(state.journalLoading)return;state.journalLoading=true;state.journal=null;}
  else{if(state.ticketJournals.get(ticket)?.loading)return;entry={loading:true,snapshot:null};state.ticketJournals.set(ticket,entry);}
- const shouldRender=()=>['cockpit','roadmaps','journal','apps','decisions','deliveries'].includes(state.view)||(state.view==='tickets'&&state.ticket!==null&&(ticket===null||ticket===state.ticket));
+ const shouldRender=()=>['cockpit','roadmaps','journal','apps','decisions','deliveries','production'].includes(state.view)||(state.view==='tickets'&&state.ticket!==null&&(ticket===null||ticket===state.ticket));
  if(shouldRender())render();
  const ctrl=new AbortController(),timeout=setTimeout(()=>ctrl.abort(),15000);
  let snapshot=null;
@@ -556,9 +658,10 @@ async function loadJournal(ticket=null){
 function action(raw){
  const [kind,...args]=raw.split(':'),a=args.join(':');
  if(kind==='refresh')return refresh();
+ if(kind==='refresh-production')return loadProduction();
  if(kind==='refresh-journal')return isFresh(projection())?loadJournal():refresh();
  if(kind==='load-journal')return loadJournal(Number(a));
- if(kind==='view'&&['cockpit','roadmaps','tickets','apps','settings','journal','decisions','deliveries'].includes(a)){state.view=a;state.roadmap=state.phase=state.ticket=state.app=state.checkpoint=null;state.filter='all';state.search='';}
+ if(kind==='view'&&['cockpit','roadmaps','tickets','apps','settings','journal','decisions','deliveries','production'].includes(a)){state.view=a;state.roadmap=state.phase=state.ticket=state.app=state.checkpoint=null;state.filter='all';state.search='';}
  else if(kind==='roadmap'){state.view='roadmaps';state.roadmap=a;state.phase=null;}
  else if(kind==='phase'){state.view='roadmaps';[state.roadmap,state.phase]=args;}
  else if(kind==='ticket'){state.view='tickets';state.ticket=Number(a);}
@@ -568,15 +671,16 @@ function action(raw){
  else return;
  render(true);
  if(kind==='ticket'&&!state.ticketJournals.has(state.ticket))loadJournal(state.ticket);
+ if(kind==='view'&&a==='production'&&productionProjection(state.production).health!=='fresh')loadProduction();
 }
-function checkFreshness(){const j=journalHealth(state.journal),t=state.ticketJournals.get(state.ticket)?.snapshot;const signature=j+':'+journalHealth(t)+':'+journalHealth(registrySnapshot());if(!state.loading&&(snapshotHealth(state.snapshot)!==state.health||state.journalState!==signature)){state.journalState=signature;render();}}
+function checkFreshness(){const j=journalHealth(state.journal),t=state.ticketJournals.get(state.ticket)?.snapshot;const signature=j+':'+journalHealth(t)+':'+journalHealth(registrySnapshot());const prodChanged=state.view==='production'&&state.productionState!==productionSignature(state.production);if(!state.loading&&(snapshotHealth(state.snapshot)!==state.health||state.journalState!==signature||prodChanged)){state.journalState=signature;render();}}
 
 /** Host routes: preserve old hash routes and native dialogs; no writes in control reader. */
 let controlEpoch=0;
 const controlRoot=document.getElementById('control');
 const ctlHash=raw=>'#control/'+raw.split(':').map(encodeURIComponent).join('/');
 const controlActions={
- view:a=>['cockpit','roadmaps','tickets','apps','journal','decisions','deliveries'].includes(a[0])&&a.length===1,
+ view:a=>['cockpit','roadmaps','tickets','apps','journal','decisions','deliveries','production'].includes(a[0])&&a.length===1,
  roadmap:a=>a.length===1&&/^[a-z0-9-]{1,80}$/.test(a[0]),
  phase:a=>a.length===2&&a.every(x=>/^[a-z0-9-]{1,80}$/.test(x)),
  ticket:a=>a.length===1&&/^[1-9]\d{0,8}$/.test(a[0])&&Number(a[0])>=40,
@@ -598,7 +702,7 @@ function navigateControl(raw){
  const [kind,...args]=raw.split(':');
  if(kind==='legacy-ticket'){
   if(args.length===1&&/^[1-9]\d{0,8}$/.test(args[0])&&Number(args[0])>=40)location.hash='#ticket/'+args[0];
- }else if(['refresh','refresh-journal','load-journal'].includes(kind))action(raw);
+ }else if(['refresh','refresh-journal','load-journal','refresh-production'].includes(kind))action(raw);
  else if(Object.hasOwn(controlActions,kind)&&controlActions[kind](args)){
   const next=ctlHash(raw);if(location.hash===next)controlRoute();else location.hash=next;
  }

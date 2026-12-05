@@ -1,3 +1,6 @@
+## V2.0.3 — Production Center (candidat, hors production)
+Module Production du cockpit : lecture GET sans authentification du registre coopératif `production/claims.json` sur `production/coordination-v1`, vérification SHA du blob et schéma, chaînes BUILD/PATCH/CORE/QA et réservations actives ou expirées bloquantes, source horodatée, accès roadmap PROD et preuves. En cas de registre indisponible, invalide ou trop ancien, les indicateurs sont masqués. Le registre ne bloque pas nativement GitHub ni les travaux non déclarés. Aucune écriture de réservation, modification OAuth ou modification de registre par le navigateur. Candidat fondé sur le correctif #194 (V2.0.2), recette iPhone et promotion non effectuées.
+
 ## V2.0.2 — restauration de la lecture des roadmaps
 Le registre accepte les notes de suivi d’une étape en attente et les champs prochaine action historiques longs (maximum 16 000 caractères, marqueur toujours limité à 64 000). Les dates UTC ISO à précision microseconde des preuves historiques sont également acceptées. Aucune validation implicite, modification des tickets, perte d’historique ni modification OAuth. Les conflits réels, ruptures de chaîne et références manquantes restent bloquants.
 
