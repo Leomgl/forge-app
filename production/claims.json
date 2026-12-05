@@ -1,30 +1,22 @@
 {
   "schema": 1,
-  "revision": 27,
+  "revision": 29,
   "claims": [
     {
-      "id": "forge-rate-read-204",
+      "id": "forge-rate-release-204",
       "ticket": 204,
       "owner": "prod-coordinator",
       "lane": "PATCH",
       "repo": "leomgl/forge-app",
-      "mode": "work",
+      "mode": "release",
       "paths": [
-        "app.js",
-        "forge-control.js",
-        "ticket-detail.js",
-        "index.html",
-        "sw.js",
-        "qualification/forge-v2",
-        "tests",
-        "README.md",
-        ".github/workflows/ci.yml"
+        "*"
       ],
       "branch": "fix/forge-authenticated-read-2026-12-05",
-      "baseSha": "ee47290a651513d7d7c7ec165ee5e4ee4032cabb",
-      "createdAt": "2026-12-05T22:43:27.356Z",
-      "expiresAt": "2026-12-05T23:43:27.356Z",
-      "purpose": "Scoped rate-limit patch without new permissions, data or other app changes"
+      "baseSha": "9e44130921c5cffcb7edadea8c3ed24bd61acc70",
+      "createdAt": "2026-12-05T22:49:53.986Z",
+      "expiresAt": "2026-12-05T23:49:53.986Z",
+      "purpose": "Promote exact scoped FORGE rate-limit fix with read-only auth, prior version rollback preserved"
     }
   ]
 }
