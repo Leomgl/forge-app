@@ -183,6 +183,43 @@ async function action(req,env,kind){
  if(state&&statusIssue(issue)!==state)return fail("GitHub n'a pas confirmé le nouvel état",502);
  return json({issue,changed:true},200,cookie?{"Set-Cookie":cookie}:{});
 }
+// Strict allowlist: only the existing public FORGE issues/comments and the PROD ledger.
+// No arbitrary URL, forwarding caller headers, token in a response or shared cache.
+function readPath(url){
+ const path=url.pathname.slice('/api/read'.length);
+ const q=url.searchParams;
+ if(new Set([...q.keys()]).size!==[...q.keys()].length)return null;
+ const keys=(...names)=>[...q.keys()].sort().join(',')===names.sort().join(',');
+ const page=()=>q.get('per_page')==='100'&&/^(?:[1-9]|1\d|20)$/.test(q.get('page')||'');
+ if(path==='/issues'&&keys('state','sort','direction','per_page','page')&&q.get('state')==='all'&&q.get('sort')==='created'&&q.get('direction')==='asc'&&page()){}
+ else if(path==='/issues/comments'&&keys('sort','direction','per_page','page')&&q.get('sort')==='created'&&q.get('direction')==='desc'&&page()){}
+ else if(/^\/issues\/[1-9]\d{0,8}$/.test(path)&&keys()){}
+ else if(/^\/issues\/[1-9]\d{0,8}\/comments$/.test(path)&&keys('per_page','page')&&page()){}
+ else if(path==='/contents/production/claims.json'&&keys('ref')&&q.get('ref')==='production/coordination-v1'){}
+ else return null;
+ return '/repos/'+REPO+path+url.search;
+}
+async function readGitHub(req,env){
+ const url=new URL(req.url);
+ if(req.method!=='GET')return fail('Méthode non autorisée',405);
+ const origin=req.headers.get('Origin'),site=req.headers.get('Sec-Fetch-Site');
+ if(req.headers.get('X-Forge-Read')!=='1'||origin&&origin!==url.origin||site&&site!=='same-origin')return fail('Requête non autorisée',403);
+ const path=readPath(url);if(!path)return fail('Introuvable',404);
+ const {session,cookie}=await withSession(req,env);
+ if(!session)return json({error:'Connexion GitHub nécessaire'},401,{'X-Forge-Read-Mode':'anonymous'});
+ const h={'Cache-Control':'private, no-store','Content-Type':'application/json; charset=utf-8','X-Content-Type-Options':'nosniff','X-Forge-Read-Mode':'authenticated'};
+ if(cookie)h['Set-Cookie']=cookie;
+ // Cloudflare compatibility date 2026-11-11 does not support redirect:'error'.
+ // Use manual, then reject all 3xx before returning headers/body; never follow with credentials.
+ let r;try{r=await github(path,session.access,{method:'GET',redirect:'manual'});}catch{return json({error:'Lecture GitHub indisponible'},502,{...h,'X-Forge-Read-Failure':'transport'})}
+ if(r.status>=300&&r.status<400)return json({error:'Redirection GitHub refusée'},502,{...h,'X-Forge-Read-Failure':'redirect'});
+ for(const name of ['link','retry-after','x-ratelimit-limit','x-ratelimit-remaining','x-ratelimit-reset']){
+  const value=r.headers.get(name);if(value)h[name]=value;
+ }
+ if(!r.ok)return json({error:r.status===403||r.status===429?'Limite ou accès GitHub refusé':'Lecture GitHub indisponible'},r.status,h);
+ return new Response(r.body,{status:200,headers:h});
+}
+
 async function staticFile(req){
  const url=new URL(req.url);let path=url.pathname==="/"?"index.html":decodeURIComponent(url.pathname.slice(1));
  // No arbitrary paths, dotfiles or private files. HTML/JS/CSS belong to repo main.
@@ -197,6 +234,7 @@ export default {
  async fetch(req,env){
  try{
  const url=new URL(req.url),p=url.pathname;
+ if(p.startsWith("/api/read/"))return await readGitHub(req,env);
  if(req.method==="GET"&&p==="/auth/login")return authStart(req,env);
  if(req.method==="GET"&&p==="/auth/callback")return authCallback(req,env);
  if(req.method==="GET"&&p==="/auth/status"){

@@ -62,7 +62,7 @@ test('compatibility remains bounded and does not accept invalid evidence or forg
  m.roadmaps[0].next+='x';
  assert.throws(()=>validateRegistry(m),/INVALID_REGISTRY/);
  m.roadmaps[0].next='Suite';
- phase.gates[0].evidence='x'.repeat(2001);
+ phase.gates[0].evidence='x'.repeat(16001);
  assert.throws(()=>validateRegistry(m),/INVALID_REGISTRY/);
  phase.gates[0].evidence='';
  assert.throws(()=>validateRegistry(m),/INVALID_REGISTRY/);
@@ -81,4 +81,33 @@ test('historical microsecond UTC release timestamps are accepted without changin
  assert.ok(r.releases.every(x=>x.data.acceptance.status==='pending'));
  assert.throws(()=>validateRelease({...d,at:'2026-12-03T20:30:00.702745+01:00'}));
  assert.throws(()=>validateRelease({...d,deployment:{...d.deployment,observedAt:'2026-12-03T20:30:01.000001Z'}}));
+});
+
+test('long ECO gate evidence and trailing whitespace in historical release proofs remain valid and exact',()=>{
+ const m=manifest(),n=manifest({id:'roadmaps-r2',revision:2,previous:m.id});
+ const phase=n.roadmaps[0].phases[0];
+ phase.tickets=[];phase.dependsOn=[];
+ const evidence='x'.repeat(2143)+' ';
+ phase.gates=[{id:'owner-check',name:'Recette iPhone',status:'pending',evidence}];
+ const d=delivery({id:'eco-release',environment:'production',version:'0.3.9',deployment:{status:'observed',observedAt:at,evidence:'Source du déploiement. '},notes:'Recette restant à effectuer. '});
+ const p=projectRegistry([raw(1,m),raw(2,n),raw(3,d,'release')],known);
+ assert.equal(p.catalog.revision,2);assert.equal(p.roadmapErrors.length,0);assert.equal(p.deliveryErrors.length,0);
+ assert.equal(p.catalog.roadmaps[0].phases[0].gates[0].evidence,evidence);
+ assert.equal(p.releases[0].data.notes,d.notes);assert.equal(p.releases[0].data.deployment.evidence,d.deployment.evidence);
+ assert.equal(projectAll(p.catalog.roadmaps,known)[0].phases[0].passed,0);
+ assert.equal(p.releases[0].data.acceptance.status,'pending');
+});
+test('narrative tolerance keeps provenance, bounds, identifiers and proof rules strict',()=>{
+ const d=delivery();
+ assert.throws(()=>validateRelease({...d,notes:'   '}),/INVALID_RELEASE/);
+ assert.throws(()=>validateRelease({...d,notes:'x'.repeat(16001)}),/INVALID_RELEASE/);
+ assert.throws(()=>validateRelease({...d,app:'FORGE '}),/INVALID_RELEASE/);
+ assert.throws(()=>validateRelease({...d,tests:{status:'passed',evidence:'  '}}),/INVALID_RELEASE/);
+ assert.throws(()=>validateRelease({...d,deployment:{...d.deployment,evidence:' '.repeat(5)}}),/INVALID_DEPLOYMENT_PROOF/);
+ const m=manifest();m.roadmaps[0].phases[0].gates=[{id:'owner-check',name:'Recette',status:'pending',evidence:'x'.repeat(16000)}];
+ assert.doesNotThrow(()=>validateRegistry(m));
+ m.roadmaps[0].phases[0].gates[0].evidence+=' ';
+ assert.throws(()=>validateRegistry(m),/INVALID_REGISTRY/);
+ const v=delivery({notes:'preuve '});
+ assert.equal(projectRegistry([raw(1,v,'release'),raw(2,{...v,notes:'preuve'},'release')],known).deliveryErrors[0].reason,'ID_CONFLICT');
 });

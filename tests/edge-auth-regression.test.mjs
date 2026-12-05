@@ -103,3 +103,54 @@ test('static allowlist serves new modules and blocks arbitrary paths; no authent
  for(const path of ['/edge-worker/index.mjs','/.env','/qualification/forge-v2/fixtures.mjs','/api/unknown'])assert.equal((await req(path)).status,404);
  assert.equal(calls.length,Object.keys(types).length);
 });
+
+test('authenticated read routes reuse only the existing session and restrict paths and query',async t=>{
+ const cookie=await historicalCookie();
+ const calls=withFakeGithub(t,(u,opts)=>{
+  assert.equal(u.origin,'https://api.github.com');assert.ok(u.pathname.startsWith('/repos/Leomgl/forge-app/'));
+  assert.equal(opts.headers.Authorization,'Bearer fixture-access');assert.equal(opts.method,'GET');assert.equal(opts.redirect,'manual');
+  return new Response(JSON.stringify([{number:201}]),{status:200,headers:{'Content-Type':'application/json','Link':'<https://api.github.com/repos/Leomgl/forge-app/issues?page=2>; rel="next"','X-RateLimit-Remaining':'4999'}});
+ });
+ const h={Cookie:cookie,'X-Forge-Read':'1','Sec-Fetch-Site':'same-origin'};
+ const paths=['/issues?state=all&sort=created&direction=asc&per_page=100&page=1','/issues/comments?sort=created&direction=desc&per_page=100&page=1','/issues/201','/issues/201/comments?per_page=100&page=2','/contents/production/claims.json?ref=production%2Fcoordination-v1'];
+ for(const path of paths){
+  const res=await req('/api/read'+path,{headers:h});assert.equal(res.status,200);assert.equal(res.headers.get('x-forge-read-mode'),'authenticated');assert.equal(res.headers.get('cache-control'),'private, no-store');assert.equal(res.headers.get('access-control-allow-origin'),null);assert.equal(res.headers.get('x-ratelimit-remaining'),'4999');assert.ok(res.headers.get('link').includes('rel="next"'));assert.doesNotMatch(await res.text(),/fixture-access/);
+ }
+ assert.equal(calls.length,5);
+ for(const path of ['/repos/other/private','/issues?state=all&sort=created&direction=asc&per_page=100&page=200','/issues/201?token=x','/issues/201/comments?per_page=100&page=1&page=2','/contents/production/claims.json?ref=main','/contents/.env?ref=production%2Fcoordination-v1','/issues/201/events'])assert.equal((await req('/api/read'+path,{headers:h})).status,404);
+ for(const headers of [{Cookie:cookie},{...h,Origin:'https://evil.invalid'},{...h,'Sec-Fetch-Site':'cross-site'}])assert.equal((await req('/api/read/issues/201',{headers})).status,403);
+ assert.equal((await req('/api/read/issues/201',{method:'POST',headers:h})).status,405);
+ const anon=await req('/api/read/issues/201',{headers:{'X-Forge-Read':'1'}});assert.equal(anon.status,401);assert.equal(anon.headers.get('x-forge-read-mode'),'anonymous');
+ assert.equal(calls.length,5);
+});
+test('upstream quota is propagated safely; no token, no alternate identity or retries',async t=>{
+ const calls=withFakeGithub(t,()=>new Response('upstream private error fixture-access',{status:429,headers:{'Retry-After':'72','X-RateLimit-Remaining':'0','X-RateLimit-Reset':'1796500000'}}));
+ const r=await req('/api/read/issues/201',{headers:{Cookie:await historicalCookie(),'X-Forge-Read':'1'}});assert.equal(r.status,429);assert.equal(r.headers.get('retry-after'),'72');assert.equal(r.headers.get('x-ratelimit-reset'),'1796500000');assert.doesNotMatch(await r.text(),/fixture-access/);assert.equal(calls.length,1);
+});
+
+test('legacy Cloudflare runtime rejects redirect:error but authenticated reads now use manual',async t=>{
+ const calls=withFakeGithub(t,(url,opt)=>{
+  if(opt.redirect==='error')throw new TypeError('Unsupported redirect mode');
+  assert.equal(opt.redirect,'manual');assert.equal(opt.headers.Authorization,'Bearer fixture-access');return json([baseIssue]);
+ });
+ const r=await req('/api/read/issues?state=all&sort=created&direction=asc&per_page=100&page=1',{headers:{Cookie:await historicalCookie(),'X-Forge-Read':'1'}});
+ assert.equal(r.status,200);assert.equal(r.headers.get('x-forge-read-mode'),'authenticated');assert.deepEqual(await r.json(),[baseIssue]);assert.equal(calls.length,1);
+});
+test('upstream redirects never forward credentials, destination, body or Location',async t=>{
+ let status=301;
+ const calls=withFakeGithub(t,(url,opt)=>{
+  assert.equal(opt.redirect,'manual');assert.equal(url.origin,'https://api.github.com');
+  return new Response(status===304?null:'fixture-access',{status,headers:{Location:'https://elsewhere.invalid/secret'}});
+ });
+ const headers={Cookie:await historicalCookie(),'X-Forge-Read':'1'};
+ for(status of [301,302,303,304,307,308]){
+  const r=await req('/api/read/issues/201',{headers});
+  assert.equal(r.status,502);assert.equal(r.headers.get('x-forge-read-failure'),'redirect');assert.equal(r.headers.get('location'),null);assert.doesNotMatch(await r.text(),/fixture-access|elsewhere/);
+ }
+ assert.equal(calls.length,6);
+});
+test('transport errors are sanitized and maintain authenticated mode',async t=>{
+ const calls=withFakeGithub(t,()=>{throw new Error('fixture-access')});
+ const r=await req('/api/read/issues/201',{headers:{Cookie:await historicalCookie(),'X-Forge-Read':'1'}});
+ assert.equal(r.status,502);assert.equal(r.headers.get('x-forge-read-mode'),'authenticated');assert.equal(r.headers.get('x-forge-read-failure'),'transport');assert.doesNotMatch(await r.text(),/fixture-access/);assert.equal(calls.length,1);
+});

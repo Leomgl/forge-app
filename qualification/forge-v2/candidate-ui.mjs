@@ -121,9 +121,9 @@ function productionPage(p){
 async function loadProduction(){
  if(state.productionLoading)return;
  state.productionLoading=true;state.production=null;if(state.view==='production')render();
- const ctrl=new AbortController(),timeout=setTimeout(()=>ctrl.abort(),15000);
+ const ctrl=new AbortController(),timeout=setTimeout(()=>ctrl.abort(),30000);
  let snapshot=null;
- try{snapshot=await readProductionLedger({fetcher:globalThis.fetch.bind(globalThis),signal:ctrl.signal});}catch{}
+ try{snapshot=await readProductionLedger({fetcher:globalThis.forgeRead||globalThis.fetch.bind(globalThis),signal:ctrl.signal});}catch{}
  finally{clearTimeout(timeout);state.productionLoading=false;state.production=snapshot;if(state.view==='production')render();}
 }
 function cockpit(p){
@@ -175,8 +175,8 @@ function render(scroll=false){
 async function refresh(){
  if(state.loading)return;
  state.loading=true;state.snapshot=null;state.journal=null;state.journalLoading=false;state.ticketJournals.clear();state.journalSeq++;render();
- const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),15000);
- try{state.snapshot=await readPublicIssues({fetcher:globalThis.fetch.bind(globalThis),signal:controller.signal});}
+ const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),30000);
+ try{state.snapshot=await readPublicIssues({fetcher:globalThis.forgeRead||globalThis.fetch.bind(globalThis),signal:controller.signal});}
  catch{state.snapshot=null;}
  finally{clearTimeout(timeout);state.loading=false;render();}
  if(state.view==='production')loadProduction();
@@ -190,9 +190,9 @@ async function loadJournal(ticket=null){
  else{if(state.ticketJournals.get(ticket)?.loading)return;entry={loading:true,snapshot:null};state.ticketJournals.set(ticket,entry);}
  const shouldRender=()=>['cockpit','roadmaps','journal','apps','decisions','deliveries','production'].includes(state.view)||(state.view==='tickets'&&state.ticket!==null&&(ticket===null||ticket===state.ticket));
  if(shouldRender())render();
- const ctrl=new AbortController(),timeout=setTimeout(()=>ctrl.abort(),15000);
+ const ctrl=new AbortController(),timeout=setTimeout(()=>ctrl.abort(),30000);
  let snapshot=null;
- try{snapshot=await readJournal({fetcher:globalThis.fetch.bind(globalThis),knownTickets:p.tickets,ticket,signal:ctrl.signal});}catch{}
+ try{snapshot=await readJournal({fetcher:globalThis.forgeRead||globalThis.fetch.bind(globalThis),knownTickets:p.tickets,ticket,signal:ctrl.signal});}catch{}
  finally{clearTimeout(timeout);}
  if(seq!==state.journalSeq)return;
  if(ticket===null){state.journal=snapshot;state.journalLoading=false;}

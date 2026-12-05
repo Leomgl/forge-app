@@ -104,13 +104,13 @@ test('Production Center integrated route, actual active and stale statuses, esca
  assert.match(x.el('forge-control-main').innerHTML,/data-action="view:production"/);
  assert.ok(!x.requests.some(r=>r.url.includes('/contents/production/claims.json')));
  x.click('view:production');assert.equal(x.loc.hash,'#control/view/production');
- for(let i=0;i<20;i++){await x.flush();if(x.el('forge-control-main').innerHTML.includes('claim-expired'))break}
+ for(let i=0;i<40;i++){await new Promise(r=>setTimeout(r,5));if(x.el('forge-control-main').innerHTML.includes('claim-expired'))break}
  const html=x.el('forge-control-main').innerHTML;assert.match(html,/Production Center/);assert.match(html,/Expiré · bloquant/);assert.match(html,/claim-expired/);assert.match(html,/claim-test/);assert.match(html,/Registre des réservations · r6/);assert.match(html,/Test &lt;img src=x&gt;/);assert.doesNotMatch(html,/<img src=x>/);assert.match(html,/Un verrou expiré reste bloquant/);assert.match(html,/Aucun verrou natif GitHub/);assert.match(html,/Chaînes de production/);
  const req=x.requests.filter(r=>r.url.includes('/contents/production/claims.json'));assert.equal(req.length,1);assert.equal(req[0].options.method,'GET');assert.equal(req[0].options.credentials,'omit');
 });
 test('Production Center fails closed when refresh fails; confirmed empty never claims all work safe',async()=>{
  let good=true;const x=await harness({ledgerResponse:()=>good?{ok:true,status:200,json:async()=>ledgerEnvelope([])}:{ok:false,status:429}});
- x.click('view:production');for(let i=0;i<20;i++){await x.flush();if(x.el('forge-control-main').innerHTML.includes('Aucune réservation enregistrée'))break}
+ x.click('view:production');for(let i=0;i<40;i++){await new Promise(r=>setTimeout(r,5));if(x.el('forge-control-main').innerHTML.includes('Aucune réservation enregistrée'))break}
  assert.match(x.el('forge-control-main').innerHTML,/Aucune réservation enregistrée/);assert.match(x.el('forge-control-main').innerHTML,/ne garantit pas l’absence/);
  good=false;x.click('refresh-production');await x.flush();const html=x.el('forge-control-main').innerHTML;assert.match(html,/Limite GitHub atteinte/);assert.match(html,/indicateurs masqués/);assert.doesNotMatch(html,/Aucune réservation enregistrée|Chaînes de production|prod-stat/);assert.match(x.el('forge-control-source').innerHTML,/5 tickets/);
 });

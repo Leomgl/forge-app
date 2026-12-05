@@ -1,4 +1,4 @@
-const CACHE="forge-v2.0.3-new-generation";
+const CACHE="forge-v2.0.6-new-generation";
 const ASSETS=["./","./index.html","./styles.css","./app.js","./icon-navigation.mjs","./blocks/icons.mjs","./ticket-detail.js","./manifest.webmanifest","./icon.svg","./icon-180.png","./forge-icon-180-v2.png","./forge-icon-192-v2.png","./forge-icon-512-v2.png","./forge-control.js","./forge-control.css","./forge-logo.webp"];
 self.addEventListener("install",function(e){e.waitUntil(caches.open(CACHE).then(function(c){return c.addAll(ASSETS);}));self.skipWaiting();});
 self.addEventListener("activate",function(e){e.waitUntil(caches.keys().then(function(keys){return Promise.all(keys.filter(function(k){return k.startsWith("forge-v")&&k!==CACHE;}).map(function(k){return caches.delete(k);}));}).then(function(){return self.clients.claim();}));});
