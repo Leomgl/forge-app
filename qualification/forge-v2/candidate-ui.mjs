@@ -3,13 +3,14 @@ import {catalogForSnapshot} from './roadmap-catalog.mjs';
 import {ticketState} from './engine.mjs';
 import {readJournal,journalHealth} from './journal.mjs';
 import {REGISTRY_TICKET} from './registry.mjs';
+import {readProductionLedger,productionProjection,productionSignature,PRODUCTION_LEDGER_SOURCE} from './production-ledger.mjs';
 const $=id=>document.getElementById(id);
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const labels={done:'Validé',doing:'En cours',review:'À qualifier',blocked:'Bloqué',todo:'À faire',unknown:'À vérifier',cancelled:'Annulé',standby:'Stand-by'};
 const nav=[['cockpit','⌘','Cockpit'],['roadmaps','⎇','Roadmaps'],['tickets','▤','Tickets'],['apps','▦','Apps'],['settings','⚙','Réglages']];
-const modules=[['roadmaps','⎇','Roadmaps','Phases, preuves et dépendances'],['tickets','▤','Tickets','Rechercher et filtrer'],['apps','▦','Applications','Chantiers par application'],['journal','◷','Journal','Checkpoints et reprise'],['decisions','✓','Décisions','Validations consignées'],['deliveries','⇧','Livraisons','Releases et recettes']];
+const modules=[['roadmaps','⎇','Roadmaps','Phases, preuves et dépendances'],['production','◈','Production','Lots, réservations et livraisons'],['tickets','▤','Tickets','Rechercher et filtrer'],['apps','▦','Applications','Chantiers par application'],['journal','◷','Journal','Checkpoints et reprise'],['decisions','✓','Décisions','Validations consignées'],['deliveries','⇧','Livraisons','Releases et recettes']];
 const roles={FORGE:'Pilotage',STUDIO:'Design',LAB:'Qualification',BLOCKS:'Modules',LINK:'Infrastructure',CORTEX:'Organisation',CENTER:'Cockpit personnel',ALLURE:'Vestiaire',RITUELS:'Soins','REPÈRE':'Inventaire',VAULT:'Gaming',FLUX:'Budget',TABLE:'Cuisine',ARCHIVES:'Documents',HOME:'Foyer'};
-const state={view:'cockpit',roadmap:null,phase:null,ticket:null,app:null,filter:'all',search:'',snapshot:null,loading:false,health:null,journal:null,journalLoading:false,journalState:null,ticketJournals:new Map(),journalSeq:0,checkpoint:null};
+const state={view:'cockpit',roadmap:null,phase:null,ticket:null,app:null,filter:'all',search:'',snapshot:null,loading:false,health:null,journal:null,journalLoading:false,journalState:null,ticketJournals:new Map(),journalSeq:0,checkpoint:null,production:null,productionLoading:false,productionState:null};
 const badge=(s,label=labels[s])=>'<span class="badge '+esc(s)+'"><i></i>'+esc(label)+'</span>';
 const button=(action,body,cls='action',extra='')=>'<button type="button" class="'+cls+'" data-action="'+esc(action)+'" '+extra+'>'+body+'</button>';
 const linkIssue=(n,label='Ouvrir sur GitHub')=>Number.isSafeInteger(n)&&n>=40?'<a class="action issue-link" href="https://github.com/Leomgl/forge-app/issues/'+n+'" target="_blank" rel="noopener noreferrer">'+esc(label)+' ↗</a>':'';
@@ -99,6 +100,32 @@ function checkpointDetail(p,e){
  section('Phases liées',d.phases.map(a=>{const r=p.roadmaps.find(r=>r.id===a.roadmap);const ph=r?.phases.find(x=>x.id===a.phase);return ph?button('phase:'+r.id+':'+ph.id,esc(r.title)+' · '+esc(ph.tag)+' '+esc(ph.title)+' ›'):'<p class="sub">'+esc(a.roadmap+' / '+a.phase)+' · référence non résolue.</p>'}).join('')||'<p class="sub">Aucune phase déclarée.</p>')+
  button('ticket:'+d.ticket,'Ouvrir le ticket #'+d.ticket+' ›')+commentAnchor(e.url,'Commentaire GitHub original');
 }
+const laneLabels={BUILD:'Construction',PATCH:'Correctifs',CORE:'Infrastructure',QA:'Qualification'};
+const modeLabels={work:'Lot de travail',release:'Livraison exclusive',registry:'Registre exclusif'};
+function productionPage(p){
+ const pr=productionProjection(state.production),roadmap=p.roadmaps.find(r=>r.id==='prod');
+ const source=commentAnchor(PRODUCTION_LEDGER_SOURCE,'Source · production/coordination-v1');
+ const sourceInfo=pr.observedAt&&Number.isFinite(Date.parse(pr.observedAt))?' · constat '+fmt(pr.observedAt):'';
+ const notice=state.productionLoading?'<div class="notice" role="status">Lecture du registre des réservations…</div>':
+ pr.health==='fresh'?'<div class="source fresh">Registre des réservations · r'+pr.revision+sourceInfo+' · blob '+esc(pr.sha.slice(0,12))+'</div>':
+ '<div class="notice">'+esc(pr.health==='stale'?'Lecture des réservations périmée. Aucun statut confirmé.':(errorMessages[pr.error]||'Registre des réservations indisponible.'))+esc(sourceInfo)+' · indicateurs masqués.</div>';
+ const laneCards=pr.health==='fresh'&&!state.productionLoading?pr.lanes.map(l=>'<div class="card prod-lane"><div><b>'+esc(l.lane)+'</b><small>'+esc(laneLabels[l.lane])+'</small></div><div>'+badge('doing',l.active+' actif'+(l.active===1?'':'s'))+' '+badge(l.stale?'blocked':'unknown',l.stale+' expiré'+(l.stale===1?'':'s'))+'</div></div>').join(''):'';
+ const claims=pr.health==='fresh'&&!state.productionLoading?pr.claims.map(c=>'<article class="card prod-claim"><div class="hero-title"><div><div class="eyebrow">'+esc(c.lane)+' · '+esc(modeLabels[c.mode])+'</div><h2>'+esc(c.repo)+'</h2></div>'+badge(c.status==='active'?'doing':'blocked',c.status==='active'?'Actif':'Expiré · bloquant')+'</div><p>'+esc(c.purpose)+'</p><div class="small-row"><span>Lot</span><span>'+esc(c.id)+'</span></div><div class="small-row"><span>Responsable</span><span>'+esc(c.owner)+'</span></div><div class="small-row"><span>Branche</span><span>'+esc(c.branch)+'</span></div><div class="small-row"><span>Échéance</span><span>'+fmt(c.expiresAt)+'</span></div><p class="sub">Base '+esc(c.baseSha.slice(0,12))+' · réservé le '+fmt(c.createdAt)+'</p><p class="sub">Périmètre : '+esc(c.paths.join(' · '))+'</p>'+button('ticket:'+c.ticket,'Ticket #'+c.ticket+' ›')+'</article>').join(''):'';
+ return back('view:cockpit','Cockpit')+h('Pilotage opérationnel','Production Center','Réservations coopératives · suivi des lots et des gates PROD.')+
+ notice+source+button('refresh-production','Actualiser les réservations')+
+ '<div class="notice">Un verrou expiré reste bloquant jusqu’à réconciliation. Aucun verrou natif GitHub : les anciens fils ne sont pas automatiquement empêchés d’agir. Cette vue est en lecture seule.</div>'+
+ (pr.health==='fresh'&&!state.productionLoading?'<div class="grid"><div class="card prod-stat"><small>Actifs</small><b>'+pr.counts.active+'</b></div><div class="card prod-stat"><small>Expirés bloquants</small><b>'+pr.counts.stale+'</b></div></div>'+section('Chaînes de production',laneCards)+section('Réservations réelles',claims||'<p class="sub">Aucune réservation enregistrée à cet instant. Cela ne garantit pas l’absence de travaux non réservés.</p>'):'')+
+ section('Industrialisation PROD',roadmap?(registryNotice()+roadmapCard(roadmap,true)):('<p class="sub">Roadmap PROD non confirmée dans le registre.</p>'+linkIssue(195,'Ticket maître PROD #195')))+
+ section('Livraisons et décisions',button('view:deliveries','Voir les preuves de livraison ›')+button('view:decisions','Voir les validations consignées ›'));
+}
+async function loadProduction(){
+ if(state.productionLoading)return;
+ state.productionLoading=true;state.production=null;if(state.view==='production')render();
+ const ctrl=new AbortController(),timeout=setTimeout(()=>ctrl.abort(),15000);
+ let snapshot=null;
+ try{snapshot=await readProductionLedger({fetcher:globalThis.fetch.bind(globalThis),signal:ctrl.signal});}catch{}
+ finally{clearTimeout(timeout);state.productionLoading=false;state.production=snapshot;if(state.view==='production')render();}
+}
 function cockpit(p){
  const rs=p.roadmaps.filter(r=>r.priority!=='Archivée'), fresh=isFresh(p), count=fresh?p.counts:null, ready=p.catalogReady, done=ready?rs.reduce((n,r)=>n+r.donePhases,0):null, blocked=ready?rs.flatMap(r=>r.phases).filter(p=>p.status==='blocked').length:null;
  const priority=rs.find(r=>r.priority==='Prioritaire')||rs[0];
@@ -135,13 +162,13 @@ function journal(p){
 function settings(){return h('Hors production','Réglages','Candidat A · INFRA · logo définitif fourni par Léo')+'<div class="card"><img class="settings-logo" alt="Logo FORGE, enclume noire et canal orange" src="/forge-candidate/logo.webp"><div class="small-row"><span>Source</span><span>GitHub public · GET</span></div><div class="small-row"><span>Écriture</span><span>Assistant via GitHub</span></div><div class="small-row"><span>Catalogue</span><span>Versionné dans GitHub</span></div><div class="small-row"><span>Production</span><span>Intacte</span></div></div>'+button('refresh','Actualiser les tickets')+button('view:journal','Consulter le journal ›')+'<a class="action issue-link" href="/">Retour à STUDIO</a>'}
 const errorMessages={rate_limited:'Limite GitHub atteinte.',http_error:'Réponse GitHub non disponible.',invalid_response:'Réponse invalide.',pagination_overlap:'Pagination incohérente.',invalid_pagination:'Pagination invalide.',page_limit:'Limite de lecture atteinte.',aborted:'Lecture interrompue.',unavailable:'GitHub inaccessible depuis cet appareil.'};
 function render(scroll=false){
- const p=projection();state.health=p.health;state.journalState=journalHealth(state.journal)+':'+journalHealth(state.ticketJournals.get(state.ticket)?.snapshot)+':'+journalHealth(registrySnapshot());
+ const p=projection();state.health=p.health;state.journalState=journalHealth(state.journal)+':'+journalHealth(state.ticketJournals.get(state.ticket)?.snapshot)+':'+journalHealth(registrySnapshot());state.productionState=state.view==='production'?productionSignature(state.production):null;
  const fresh=isFresh(p);
  $('source').innerHTML=state.loading?'Lecture GitHub en cours…':fresh?'GitHub · Lecture seule · '+fmt(p.observedAt)+' · '+p.counts.total+' tickets (hors archives et PR)':p.health==='stale'?'Lecture périmée · Actualise pour revoir les indicateurs.':esc(errorMessages[state.snapshot?.error]||'Données non confirmées.')+' · Indicateurs masqués.';
  $('source').className='source '+(fresh?'fresh':'pending');
  $('refresh').disabled=state.loading;
  $('nav').innerHTML=nav.map(([id,ico,title])=>button('view:'+id,'<span aria-hidden="true" class="nav-glyph">'+ico+'</span>'+title,'','aria-current="'+(state.view===id?'page':'false')+'"')).join('');
- const view={cockpit:()=>cockpit(p),roadmaps:()=>roadmapPage(p),tickets:()=>ticketPage(p),apps:()=>appsPage(p),journal:()=>journal(p),decisions:decisionsPage,deliveries:deliveriesPage,settings}[state.view];
+ const view={cockpit:()=>cockpit(p),roadmaps:()=>roadmapPage(p),tickets:()=>ticketPage(p),apps:()=>appsPage(p),journal:()=>journal(p),decisions:decisionsPage,deliveries:deliveriesPage,production:()=>productionPage(p),settings}[state.view];
  $('main').innerHTML=view();
  if(scroll)window.scrollTo(0,0);
 }
@@ -152,6 +179,7 @@ async function refresh(){
  try{state.snapshot=await readPublicIssues({fetcher:globalThis.fetch.bind(globalThis),signal:controller.signal});}
  catch{state.snapshot=null;}
  finally{clearTimeout(timeout);state.loading=false;render();}
+ if(state.view==='production')loadProduction();
  if(snapshotHealth(state.snapshot)==='fresh'){loadJournal();loadJournal(REGISTRY_TICKET);if(state.view==='tickets'&&state.ticket&&state.ticket!==REGISTRY_TICKET)loadJournal(state.ticket);}
 }
 async function loadJournal(ticket=null){
@@ -160,7 +188,7 @@ async function loadJournal(ticket=null){
  let entry=null;
  if(ticket===null){if(state.journalLoading)return;state.journalLoading=true;state.journal=null;}
  else{if(state.ticketJournals.get(ticket)?.loading)return;entry={loading:true,snapshot:null};state.ticketJournals.set(ticket,entry);}
- const shouldRender=()=>['cockpit','roadmaps','journal','apps','decisions','deliveries'].includes(state.view)||(state.view==='tickets'&&state.ticket!==null&&(ticket===null||ticket===state.ticket));
+ const shouldRender=()=>['cockpit','roadmaps','journal','apps','decisions','deliveries','production'].includes(state.view)||(state.view==='tickets'&&state.ticket!==null&&(ticket===null||ticket===state.ticket));
  if(shouldRender())render();
  const ctrl=new AbortController(),timeout=setTimeout(()=>ctrl.abort(),15000);
  let snapshot=null;
@@ -174,9 +202,10 @@ async function loadJournal(ticket=null){
 function action(raw){
  const [kind,...args]=raw.split(':'),a=args.join(':');
  if(kind==='refresh')return refresh();
+ if(kind==='refresh-production')return loadProduction();
  if(kind==='refresh-journal')return isFresh(projection())?loadJournal():refresh();
  if(kind==='load-journal')return loadJournal(Number(a));
- if(kind==='view'&&['cockpit','roadmaps','tickets','apps','settings','journal','decisions','deliveries'].includes(a)){state.view=a;state.roadmap=state.phase=state.ticket=state.app=state.checkpoint=null;state.filter='all';state.search='';}
+ if(kind==='view'&&['cockpit','roadmaps','tickets','apps','settings','journal','decisions','deliveries','production'].includes(a)){state.view=a;state.roadmap=state.phase=state.ticket=state.app=state.checkpoint=null;state.filter='all';state.search='';}
  else if(kind==='roadmap'){state.view='roadmaps';state.roadmap=a;state.phase=null;}
  else if(kind==='phase'){state.view='roadmaps';[state.roadmap,state.phase]=args;}
  else if(kind==='ticket'){state.view='tickets';state.ticket=Number(a);}
@@ -186,10 +215,11 @@ function action(raw){
  else return;
  render(true);
  if(kind==='ticket'&&!state.ticketJournals.has(state.ticket))loadJournal(state.ticket);
+ if(kind==='view'&&a==='production'&&productionProjection(state.production).health!=='fresh')loadProduction();
 }
 document.addEventListener('click',e=>{const el=e.target.closest('button[data-action]');if(el)action(el.dataset.action)});
 document.addEventListener('input',e=>{if(e.target.id==='ticket-search'){state.search=e.target.value;$('ticket-results').innerHTML=ticketRows(available(projection()).filter(matches).sort((a,b)=>b.number-a.number));}});
-function checkFreshness(){const j=journalHealth(state.journal),t=state.ticketJournals.get(state.ticket)?.snapshot;const signature=j+':'+journalHealth(t)+':'+journalHealth(registrySnapshot());if(!state.loading&&(snapshotHealth(state.snapshot)!==state.health||state.journalState!==signature)){state.journalState=signature;render();}}
+function checkFreshness(){const j=journalHealth(state.journal),t=state.ticketJournals.get(state.ticket)?.snapshot;const signature=j+':'+journalHealth(t)+':'+journalHealth(registrySnapshot());const prodChanged=state.view==='production'&&state.productionState!==productionSignature(state.production);if(!state.loading&&(snapshotHealth(state.snapshot)!==state.health||state.journalState!==signature||prodChanged)){state.journalState=signature;render();}}
 document.addEventListener('visibilitychange',checkFreshness);
 setInterval(checkFreshness,1000);
 render();refresh();
