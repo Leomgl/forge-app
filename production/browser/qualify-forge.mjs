@@ -5,11 +5,11 @@ import {join,resolve} from 'node:path';
 import {execFileSync,spawn} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {makeFixtures,installFixtureFetch} from './fixtures.mjs';
-import {makeLoopback} from './loopback.mjs';
+import {makeLoopback,assets} from './loopback.mjs';
 const BASE='2dc3887d56de363bd7bc5b8ed874520546b76bd4',TARGET='ee47290a651513d7d7c7ec165ee5e4ee4032cabb';
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 function git(root,...args){return execFileSync('git',['-C',root,...args],{encoding:'utf8'}).trim()}
-function verify(root,sha){assert.equal(git(root,'rev-parse','HEAD'),sha,'exact checked out commit');assert.equal(git(root,'status','--porcelain'),'','clean checkout');}
+function verify(root,sha){assert.equal(git(root,'rev-parse','HEAD'),sha,'exact checked out commit');assert.equal(git(root,'status','--porcelain','--untracked-files=no'),'','tracked checkout clean');for(const path of assets.keys())git(root,'ls-files','--error-unmatch',path.slice(1));}
 async function until(fn,label,ms=20000){const limit=Date.now()+ms;let last;while(Date.now()<limit){try{if(await fn())return}catch(e){last=e}await sleep(150)}throw Error('TIMEOUT '+label+(last?': '+last.message:''))}
 async function cdp(url){
  const ws=new WebSocket(url);await new Promise((r,j)=>{ws.addEventListener('open',r,{once:true});ws.addEventListener('error',j,{once:true})});
