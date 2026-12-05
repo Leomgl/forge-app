@@ -1,22 +1,22 @@
 {
   "schema": 1,
-  "revision": 23,
+  "revision": 25,
   "claims": [
     {
-      "id": "prod-forge-203-promotion-20261205",
-      "ticket": 202,
+      "id": "prod-registry-promotion-20261205",
+      "ticket": 195,
       "owner": "prod-coordinator",
       "lane": "CORE",
       "repo": "leomgl/forge-app",
-      "mode": "release",
+      "mode": "registry",
       "paths": [
         "*"
       ],
-      "branch": "candidate/prod-5-center",
-      "baseSha": "ee47290a651513d7d7c7ec165ee5e4ee4032cabb",
-      "createdAt": "2026-12-05T22:19:35.975Z",
-      "expiresAt": "2026-12-05T23:19:35.975Z",
-      "purpose": "Approved iPhone QA; promote exact FORGE 2.0.3 version with rollback 2.0.2; no merge or credential change"
+      "branch": "production/coordination-v1",
+      "baseSha": "d2654f9206c704413c4af1000f821380a522fdf8",
+      "createdAt": "2026-12-05T22:24:24.639Z",
+      "expiresAt": "2026-12-05T22:54:24.639Z",
+      "purpose": "Register FORGE 2.0.3 owner-accepted production promotion preserving ECO-02"
     }
   ]
 }
