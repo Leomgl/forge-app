@@ -1,0 +1,11 @@
+{
+  "ticket": 0, "risk": "orange", "targetSha": "", "testedSha": "",
+  "artifactSha256": "", "tests": {"status":"pending","evidence":""},
+  "build": {"status":"pending","evidence":""},
+  "preview": {"status":"pending","evidence":""},
+  "authority": "", "ownerGate": {"status":"pending","evidence":""},
+  "dataChange": "unchanged", "backup": {}, "migration": {},
+  "rollback": {"compatible":false,"target":"","evidence":""},
+  "productionTarget": "", "smokePlan": "", "externalCosts": 0,
+  "otherTicketGates": "pending"
+}

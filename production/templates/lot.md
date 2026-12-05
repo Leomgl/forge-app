@@ -1,0 +1,13 @@
+# Lot de production — PROD
+- Ticket FORGE :
+- Chaîne : BUILD / PATCH / CORE / QA
+- Niveau : vert / orange / rouge ; autorisation et gates existantes :
+- Responsable de session (ID unique) :
+- Dépôt / SHA de base / branche :
+- Chemins réservés ; lecture seule dans les autres dossiers :
+- Dépendances et contrats versionnés :
+- Objectif et critères testables :
+- Hors périmètre :
+- Tests et preuves (SHA/CI) :
+- Handoff : fichiers, commit/PR, résultat vérifié, risques, prochaine étape :
+- Déploiement interdit au sous-agent ; intégrateur seul après contrôle et réservation release.

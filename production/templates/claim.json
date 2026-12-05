@@ -1,0 +1,9 @@
+{
+  "type":"claim",
+  "claim":{
+    "id":"replace-unique-operation-id","ticket":0,"owner":"replace-session-id",
+    "lane":"BUILD","repo":"leomgl/repo","mode":"work","paths":["src"],
+    "branch":"candidate/ticket-lot","baseSha":"",
+    "createdAt":"","expiresAt":"","purpose":"A remplacer avant toute réservation"
+  }
+}

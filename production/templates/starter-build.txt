@@ -1,0 +1,19 @@
+import {readFileSync,writeFileSync,cpSync,mkdirSync,rmSync,readdirSync} from 'node:fs';
+import {resolve,dirname,basename,join} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {execFileSync} from 'node:child_process';
+import {createHash} from 'node:crypto';
+const root=dirname(fileURLToPath(import.meta.url)),dest=join(root,'dist'),src=resolve(process.env.BLOCKS_DIR||join(root,'../blocks-app')),lock=JSON.parse(readFileSync(join(root,'blocks.lock.json'),'utf8'));
+if(lock.repository!=='Leomgl/blocks-app'||!/^[a-f0-9]{40}$/.test(lock.commit)||execFileSync('git',['-C',src,'rev-parse','HEAD'],{encoding:'utf8'}).trim()!==lock.commit)throw Error('BLOCKS_COMMIT_MISMATCH');
+const verified=new Map();
+for(const [path,expected] of Object.entries(lock.files)){
+ if(!/^src\/[\w-]+\.(mjs|css)$/.test(path)||verified.has(basename(path)))throw Error('INVALID_PATH');
+ const bytes=readFileSync(join(src,path));
+ if(createHash('sha256').update(bytes).digest('hex')!==expected||createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex')!==lock.blobs[path])throw Error('BLOCKS_INTEGRITY_MISMATCH: '+path);
+ verified.set(basename(path),bytes);
+}
+rmSync(dest,{recursive:true,force:true});cpSync(join(root,'public'),dest,{recursive:true});mkdirSync(join(dest,'blocks'));
+for(const [name,bytes] of verified)writeFileSync(join(dest,'blocks',name),bytes);
+const paths=readdirSync(dest,{recursive:true,withFileTypes:true}).filter(x=>x.isFile()).map(x=>'/'+resolve(x.parentPath??x.path,x.name).slice(dest.length+1)).filter(x=>x!=='/sw.js'&&x!=='/version.json').sort();
+writeFileSync(join(dest,'sw.js'),readFileSync(join(dest,'sw.js'),'utf8').replace('__PRECACHE__',JSON.stringify(paths)));
+console.log('Verified candidate assets: '+paths.length);

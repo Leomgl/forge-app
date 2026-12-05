@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "commands": [
+    {"name":"Build", "argv":["npm","run","build"]},
+    {"name":"Tests métier", "argv":["npm","test"]}
+  ],
+  "locks":["blocks.lock.json"],
+  "pwa":{
+    "assetRoot":"dist",
+    "manifest":"dist/manifest.webmanifest",
+    "version":"dist/version.json",
+    "serviceWorker":"dist/sw.js"
+  },
+  "artifacts":["dist/worker.mjs"]
+}

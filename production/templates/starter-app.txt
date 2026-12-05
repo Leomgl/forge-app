@@ -1,0 +1,11 @@
+const root=document.querySelector('#main');
+let settings, prefs={theme:'graphite',density:'normal'};
+try{prefs={...prefs,...JSON.parse(localStorage.getItem(APP+'-prefs')||'{}')}}catch{}
+function apply(){applyTheme(document.documentElement,normalizeTheme(prefs.theme));applyDensity(document.documentElement,normalizeDensity(prefs.density))}
+function change(key,value){prefs={...prefs,[key]:value};try{localStorage.setItem(APP+'-prefs',JSON.stringify(prefs))}catch{}apply()}
+function navigate(view){settings?.destroy?.();settings=null;root.replaceChildren();for(const id of ['home','settings'])document.getElementById(id).setAttribute('aria-current',id===view?'page':'false');
+ if(view==='home'){const h=document.createElement('h1');h.textContent=NAME;const p=document.createElement('p');p.textContent='Candidat de fondation — aucun module métier ni droit LINK actif.';root.append(h,p);return}
+ settings=mountSettings(root,{version:'V'+VERSION,about:NAME+' — candidat local',values:prefs,sections:[{id:'appearance',title:'Apparence',decorate(body){const el=document.createElement('div');body.append(el);return mountThemePicker(el,{value:prefs.theme,onChange:v=>change('theme',v)})},fields:[{kind:'select',key:'density',label:'Densité',options:[{label:'Compact',value:'compact'},{label:'Normal',value:'normal'},{label:'Spacieux',value:'spacious'}]}]},{id:'link',title:'Connexion LINK',fields:[{kind:'info',label:'Non raccordé — autorisations fermées.'}]}],onChange:change,onUpdate:({report})=>applyPWAUpdate({currentVersion:VERSION,report})});
+}
+apply();for(const id of ['home','settings'])document.getElementById(id).addEventListener('click',()=>navigate(id));navigate('home');
+if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});

@@ -1,0 +1,11 @@
+# Nouvelle PWA — cadrage (avant code)
+- Nom, appId, rôle, limites, dépôt, URL et version :
+- Ticket FORGE + validation de la DA STUDIO (référence) :
+- Écrans MVP et scénarios offline :
+- Données propriétaires, export/restauration versionné, compatibilité :
+- BLOCKS canonique : SHA exact + modules importés via build (Réglages, thème, densité, mises à jour, sauvegarde, autres selon métier). Jamais copier les sources.
+- LINK : SDK et SHA exact si nécessaire ; pairing et permissions fermées, pas de nouveau moteur push :
+- Tests domaine, erreurs, cinq thèmes / trois densités, navigation 320/390 px, persistance, version/SW et iPhone :
+- Profil QA adapté au dépôt ; build reproductible, artefact et rollback :
+- Coût 0 € / quotas / pas de ressource supplémentaire sans décision :
+- Recette LAB / STUDIO / iPhone / preuve Cloudflare et registre FORGE :
