@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "commands": [
+    {"name":"Build canonical BLOCKS","argv":["npm","run","build"]},
+    {"name":"Worker build","argv":["npm","run","build:worker"]},
+    {"name":"Native tests","argv":["npm","test"]}
+  ],
+  "locks":["blocks.lock.json"],
+  "pwa":{"assetRoot":"dist","manifest":"dist/manifest.webmanifest","version":"dist/version.json","serviceWorker":"dist/sw.js"},
+  "artifacts":["worker-dist.mjs"]
+}

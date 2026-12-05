@@ -54,23 +54,71 @@ import {createStarter} from '../starter.mjs';
 import {readFileSync,readdirSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
-test('starter generator protects existing data, verifies lock, builds fixture only and runs native tests',t=>{
+function starterFixture(t){
  const root=mkdtempSync(join(tmpdir(),'prod-starter-'));t.after(()=>rmSync(root,{recursive:true,force:true}));
  const src=join(root,'blocks'),dest=join(root,'candidate');mkdirSync(join(src,'src'),{recursive:true});
- const paths=['src/settings.mjs','src/theme.mjs','src/density.mjs','src/appearance.mjs','src/pwa-update.mjs','src/blocks.css','src/palettes.css'];
+ const source={
+  'src/settings.mjs':'export function mountSettings(){}',
+  'src/theme.mjs':'export function applyTheme(){};export function mountThemePicker(){};export function normalizeTheme(){}',
+  'src/density.mjs':'export function applyDensity(){};export function normalizeDensity(){}',
+  'src/appearance.mjs':'export function applyAppearance(){};export function normalizeAppearance(){};export function watchSystemAppearance(){}',
+  'src/pwa-update.mjs':'export function applyPWAUpdate(){}',
+  'src/blocks.css':'/* fixture */',
+  'src/palettes.css':'/* fixture */'
+ };
  const files={},blobs={};
- for(const p of paths){const bytes=Buffer.from('// fake canonical file '+p);writeFileSync(join(src,p),bytes);files[p]=createHash('sha256').update(bytes).digest('hex');blobs[p]=createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex')}
+ for(const [p,body] of Object.entries(source)){const bytes=Buffer.from('// fake canonical file '+p+'\n'+body);writeFileSync(join(src,p),bytes);files[p]=createHash('sha256').update(bytes).digest('hex');blobs[p]=createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex')}
  execFileSync('git',['init','-q',src]);execFileSync('git',['-C',src,'add','.']);execFileSync('git',['-C',src,'-c','user.name=Fixture','-c','user.email=fixture@example.invalid','commit','-qm','fixture']);
  const commit=execFileSync('git',['-C',src,'rev-parse','HEAD'],{encoding:'utf8'}).trim(),l={repository:'Leomgl/blocks-app',commit,files,blobs};
- const cfg={appId:'test-app',name:'TEST',ticket:199,designRef:'fixture only'};
+ return {root,src,dest,l,cfg:{appId:'test-app',name:'TEST & CO',ticket:199,designRef:'fixture only'}};
+}
+const build=(dest,env)=>execFileSync(process.execPath,['build.mjs'],{cwd:dest,env:{...process.env,BLOCKS_EXPORT_DIR:'',BLOCKS_DIR:'',...env},stdio:'pipe'}).toString();
+test('starter generator protects existing data, verifies lock, builds checkout fixture and runs native tests',t=>{
+ const {src,dest,l,cfg}=starterFixture(t);
  assert.throws(()=>createStarter(dest,cfg,{...l,commit:'main'}),/INVALID_CANONICAL/);
+ assert.throws(()=>createStarter(dest,cfg,{...l,blobs:{...l.blobs,'src/extra.mjs':'a'.repeat(40)}}),/INVALID_CANONICAL/);
  assert.equal(createStarter(dest,cfg,l).length,14);
  assert.throws(()=>createStarter(dest,cfg,l),/TARGET_NOT_EMPTY/);
  assert.equal(readdirSync(join(dest,'public')).includes('blocks'),false);
- execFileSync(process.execPath,['build.mjs'],{cwd:dest,env:{...process.env,BLOCKS_DIR:src}});
- execFileSync(process.execPath,['--test'],{cwd:dest});
+ assert.match(readFileSync(join(dest,'public/index.html'),'utf8'),/TEST &amp; CO/);
+ assert.match(build(dest,{BLOCKS_DIR:src}),/exact checkout/);
+ const testEnv={...process.env};delete testEnv.NODE_TEST_CONTEXT;
+ const result=execFileSync(process.execPath,['--test'],{cwd:dest,env:testEnv,encoding:'utf8'});
+ assert.match(result,/(?:#|ℹ) pass 5(?:\s|$)/);
  assert.equal(inspectPwa(dest,{assetRoot:'dist',manifest:'dist/manifest.webmanifest',version:'dist/version.json',serviceWorker:'dist/sw.js'}),'0.1.0');
- writeFileSync(join(src,paths[0]),'tamper');
- assert.throws(()=>execFileSync(process.execPath,['build.mjs'],{cwd:dest,env:{...process.env,BLOCKS_DIR:src},stdio:'pipe'}),/BLOCKS_INTEGRITY_MISMATCH/);
+ writeFileSync(join(src,'src/settings.mjs'),'tamper');
+ assert.throws(()=>build(dest,{BLOCKS_DIR:src}),/BLOCKS_INTEGRITY_MISMATCH/);
  assert.ok(readFileSync(join(dest,'dist/blocks/settings.mjs'),'utf8').includes('fake canonical'));
+});
+test('starter explicit canonical export verifies both pins without Git and preserves previous artifact on failure',t=>{
+ const {src,dest,l,cfg}=starterFixture(t);
+ rmSync(join(src,'.git'),{recursive:true,force:true});
+ createStarter(dest,cfg,l);
+ assert.match(build(dest,{BLOCKS_EXPORT_DIR:src}),/verified export/);
+ const worker=readFileSync(join(dest,'dist/sw.js'),'utf8');
+ const changed={...l,blobs:{...l.blobs,'src/settings.mjs':'a'.repeat(40)}};
+ writeFileSync(join(dest,'blocks.lock.json'),JSON.stringify(changed));
+ assert.throws(()=>build(dest,{BLOCKS_EXPORT_DIR:src}),/BLOCKS_INTEGRITY_MISMATCH/);
+ assert.equal(readFileSync(join(dest,'dist/sw.js'),'utf8'),worker);
+ const changedHash={...l,files:{...l.files,'src/settings.mjs':'a'.repeat(64)}};
+ writeFileSync(join(dest,'blocks.lock.json'),JSON.stringify(changedHash));
+ assert.throws(()=>build(dest,{BLOCKS_EXPORT_DIR:src}),/BLOCKS_INTEGRITY_MISMATCH/);
+ writeFileSync(join(dest,'blocks.lock.json'),JSON.stringify(l));
+ writeFileSync(join(dest,'src-tamper'),'local only');
+ mkdirSync(join(dest,'public','blocks'));
+ assert.throws(()=>build(dest,{BLOCKS_EXPORT_DIR:src}),/EDITABLE_BLOCKS_COPY/);
+ assert.equal(readFileSync(join(dest,'dist/sw.js'),'utf8'),worker);
+});
+test('starter fails closed on tampered lock/path/checkout commit and invalid precache staging',t=>{
+ const {src,dest,l,cfg}=starterFixture(t);
+ createStarter(dest,cfg,l);build(dest,{BLOCKS_DIR:src});
+ const worker=readFileSync(join(dest,'dist/sw.js'),'utf8');
+ writeFileSync(join(dest,'blocks.lock.json'),JSON.stringify({...l,commit:'a'.repeat(40)}));
+ assert.throws(()=>build(dest,{BLOCKS_DIR:src}),/BLOCKS_COMMIT_MISMATCH/);
+ writeFileSync(join(dest,'blocks.lock.json'),JSON.stringify({...l,files:{...l.files,'src/../escape.mjs':'a'.repeat(64)},blobs:{...l.blobs,'src/../escape.mjs':'b'.repeat(40)}}));
+ assert.throws(()=>build(dest,{BLOCKS_EXPORT_DIR:src}),/INVALID_BLOCKS_PATH/);
+ writeFileSync(join(dest,'blocks.lock.json'),JSON.stringify(l));
+ writeFileSync(join(dest,'public/sw.js'),'not a precache template');
+ assert.throws(()=>build(dest,{BLOCKS_EXPORT_DIR:src}),/INVALID_PRECACHE_PLACEHOLDER/);
+ assert.equal(readFileSync(join(dest,'dist/sw.js'),'utf8'),worker);
 });

@@ -1,7 +1,39 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,existsSync} from 'node:fs';
-const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
-test('manifest, release and placeholder identity agree',()=>{const m=JSON.parse(read('public/manifest.webmanifest')),v=JSON.parse(read('public/version.json')),pkg=JSON.parse(read('package.json'));assert.equal(v.version,pkg.version);assert.equal(v.appId,pkg.name);assert.equal(m.display,'standalone');assert.match(read('public/sw.js'),new RegExp(v.version.replaceAll('.','\\.')));assert.match(read('public/app.mjs'),/mountSettings/);assert.match(read('public/app.mjs'),/Non raccordé/)});
+import {createHash} from 'node:crypto';
+import {runInNewContext} from 'node:vm';
+const bytes=p=>readFileSync(new URL('../'+p,import.meta.url));
+const read=p=>bytes(p).toString('utf8');
+test('manifest, release and placeholder identity agree',()=>{
+ const m=JSON.parse(read('public/manifest.webmanifest')),v=JSON.parse(read('public/version.json')),pkg=JSON.parse(read('package.json'));
+ assert.equal(v.version,pkg.version);assert.equal(v.appId,pkg.name);assert.equal(m.display,'standalone');assert.ok(read('public/sw.js').includes(v.version));assert.match(read('public/app.mjs'),/mountSettings/);assert.match(read('public/app.mjs'),/Non raccordé/);
+});
 test('no canonical editable sources in public',()=>assert.equal(existsSync(new URL('../public/blocks',import.meta.url)),false));
-test('candidate built and pinned assets present',()=>{const lock=JSON.parse(read('blocks.lock.json'));for(const p of Object.keys(lock.files))assert.ok(existsSync(new URL('../dist/blocks/'+p.split('/').at(-1),import.meta.url)));assert.doesNotMatch(read('dist/sw.js'),/__PRECACHE__/);assert.match(read('dist/sw.js'),/index\.html/)});
+test('candidate built and every pinned asset byte agrees with SHA-256 and Git blob',()=>{
+ const lock=JSON.parse(read('blocks.lock.json'));
+ for(const [p,hash] of Object.entries(lock.files)){
+  const asset=bytes('dist/blocks/'+p.split('/').at(-1));
+  assert.equal(createHash('sha256').update(asset).digest('hex'),hash,p);
+  assert.equal(createHash('sha1').update('blob '+asset.length+'\0').update(asset).digest('hex'),lock.blobs[p],p);
+ }
+ assert.doesNotMatch(read('dist/sw.js'),/__PRECACHE__/);assert.match(read('dist/sw.js'),/index\.html/);
+});
+test('canonical settings and update API exports/import graph can be loaded',async()=>{
+ const contract={settings:['mountSettings'],theme:['applyTheme','mountThemePicker','normalizeTheme'],density:['applyDensity','normalizeDensity'],appearance:['applyAppearance','normalizeAppearance','watchSystemAppearance'],'pwa-update':['applyPWAUpdate']};
+ for(const [module,names] of Object.entries(contract)){
+  const api=await import('../dist/blocks/'+module+'.mjs');
+  for(const name of names)assert.equal(typeof api[name],'function',module+'.'+name);
+ }
+});
+test('service worker supports canonical activation message and leaves version metadata network-only',()=>{
+ const handlers=new Map(),assets=[],skips=[];const browser={location:{origin:'https://test.invalid'},addEventListener:(name,fn)=>handlers.set(name,fn),skipWaiting:()=>skips.push(true),clients:{claim(){}}};
+ runInNewContext(read('dist/sw.js'),{self:browser,URL,caches:{open:async()=>({addAll:paths=>assets.push(...paths)})}});
+ let install;handlers.get('install')({waitUntil:p=>{install=p}});
+ return install.then(()=>{
+  assert.ok(assets.includes('/index.html'));assert.ok(assets.includes('/app.mjs'));assert.ok(assets.includes('/blocks/settings.mjs'));
+  assert.ok(!assets.includes('/version.json'));assert.ok(!assets.includes('/sw.js'));
+  handlers.get('message')({data:{type:'SKIP_WAITING'}});assert.equal(skips.length,1);
+  let intercepted=false;handlers.get('fetch')({request:{method:'GET',url:'https://test.invalid/version.json'},respondWith(){intercepted=true}});assert.equal(intercepted,false);
+ });
+});
