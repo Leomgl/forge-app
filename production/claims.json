@@ -1,22 +1,22 @@
 {
   "schema": 1,
-  "revision": 37,
+  "revision": 39,
   "claims": [
     {
-      "id": "forge-runtime-release-204",
+      "id": "forge-runtime-registry-204",
       "ticket": 204,
       "owner": "prod-coordinator",
-      "lane": "PATCH",
+      "lane": "CORE",
       "repo": "leomgl/forge-app",
-      "mode": "release",
+      "mode": "registry",
       "paths": [
         "*"
       ],
-      "branch": "fix/forge-authenticated-read-2026-12-05",
-      "baseSha": "d8cd2470145f37ab64beb37150d3502bfbb97412",
-      "createdAt": "2026-12-05T23:10:19.201Z",
-      "expiresAt": "2026-12-06T00:10:19.201Z",
-      "purpose": "Deploy tested 2.0.5 exact runtime-compatible read patch"
+      "branch": "production/coordination-v1",
+      "baseSha": "1621488db359a85eb5c44103d0ec908df31dbfc3",
+      "createdAt": "2026-12-05T23:12:26.098Z",
+      "expiresAt": "2026-12-05T23:42:26.098Z",
+      "purpose": "Append exact 2.0.5 release record, acceptance pending"
     }
   ]
 }
