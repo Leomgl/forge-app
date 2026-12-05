@@ -1,5 +1,49 @@
 {
   "schema": 1,
-  "revision": 4,
-  "claims": []
+  "revision": 6,
+  "claims": [
+    {
+      "createdAt": "2026-12-05T19:21:27.965Z",
+      "expiresAt": "2026-12-05T21:21:27.965Z",
+      "repo": "leomgl/forge-app",
+      "mode": "work",
+      "id": "prod-200-center-lot-20261205",
+      "ticket": 200,
+      "owner": "prod-ui-agent",
+      "lane": "BUILD",
+      "paths": [
+        "qualification/forge-v2",
+        "forge-control.js",
+        "forge-control.css",
+        "forge-logo.webp",
+        "index.html",
+        "sw.js",
+        "tests/control-integration.test.mjs"
+      ],
+      "branch": "candidate/prod-5-center",
+      "baseSha": "2dc3887d56de363bd7bc5b8ed874520546b76bd4",
+      "purpose": "UI Production Center candidate isolated from current hotfix"
+    },
+    {
+      "createdAt": "2026-12-05T19:21:27.965Z",
+      "expiresAt": "2026-12-05T21:21:27.965Z",
+      "repo": "leomgl/forge-app",
+      "mode": "work",
+      "id": "prod-199-starter-lot-20261205",
+      "ticket": 199,
+      "owner": "prod-starter-agent",
+      "lane": "QA",
+      "paths": [
+        "production/starter.mjs",
+        "production/templates/starter-app.txt",
+        "production/templates/starter-sw.txt",
+        "production/templates/starter-build.txt",
+        "production/templates/starter-test.txt",
+        "production/tests/production.test.mjs"
+      ],
+      "branch": "production/coordination-v1",
+      "baseSha": "b5f6a640247b46792dad12c3888ae417463cd3dd",
+      "purpose": "Qualify and harden starter with canonical BLOCKS export"
+    }
+  ]
 }
