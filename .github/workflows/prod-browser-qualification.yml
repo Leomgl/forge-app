@@ -1,0 +1,56 @@
+name: PROD isolated browser qualification
+on:
+  push:
+    branches: [candidate/prod-browser-qualification]
+    paths:
+      - 'production/browser/**'
+      - 'production/tests/browser-qualification.test.mjs'
+      - '.github/workflows/prod-browser-qualification.yml'
+permissions:
+  contents: read
+concurrency:
+  group: prod-browser-qualification-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  qualify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/checkout@v4
+        with:
+          ref: 2dc3887d56de363bd7bc5b8ed874520546b76bd4
+          path: exact-baseline
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: ee47290a651513d7d7c7ec165ee5e4ee4032cabb
+          path: exact-candidate
+          persist-credentials: false
+      - name: Verify the fixture provider and loopback isolation
+        run: node --test production/tests/browser-qualification.test.mjs
+      - name: Verify exact candidate with native checks
+        working-directory: exact-candidate
+        run: |
+          node --test tests/*.test.mjs tests/*.test.cjs qualification/forge-v2/*.test.mjs
+          node tests/smoke.mjs
+          node scripts/check-release-version.cjs
+          node qualification/forge-v2/build-integration.mjs
+          git diff --exit-code
+      - name: Chromium real browser on loopback HTTPS (no deployment)
+        run: |
+          command -v google-chrome
+          google-chrome --version
+          node production/browser/qualify-forge.mjs exact-baseline exact-candidate browser-evidence.json
+      - name: Retain isolated evidence only
+        uses: actions/upload-artifact@v4
+        with:
+          name: prod-browser-evidence
+          path: browser-evidence.json
+          if-no-files-found: error
+          retention-days: 7
