@@ -496,3 +496,12 @@ Valider ensemble : nom et rôle principal, données propriétaires, écrans de b
 La liste du formulaire FORGE et l'autorisation de création des tickets sur `forge-hub` doivent être modifiées ensemble lors de l'ajout d'une app. Un identifiant inconnu ne doit pas être accepté automatiquement.
 
 **Historique archivé** : tickets GitHub #1–#39 et branche `snapshot/forge-preclean-2026-11-15`; ne fait plus partie du catalogue actif.
+
+
+## PASS — Fondations V0.1.0 (05/12/2026)
+
+- **appId** `pass` · propriétaire de cartes, billets (trajets/sièges), abonnements, réservations et accès. Accueil, Pass, Historique, Réglages ; aucun paiement ni mot de passe.
+- **Dépôt privé** : [Leomgl/pass-app](https://github.com/Leomgl/pass-app), source livrée `9c31df69c4b99dc433a23306e983742aedd7d1dc` · [PWA](https://pass-app.q9pfwtztsc.workers.dev/) · Worker `pass-app`, version `19effee3-3a47-49e0-b815-9d01adda240e`, 100 %, 0 binding, aucun D1/cron/Push.
+- **BLOCKS** 0.33.1, SHA `541870a170399128b8b406af6132684b17adfc6b`, imports Réglages/Thèmes/Apparence/Densité/PWA update et CSS ; lock SHA-256 par fichier, aucun fork de source. **LINK** non raccordé, SDK absent, droits et flux tous fermés.
+- Métadonnées locales et sauvegardes JSON non chiffrées ; données fictives uniquement pour la recette initiale. QR/fichiers en V0.2 ; sécurité/biométrie en V0.3 ; relations consenties en V0.4. Aucun service supplémentaire payant activé, Worker dans l’architecture existante.
+- **Statut** : en recette (19/19 tests locaux ; CI tests/syntaxe verte, build privé non exécuté dans CI ; 19/19 routes publiques identiques au build). Recette navigateur et iPhone non attestées. Suivi [#161](https://github.com/Leomgl/forge-app/issues/161), [#168](https://github.com/Leomgl/forge-app/issues/168) et #169–#171. Inscription catalogue interactif/allowlist OAuth et LINK à traiter séparément, sans activer d'accès.

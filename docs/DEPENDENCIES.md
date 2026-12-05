@@ -574,3 +574,10 @@ Les applications ne s'appellent jamais directement. **LINK V0.14.0** centralise 
 Pas de liaison de données directe entre les futures apps hors LINK. Pas de notification locale concurrente : livraison centrale LINK. Pas d'app automatique créée depuis des données historiques. Aucune permission implicitement activée. Aucun changement sur les secrets, D1 ou ordonnanceur existants sans justification ni sauvegarde.
 
 Les références techniques de la génération antérieure sont archivées hors de cette documentation active.
+
+
+## PASS V0.1.0 — 05/12/2026
+
+- [PASS](https://pass-app.q9pfwtztsc.workers.dev/) · [source privée](https://github.com/Leomgl/pass-app/commit/9c31df69c4b99dc433a23306e983742aedd7d1dc) · Worker `pass-app` version `19effee3-3a47-49e0-b815-9d01adda240e`, déploiement `684d1a88-6c1a-45c2-a941-ba1fd5d1a744` à 100 %, aucun binding. Première version : pas de version antérieure ; repli possible par désactivation du seul sous-domaine PASS et nouvelle publication du build épinglé, sans perte de localStorage.
+- BLOCKS 0.33.1 / `541870a170399128b8b406af6132684b17adfc6b` : settings.mjs, theme.mjs, density.mjs, appearance.mjs, pwa-update.mjs, blocks.css, palettes.css importés au build via `blocks.lock.json`, SHA-256 vérifiés. Pas de SDK LINK, pas de relation, pas de callback externe, pas de D1/KV/R2/cron/Push.
+- Build local 18 fichiers, 19 routes (dont alias /) relues à l'identique ; 19/19 tests métier et Worker ; [CI](https://github.com/Leomgl/pass-app/actions/runs/47457560342) tests/syntaxe passés, build BLOCKS privé local seulement (secret non configuré). Recette navigateur/iPhone en attente ; données et sauvegardes non chiffrées, utiliser fictif. Guide de création respecté sur le périmètre autonome. FORGE #161/#168.
