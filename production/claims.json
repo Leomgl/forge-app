@@ -1,29 +1,7 @@
 {
   "schema": 1,
-  "revision": 7,
+  "revision": 9,
   "claims": [
-    {
-      "createdAt": "2026-12-05T19:21:27.965Z",
-      "expiresAt": "2026-12-05T21:21:27.965Z",
-      "repo": "leomgl/forge-app",
-      "mode": "work",
-      "id": "prod-200-center-lot-20261205",
-      "ticket": 200,
-      "owner": "prod-ui-agent",
-      "lane": "BUILD",
-      "paths": [
-        "qualification/forge-v2",
-        "forge-control.js",
-        "forge-control.css",
-        "forge-logo.webp",
-        "index.html",
-        "sw.js",
-        "tests/control-integration.test.mjs"
-      ],
-      "branch": "candidate/prod-5-center",
-      "baseSha": "2dc3887d56de363bd7bc5b8ed874520546b76bd4",
-      "purpose": "UI Production Center candidate isolated from current hotfix"
-    },
     {
       "createdAt": "2026-12-05T19:21:27.965Z",
       "expiresAt": "2026-12-05T21:21:27.965Z",
@@ -66,6 +44,31 @@
       "createdAt": "2026-12-05T19:22:09.640Z",
       "expiresAt": "2026-12-05T21:22:09.640Z",
       "purpose": "Generalize exact GitHub snapshot QA without cross-repo credential"
+    },
+    {
+      "createdAt": "2026-12-05T19:24:38.335Z",
+      "expiresAt": "2026-12-05T21:24:38.335Z",
+      "repo": "leomgl/forge-app",
+      "mode": "work",
+      "id": "prod-200-center-lot-20261205-v2",
+      "ticket": 200,
+      "owner": "prod-ui-agent",
+      "lane": "BUILD",
+      "paths": [
+        "qualification/forge-v2",
+        "forge-control.js",
+        "forge-control.css",
+        "forge-logo.webp",
+        "index.html",
+        "sw.js",
+        "tests/control-integration.test.mjs",
+        "app.js",
+        "ticket-detail.js",
+        "README.md"
+      ],
+      "branch": "candidate/prod-5-center",
+      "baseSha": "2dc3887d56de363bd7bc5b8ed874520546b76bd4",
+      "purpose": "Isolated Production Center UI candidate + required version bump and compatible smoke tests"
     }
   ]
 }
