@@ -1,22 +1,5 @@
 {
   "schema": 1,
-  "revision": 53,
-  "claims": [
-    {
-      "id": "prod-198-registry-20261206",
-      "ticket": 198,
-      "owner": "prod-coordinator",
-      "lane": "QA",
-      "repo": "leomgl/forge-app",
-      "mode": "registry",
-      "paths": [
-        "*"
-      ],
-      "branch": "production/coordination-v1",
-      "baseSha": "db5c50b2824d86b7f96667fe8410392d9e150c14",
-      "createdAt": "2026-12-05T23:57:33.373Z",
-      "expiresAt": "2026-12-06T00:57:33.373Z",
-      "purpose": "Actualiser uniquement les preuves du jalon PROD-3 dans FORGE #146, conserver ECO-02 et les autres roadmaps."
-    }
-  ]
+  "revision": 54,
+  "claims": []
 }
