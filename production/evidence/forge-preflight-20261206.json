@@ -1,0 +1,108 @@
+{
+  "schema": 1,
+  "kind": "exact-source-and-remote-ci",
+  "application": "FORGE",
+  "version": "2.0.6",
+  "sourceCommit": "626e4056103e4ca20a8e8d19712064bfdb66d0f9",
+  "sourceTree": "bc1cdb07a2febfa12d79c506813fcd1d9176ec3f",
+  "localReconstruction": {
+    "blobs": 106,
+    "localCommit": "5abbea428257fb0d317a094aac24ded96cffdde6",
+    "testsPassed": 101,
+    "testsFailed": 0,
+    "checks": [
+      {
+        "name": "Native release identity",
+        "status": "passed"
+      },
+      {
+        "name": "Syntax and canonical BLOCKS distribution integrity",
+        "status": "passed"
+      },
+      {
+        "name": "Build integrated candidate",
+        "status": "passed"
+      },
+      {
+        "name": "Build preview fixture",
+        "status": "passed"
+      },
+      {
+        "name": "Build candidate fixture",
+        "status": "passed"
+      },
+      {
+        "name": "Build LAB fixture",
+        "status": "passed"
+      },
+      {
+        "name": "Existing native tests (sequential)",
+        "status": "passed"
+      },
+      {
+        "name": "Existing smoke tests",
+        "status": "passed"
+      },
+      {
+        "name": "Pinned locks",
+        "status": "passed",
+        "count": 1
+      },
+      {
+        "name": "PWA version / manifest / icons",
+        "status": "passed"
+      }
+    ],
+    "artifacts": [
+      {
+        "path": "forge-control.js",
+        "sha256": "dfcb89a4f4c0fc54fb8382f22bd416ca45b61517a934867da4627d25f4cf8312"
+      },
+      {
+        "path": "forge-control.css",
+        "sha256": "3460105830e71e3acee143f8742da3a3d1c18da59640e79186f9d29c71f14349"
+      },
+      {
+        "path": "forge-logo.webp",
+        "sha256": "23bf8d41fcc307444fe18b2855ef8d4b013cadfb08a2ecf1e7459bc00e10d249"
+      },
+      {
+        "path": "app.js",
+        "sha256": "7d36bd84442338f5ba51897387d25ae5211acbad64b659148cf5c53e5974efa5"
+      },
+      {
+        "path": "edge-worker/index.mjs",
+        "sha256": "da9da2a008c0f56b99854109a07d1658dbf81802668493c84098c3fc83a1e9d9"
+      },
+      {
+        "path": "sw.js",
+        "sha256": "6556b7b0975deb07cb139ee851e46730d01cadaef12e060689839f79ffb22112"
+      }
+    ],
+    "negativeChecks": [
+      "altered BLOCKS payload rejected",
+      "altered distribution banner rejected"
+    ]
+  },
+  "canonicalBlocks": {
+    "commit": "f49408c373b9715b177e4ba606bcc678f0774c08",
+    "payloadSha256": "3dba7b3c28e364ca534b50a81a22039afb1341044873dd2deaadbc10e57ee505",
+    "distributionSha256": "f366763bd697fa35530da658e18bd2d44a1437bac4568c3f8294eb7d85bffdc5"
+  },
+  "remoteCI": {
+    "branch": "candidate/prod-forge-preflight",
+    "commit": "fdc6048a10dc0a9a4ee9b84282f7c583bfea2489",
+    "run": 47584906712,
+    "job": 145877556425,
+    "conclusion": "success",
+    "artifact": 15959693963,
+    "artifactDigest": "sha256:b1758a92a743d544ffe9c82dfa811066cd02ec521ffb006b0c9c25133716ff8b"
+  },
+  "checkpoint": "https://github.com/Leomgl/forge-app/issues/198#issuecomment-7447942624",
+  "limits": [
+    "No new deployment or source app edit",
+    "CI job logs not available via connector; run and artifact metadata verified",
+    "MÉTÉO private CI and PASS full build still not qualified",
+    "No new physical iPhone test or business-app adoption"
+  ]
+}

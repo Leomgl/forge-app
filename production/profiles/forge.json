@@ -1,0 +1,80 @@
+{
+  "schema": 1,
+  "commands": [
+    {
+      "name": "Native release identity",
+      "argv": [
+        "node",
+        "scripts/check-release-version.cjs"
+      ]
+    },
+    {
+      "name": "Syntax and canonical BLOCKS distribution integrity",
+      "argv": [
+        "node",
+        "-e",
+        "const fs=require('node:fs'), crypto=require('node:crypto'), cp=require('node:child_process'); for(const p of ['app.js','ticket-detail.js','sw.js','edge-worker/index.mjs'])cp.execFileSync(process.execPath,['--check',p],{stdio:'inherit'}); const lock=JSON.parse(fs.readFileSync('blocks.lock.json','utf8')); const routes=Object.keys(lock.routes); if(!routes.length||routes.length!==Object.keys(lock.integrity).length)throw Error('LOCK_COVERAGE'); for(const p of routes){if(p!=='./blocks/icons.mjs'||lock.routes[p]!=='src/icons.mjs'||lock.modules.icons!=='1.0.0')throw Error('UNREVIEWED_BLOCKS_ROUTE '+p); const bytes=fs.readFileSync(p), banner=Buffer.from('// Generated distribution from Leomgl/blocks-app icons@1.0.0 — do not edit here.\\n'); if(!bytes.subarray(0,banner.length).equals(banner)||crypto.createHash('sha256').update(bytes.subarray(banner.length)).digest('hex')!==lock.integrity[p])throw Error('BLOCKS_INTEGRITY '+p)}; const version=fs.readFileSync('sw.js','utf8').match(/const CACHE=\"forge-v(\\d+\\.\\d+\\.\\d+)-/)[1];fs.writeFileSync('.prod-qa-version.json',JSON.stringify({version}),{flag:'wx'});"
+      ]
+    },
+    {
+      "name": "Build integrated candidate",
+      "argv": [
+        "node",
+        "qualification/forge-v2/build-integration.mjs"
+      ]
+    },
+    {
+      "name": "Build preview fixture",
+      "argv": [
+        "node",
+        "qualification/forge-v2/build-preview.mjs"
+      ]
+    },
+    {
+      "name": "Build candidate fixture",
+      "argv": [
+        "node",
+        "qualification/forge-v2/build-candidate.mjs"
+      ]
+    },
+    {
+      "name": "Build LAB fixture",
+      "argv": [
+        "node",
+        "qualification/forge-v2/build-lab.mjs"
+      ]
+    },
+    {
+      "name": "Existing native tests (sequential)",
+      "argv": [
+        "node",
+        "-e",
+        "const fs=require('node:fs'),cp=require('node:child_process'); const files=['tests','qualification/forge-v2'].flatMap(dir=>fs.readdirSync(dir).filter(p=>/\\.test\\.(mjs|cjs)$/.test(p)).sort().map(p=>dir+'/'+p));if(!files.length)throw Error('NO_NATIVE_TESTS');cp.execFileSync(process.execPath,['--test','--test-concurrency=1',...files],{stdio:'inherit'})"
+      ]
+    },
+    {
+      "name": "Existing smoke tests",
+      "argv": [
+        "node",
+        "tests/smoke.mjs"
+      ]
+    }
+  ],
+  "locks": [
+    "blocks.lock.json"
+  ],
+  "pwa": {
+    "assetRoot": ".",
+    "manifest": "manifest.webmanifest",
+    "version": ".prod-qa-version.json",
+    "serviceWorker": "sw.js"
+  },
+  "artifacts": [
+    "forge-control.js",
+    "forge-control.css",
+    "forge-logo.webp",
+    "app.js",
+    "edge-worker/index.mjs",
+    "sw.js"
+  ]
+}
