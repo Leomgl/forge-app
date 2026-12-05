@@ -1,5 +1,22 @@
 {
   "schema": 1,
-  "revision": 22,
-  "claims": []
+  "revision": 23,
+  "claims": [
+    {
+      "id": "prod-forge-203-promotion-20261205",
+      "ticket": 202,
+      "owner": "prod-coordinator",
+      "lane": "CORE",
+      "repo": "leomgl/forge-app",
+      "mode": "release",
+      "paths": [
+        "*"
+      ],
+      "branch": "candidate/prod-5-center",
+      "baseSha": "ee47290a651513d7d7c7ec165ee5e4ee4032cabb",
+      "createdAt": "2026-12-05T22:19:35.975Z",
+      "expiresAt": "2026-12-05T23:19:35.975Z",
+      "purpose": "Approved iPhone QA; promote exact FORGE 2.0.3 version with rollback 2.0.2; no merge or credential change"
+    }
+  ]
 }
