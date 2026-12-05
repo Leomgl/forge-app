@@ -1,29 +1,22 @@
 {
   "schema": 1,
-  "revision": 41,
+  "revision": 43,
   "claims": [
     {
-      "id": "forge-registry-compat-204",
+      "id": "forge-registry-release-204",
       "ticket": 204,
       "owner": "prod-coordinator",
       "lane": "PATCH",
       "repo": "leomgl/forge-app",
-      "mode": "work",
+      "mode": "release",
       "paths": [
-        "qualification/forge-v2/registry.mjs",
-        "qualification/forge-v2/registry.test.mjs",
-        "forge-control.js",
-        "app.js",
-        "ticket-detail.js",
-        "index.html",
-        "sw.js",
-        "README.md"
+        "*"
       ],
       "branch": "fix/forge-authenticated-read-2026-12-05",
-      "baseSha": "d8cd2470145f37ab64beb37150d3502bfbb97412",
-      "createdAt": "2026-12-05T23:36:48.151Z",
-      "expiresAt": "2026-12-06T00:36:48.151Z",
-      "purpose": "Restore registry validation for bounded descriptive text; preserve original history and strict structural checks"
+      "baseSha": "626e4056103e4ca20a8e8d19712064bfdb66d0f9",
+      "createdAt": "2026-12-05T23:40:27.368Z",
+      "expiresAt": "2026-12-06T00:40:27.368Z",
+      "purpose": "Deploy tested 2.0.6 registry compatibility patch"
     }
   ]
 }
