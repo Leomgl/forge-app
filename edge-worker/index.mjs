@@ -207,9 +207,12 @@ async function readGitHub(req,env){
  const path=readPath(url);if(!path)return fail('Introuvable',404);
  const {session,cookie}=await withSession(req,env);
  if(!session)return json({error:'Connexion GitHub nécessaire'},401,{'X-Forge-Read-Mode':'anonymous'});
- let r;try{r=await github(path,session.access,{method:'GET',redirect:'error'});}catch{return json({error:'Lecture GitHub indisponible'},502,cookie?{'Set-Cookie':cookie}:{})}
  const h={'Cache-Control':'private, no-store','Content-Type':'application/json; charset=utf-8','X-Content-Type-Options':'nosniff','X-Forge-Read-Mode':'authenticated'};
  if(cookie)h['Set-Cookie']=cookie;
+ // Cloudflare compatibility date 2026-11-11 does not support redirect:'error'.
+ // Use manual, then reject all 3xx before returning headers/body; never follow with credentials.
+ let r;try{r=await github(path,session.access,{method:'GET',redirect:'manual'});}catch{return json({error:'Lecture GitHub indisponible'},502,{...h,'X-Forge-Read-Failure':'transport'})}
+ if(r.status>=300&&r.status<400)return json({error:'Redirection GitHub refusée'},502,{...h,'X-Forge-Read-Failure':'redirect'});
  for(const name of ['link','retry-after','x-ratelimit-limit','x-ratelimit-remaining','x-ratelimit-reset']){
   const value=r.headers.get(name);if(value)h[name]=value;
  }

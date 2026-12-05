@@ -1,3 +1,7 @@
+## V2.0.5 — correctif #204 : compatibilité Cloudflare
+
+- La date de compatibilité du Worker FORGE (2026-11-11) ne permet pas `fetch(..., {redirect:'error'})` sans flag spécifique. Le GET authentifié utilise désormais `manual` et rejette explicitement tout HTTP 3xx, sans suivre la destination ni divulguer les en-têtes ou le jeton. Les erreurs transport/redirection sont identifiées par un en-tête non sensible. Aucun changement de date/flag, session, permissions, données, esthétique ou écriture. Recette propriétaire réelle requise.
+
 ## V2.0.4 — correctif #204 : lecture GitHub authentifiée
 
 - Utilise la session existante pour les GET autorisés du dépôt FORGE, sans nouveau droit ni secret. Les origines de démonstration restent en lecture publique. Déduplication des lectures concurrentes et délai selon les en-têtes de quota; aucun repli sur une autre identité après une limite. Routes, stockage, DA et écritures historiques préservés. Recette propriétaire réelle requise.
