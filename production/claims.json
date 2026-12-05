@@ -1,29 +1,22 @@
 {
   "schema": 1,
-  "revision": 35,
+  "revision": 37,
   "claims": [
     {
-      "id": "forge-read-runtime-204",
+      "id": "forge-runtime-release-204",
       "ticket": 204,
       "owner": "prod-coordinator",
       "lane": "PATCH",
       "repo": "leomgl/forge-app",
-      "mode": "work",
+      "mode": "release",
       "paths": [
-        "edge-worker/index.mjs",
-        "app.js",
-        "ticket-detail.js",
-        "index.html",
-        "sw.js",
-        "tests",
-        "README.md",
-        "qualification/forge-v2/prepare-edge-release.mjs"
+        "*"
       ],
       "branch": "fix/forge-authenticated-read-2026-12-05",
-      "baseSha": "9e44130921c5cffcb7edadea8c3ed24bd61acc70",
-      "createdAt": "2026-12-05T23:08:17.912Z",
-      "expiresAt": "2026-12-06T00:08:17.913Z",
-      "purpose": "Repair incompatible fetch redirect mode without altering runtime, secrets or other apps"
+      "baseSha": "d8cd2470145f37ab64beb37150d3502bfbb97412",
+      "createdAt": "2026-12-05T23:10:19.201Z",
+      "expiresAt": "2026-12-06T00:10:19.201Z",
+      "purpose": "Deploy tested 2.0.5 exact runtime-compatible read patch"
     }
   ]
 }
