@@ -1,24 +1,22 @@
 {
   "schema": 1,
-  "revision": 15,
+  "revision": 17,
   "claims": [
     {
-      "id": "prod-browser-qualification-20261205",
-      "ticket": 200,
+      "id": "prod-registry-browser-20261205",
+      "ticket": 195,
       "owner": "prod-coordinator",
-      "lane": "QA",
+      "lane": "CORE",
       "repo": "leomgl/forge-app",
-      "mode": "work",
+      "mode": "registry",
       "paths": [
-        "production/browser",
-        "production/tests/browser-qualification.test.mjs",
-        ".github/workflows/prod-browser-qualification.yml"
+        "*"
       ],
-      "branch": "candidate/prod-browser-qualification",
-      "baseSha": "d6d036c9ac3b4a64d0dbd06682f1736ed9300414",
-      "createdAt": "2026-12-05T19:42:30.630Z",
-      "expiresAt": "2026-12-05T21:42:30.630Z",
-      "purpose": "Isolated browser and rollback qualification for exact FORGE candidates"
+      "branch": "production/coordination-v1",
+      "baseSha": "95ce3da1515c3c53d03129f0d83ad28c78478197",
+      "createdAt": "2026-12-05T19:54:44.483Z",
+      "expiresAt": "2026-12-05T20:24:44.483Z",
+      "purpose": "Register verified browser, starter and rollback evidence"
     }
   ]
 }
