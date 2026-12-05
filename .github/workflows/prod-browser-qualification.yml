@@ -30,6 +30,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ee47290a651513d7d7c7ec165ee5e4ee4032cabb
+          fetch-depth: 2
           path: exact-candidate
           persist-credentials: false
       - name: Verify the fixture provider and loopback isolation
