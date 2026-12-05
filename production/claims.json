@@ -1,22 +1,5 @@
 {
   "schema": 1,
-  "revision": 25,
-  "claims": [
-    {
-      "id": "prod-registry-promotion-20261205",
-      "ticket": 195,
-      "owner": "prod-coordinator",
-      "lane": "CORE",
-      "repo": "leomgl/forge-app",
-      "mode": "registry",
-      "paths": [
-        "*"
-      ],
-      "branch": "production/coordination-v1",
-      "baseSha": "d2654f9206c704413c4af1000f821380a522fdf8",
-      "createdAt": "2026-12-05T22:24:24.639Z",
-      "expiresAt": "2026-12-05T22:54:24.639Z",
-      "purpose": "Register FORGE 2.0.3 owner-accepted production promotion preserving ECO-02"
-    }
-  ]
+  "revision": 26,
+  "claims": []
 }
