@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {projectRegistry,registryMarker,normalizeCatalog,validateRegistry,validateRelease} from './registry.mjs';
 import {liveRoadmapCatalog} from './roadmap-catalog.mjs';
+import {projectAll} from './engine.mjs';
 const at='2026-12-03T20:30:00Z',known=[141,145,135,146].map(number=>({number}));
 const manifest=(extra={})=>({id:'roadmaps-r1',at,revision:1,previous:null,roadmaps:normalizeCatalog(liveRoadmapCatalog),...extra});
 const raw=(id,data,type='roadmap',extra={})=>({id,issue_url:'https://api.github.com/repos/Leomgl/forge-app/issues/146',user:{id:242448324},created_at:at,updated_at:at,body:registryMarker(type,data),...extra});
@@ -36,4 +37,48 @@ test('release proof separates candidate/production and actual evidence',()=>{
 test('delivery conflicts distinct from roadmap conflicts',()=>{
  const d=delivery();const r=projectRegistry([raw(1,manifest()),raw(2,d,'release'),raw(3,{...d,version:'Autre'},'release')],known);
  assert.equal(r.catalog.revision,1);assert.equal(r.releases.length,0);assert.equal(r.deliveryErrors.length,1);
+});
+test('pending progress notes and historical long next are read without promoting gates',()=>{
+ const m=manifest(),n=manifest({id:'roadmaps-r2',revision:2,previous:m.id});
+ const phase=n.roadmaps[0].phases[0];
+ phase.tickets=[];phase.dependsOn=[];
+ phase.gates=[{id:'owner-check',name:'Recette iPhone',status:'pending',evidence:'Qualification technique passée ; recette propriétaire en attente.'}];
+ n.roadmaps[0].next='Note de suivi '.repeat(270).trim();
+ const r=projectRegistry([raw(1,m),raw(2,n)],known);
+ assert.equal(r.catalog.revision,2);
+ assert.equal(r.roadmapErrors.length,0);
+ assert.equal(r.catalog.roadmaps[0].phases[0].gates[0].status,'pending');
+ assert.equal(r.catalog.roadmaps[0].next,n.roadmaps[0].next);
+ const projected=projectAll(r.catalog.roadmaps,known).find(x=>x.id===n.roadmaps[0].id).phases[0];
+ assert.equal(projected.passed,0);
+ assert.equal(projected.completed,0);
+ assert.notEqual(projected.status,'done');
+});
+test('compatibility remains bounded and does not accept invalid evidence or forged passes',()=>{
+ const m=manifest(),phase=m.roadmaps[0].phases[0];
+ phase.gates=[{id:'owner-check',name:'Recette',status:'pending',evidence:null}];
+ m.roadmaps[0].next='x'.repeat(16000);
+ assert.doesNotThrow(()=>validateRegistry(m));
+ m.roadmaps[0].next+='x';
+ assert.throws(()=>validateRegistry(m),/INVALID_REGISTRY/);
+ m.roadmaps[0].next='Suite';
+ phase.gates[0].evidence='x'.repeat(2001);
+ assert.throws(()=>validateRegistry(m),/INVALID_REGISTRY/);
+ phase.gates[0].evidence='';
+ assert.throws(()=>validateRegistry(m),/INVALID_REGISTRY/);
+ phase.gates[0].evidence=null;phase.gates[0].status='passed';
+ assert.throws(()=>validateRegistry(m),/INVALID_REGISTRY/);
+ const tooLarge=raw(4,manifest());tooLarge.body='x'.repeat(64000)+'\n'+tooLarge.body;
+ assert.equal(projectRegistry([tooLarge],known).catalog,null);
+});
+test('historical microsecond UTC release timestamps are accepted without changing proof states',()=>{
+ const precise='2026-12-03T20:30:00.702745Z';
+ const d=delivery({at:precise,deployment:{status:'preview',observedAt:precise,evidence:'Fixture source horodatée'}});
+ const d2=delivery({id:'updated-acceptance',at:'2026-12-03T20:31:00.134Z',deployment:d.deployment});
+ const r=projectRegistry([raw(1,manifest()),raw(2,d,'release'),raw(3,d2,'release')],known);
+ assert.equal(r.deliveryErrors.length,0);
+ assert.equal(r.releases.length,2);
+ assert.ok(r.releases.every(x=>x.data.acceptance.status==='pending'));
+ assert.throws(()=>validateRelease({...d,at:'2026-12-03T20:30:00.702745+01:00'}));
+ assert.throws(()=>validateRelease({...d,deployment:{...d.deployment,observedAt:'2026-12-03T20:30:01.000001Z'}}));
 });

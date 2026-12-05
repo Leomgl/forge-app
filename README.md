@@ -1,3 +1,6 @@
+## V2.0.2 — restauration de la lecture des roadmaps
+Le registre accepte les notes de suivi d’une étape en attente et les champs prochaine action historiques longs (maximum 16 000 caractères, marqueur toujours limité à 64 000). Les dates UTC ISO à précision microseconde des preuves historiques sont également acceptées. Aucune validation implicite, modification des tickets, perte d’historique ni modification OAuth. Les conflits réels, ruptures de chaîne et références manquantes restent bloquants.
+
 ## V2.0.1 — icône FORGE sur l’écran d’accueil
 L’icône iOS et les icônes du manifeste reprennent le logo FORGE validé. Identifiant, origine et données inchangés.
 
