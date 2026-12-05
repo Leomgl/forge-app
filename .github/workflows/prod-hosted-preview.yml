@@ -1,0 +1,24 @@
+name: PROD hosted QA
+on:
+  push:
+    branches: [candidate/prod-hosted-preview]
+    paths:
+      - 'production/hosted-preview/**'
+      - 'production/tests/hosted-preview.test.mjs'
+      - '.github/workflows/prod-hosted-preview.yml'
+permissions:
+  contents: read
+jobs:
+  qualify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test production/tests/hosted-preview.test.mjs
+      - run: |
+          python3 production/hosted-preview/smoke.py https://prod-qa-forge-hub.q9pfwtztsc.workers.dev 2.0.3
+          echo HOSTED_PREVIEW_OK
