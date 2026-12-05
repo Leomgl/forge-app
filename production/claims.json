@@ -1,24 +1,22 @@
 {
   "schema": 1,
-  "revision": 19,
+  "revision": 21,
   "claims": [
     {
-      "id": "prod-hosted-preview-20261205",
-      "ticket": 202,
+      "id": "prod-registry-hosted-20261205",
+      "ticket": 195,
       "owner": "prod-coordinator",
-      "lane": "QA",
+      "lane": "CORE",
       "repo": "leomgl/forge-app",
-      "mode": "work",
+      "mode": "registry",
       "paths": [
-        "production/hosted-preview",
-        ".github/workflows/prod-hosted-preview.yml",
-        "production/tests/hosted-preview.test.mjs"
+        "*"
       ],
-      "branch": "candidate/prod-hosted-preview",
-      "baseSha": "aae23779e71e619ee303d3834aeda8c32c8dcf3e",
-      "createdAt": "2026-12-05T20:04:39.711Z",
-      "expiresAt": "2026-12-05T22:04:39.711Z",
-      "purpose": "Isolated Cloudflare Preview QA, no production deployment or bindings"
+      "branch": "production/coordination-v1",
+      "baseSha": "6a3437c68eef4b383410c7950e4ab6d7581e2bba",
+      "createdAt": "2026-12-05T20:15:56.356Z",
+      "expiresAt": "2026-12-05T20:45:56.356Z",
+      "purpose": "Register hosted preview/rollback evidence preserving latest ECO-02"
     }
   ]
 }
