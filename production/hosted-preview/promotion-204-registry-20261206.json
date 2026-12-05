@@ -1,0 +1,213 @@
+{
+  "schema": 1,
+  "observedAt": "2026-12-05T23:41:38.093Z",
+  "plan": {
+    "ticket": 204,
+    "risk": "green",
+    "targetSha": "626e4056103e4ca20a8e8d19712064bfdb66d0f9",
+    "testedSha": "626e4056103e4ca20a8e8d19712064bfdb66d0f9",
+    "artifactSha256": "a8767f223560a60f2cc9fdf9c79e63cc4909fcbe2c109f29e851a6bbf095736b",
+    "tests": {
+      "status": "passed",
+      "evidence": "101 tests, GitHub CI https://github.com/Leomgl/forge-app/actions/runs/47583553911 success; real 134 registry comments and 205 issues replay: exact old compiled UI reproduced user (—,25,—,—), corrected compiled UI 8,25,18/56,14; r56 and all 58 releases validated."
+    },
+    "build": {
+      "status": "passed",
+      "evidence": "Exact pinned build, deterministic generated forge-control.js, 16 remote asset Git blob pins verified; identical bindings/runtime; Worker source identical."
+    },
+    "preview": {
+      "status": "passed",
+      "evidence": "Stage HTTPS 16/16 exact assets, auth initialized, PKCE initiation and guards passed. Chromium binary unavailable in sandbox; compiled UI VM replay with actual captured data, no actual owner credentials."
+    },
+    "authority": "Scoped reversible bug #204 after owner's actual screenshot and previous carte blanche for authorized bounded patches; no new permission, secret, data, or other app change.",
+    "ownerGate": {
+      "status": "pending",
+      "evidence": "Owner screenshot 2.0.5 confirms 152 tickets and 25 in progress; roadmaps masked due invalid r56. 2.0.6 physical validation pending."
+    },
+    "dataChange": "unchanged",
+    "backup": {},
+    "migration": {},
+    "rollback": {
+      "compatible": true,
+      "target": "Cloudflare 966d3a59-d4a2-49b0-bf92-5d2a7de9f1df (2.0.5) deployment d020f793-3676-4eda-a26c-b30a11478517",
+      "evidence": "Identical source except static commit URL, bindings/runtime; no session/data change. Rollback restores prior behavior, including known registry defect."
+    },
+    "productionTarget": "FORGE forge-hub only; stage a879184f-786b-4897-a560-fb3092a63ed4, 100% single version",
+    "smokePlan": "Stage and production exact 16 files, auth/status and PKCE initiation unauthenticated, reject untrusted read and write/unknown paths; rollback to prior version on failure; ask owner to verify actual existing session and Cockpit metrics.",
+    "externalCosts": 0,
+    "otherTicketGates": "satisfied"
+  },
+  "manifest": {
+    "version": "2.0.6",
+    "commit": "626e4056103e4ca20a8e8d19712064bfdb66d0f9",
+    "tree": "626e4056103e4ca20a8e8d19712064bfdb66d0f9",
+    "assets": {
+      "index.html": {
+        "gitBlob": "94c37ea4dc75a4df0ee22397d0774f049bdfe1c9",
+        "size": 18387
+      },
+      "styles.css": {
+        "gitBlob": "e39753ec6f8b00fa3c25d3d80d943cc58ab374a6",
+        "size": 26671
+      },
+      "app.js": {
+        "gitBlob": "dfd98cc236d4c46f231eb4faa9565a2c4aa99b66",
+        "size": 28217
+      },
+      "icon-navigation.mjs": {
+        "gitBlob": "a28b2776a3f6beca191e54897d91c7b22d5161e4",
+        "size": 475
+      },
+      "blocks/icons.mjs": {
+        "gitBlob": "c424b79d36e01b7997dc7a0afcb0303a9b20c0cc",
+        "size": 8244
+      },
+      "ticket-detail.js": {
+        "gitBlob": "dd481711b3535428cacf2a5c7f7b813d0f01d086",
+        "size": 11059
+      },
+      "manifest.webmanifest": {
+        "gitBlob": "4773a3cfe2c64fc288b11fc808063d4bea804a04",
+        "size": 568
+      },
+      "icon.svg": {
+        "gitBlob": "04048107c0e22738d2db917bb1dfe5faa3d74596",
+        "size": 311
+      },
+      "icon-180.png": {
+        "gitBlob": "81e8741882c51e3a2e51c5a2c8fae9650462c5d5",
+        "size": 30130
+      },
+      "forge-icon-180-v2.png": {
+        "gitBlob": "81e8741882c51e3a2e51c5a2c8fae9650462c5d5",
+        "size": 30130
+      },
+      "forge-icon-192-v2.png": {
+        "gitBlob": "6ff75f01f4fa19b989c0453bd126f65e9f62905e",
+        "size": 34006
+      },
+      "forge-icon-512-v2.png": {
+        "gitBlob": "03afbc9223ecc153bf408dc8a181e0c9754ca03f",
+        "size": 155239
+      },
+      "forge-control.js": {
+        "gitBlob": "e8d00021d906b4ed7b3066253601f02837ecbcfd",
+        "size": 70201
+      },
+      "forge-control.css": {
+        "gitBlob": "88497df21ea5a59631a0531152bdba630cd040a6",
+        "size": 18142
+      },
+      "forge-logo.webp": {
+        "gitBlob": "a313f7b5a38d6b0194f9f53b7c21a169ee2bf726",
+        "size": 2914
+      },
+      "sw.js": {
+        "gitBlob": "83f90bda9d20f771b5fe5e54d8167e8e78b4b132",
+        "size": 1306
+      }
+    }
+  },
+  "staged": {
+    "id": "a879184f-786b-4897-a560-fb3092a63ed4",
+    "bindingsSame": true,
+    "runtimeSame": true,
+    "compatibilityDate": "2026-11-11",
+    "bindingNames": [
+      "GITHUB_CLIENT_ID",
+      "GITHUB_CLIENT_SECRET",
+      "SESSION_KEY"
+    ]
+  },
+  "stageSmoke": {
+    "status": "PASS",
+    "origin": "https://a879184f-forge-hub.q9pfwtztsc.workers.dev",
+    "version": "2.0.6",
+    "commit": "626e4056103e4ca20a8e8d19712064bfdb66d0f9",
+    "assets": 16,
+    "authenticated": false,
+    "auth": "configured; unauthenticated; PKCE start redirect",
+    "guards": "forbidden paths, cross-origin and unauthenticated reads/writes denied"
+  },
+  "production": {
+    "id": "34e5df99-5018-4d4b-8273-161e9b80da4a",
+    "versions": [
+      {
+        "version_id": "a879184f-786b-4897-a560-fb3092a63ed4",
+        "percentage": 100
+      }
+    ],
+    "created_on": "2026-12-05T23:40:42.637241Z",
+    "confirmed": true
+  },
+  "liveSmoke": {
+    "status": "PASS",
+    "origin": "https://forge-hub.q9pfwtztsc.workers.dev",
+    "version": "2.0.6",
+    "commit": "626e4056103e4ca20a8e8d19712064bfdb66d0f9",
+    "assets": 16,
+    "authenticated": false,
+    "auth": "configured; unauthenticated; PKCE start redirect",
+    "guards": "forbidden paths, cross-origin and unauthenticated reads/writes denied"
+  },
+  "registryReplay": {
+    "comments": 134,
+    "uniqueComments": 134,
+    "rawIssues": 205,
+    "tickets": 152,
+    "revision": 56,
+    "releaseRecords": 58,
+    "roadmapErrors": [],
+    "deliveryErrors": [],
+    "roadmaps": 8,
+    "validated": 18,
+    "total": 56,
+    "blocked": 14,
+    "doing": 25,
+    "revisionSource": "https://github.com/Leomgl/forge-app/issues/146#issuecomment-7447640808"
+  },
+  "uiReplay": [
+    {
+      "good": false,
+      "values": [
+        "—",
+        "25",
+        "—",
+        "—"
+      ],
+      "requests": 7,
+      "registryPages": 2,
+      "fixtureOnly": true,
+      "compiledBundle": true
+    },
+    {
+      "good": true,
+      "values": [
+        "8",
+        "25",
+        "18 / 56",
+        "14"
+      ],
+      "requests": 7,
+      "registryPages": 2,
+      "fixtureOnly": true,
+      "compiledBundle": true
+    }
+  ],
+  "rootCause": {
+    "revision": 56,
+    "comment": 7447640808,
+    "gateEvidenceLength": 2144,
+    "previousLimit": 2000,
+    "releaseTrailingWhitespace": [
+      7447636106,
+      7447636287,
+      7447636478,
+      7447636645,
+      7447636819,
+      7447637035
+    ],
+    "fix": "Bounded nonblank narrative fields, exact preservation, strict schema/chain/provenance unchanged"
+  },
+  "ownerAcceptance": "2.0.5 ticket read verified on iPhone, registry masked. 2.0.6 pending; Chromium executable unavailable; compiled DOM harness replays real captured payloads."
+}
