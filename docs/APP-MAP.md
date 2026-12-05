@@ -1,7 +1,7 @@
 ## Livraison V0.27.5 — 05/12/2026 · ECO-12 (FORGE #172)
 - Demande urgente de Léo : Valise → Ajouter des vêtements, également Inventaire → Préparer une valise. Grille avec coches directes, croix, recherche, familles, sélection multiple et validation groupée ; annulation avant écriture. Associations initiales précochées, marques de rangement conservées pour les pièces maintenues, aucune duplication, sélection distincte du rangement. Progression existante ECO-06 publiée après écriture durable, aucun changement de permission, schema, cache photo ni locks.
 - 165/165 tests locaux et [CI #47532369252 verte (Chromium/WebKit)](https://github.com/Leomgl/vestiaire-app/actions/runs/47532369252). [PR #30](https://github.com/Leomgl/vestiaire-app/pull/30) fusionnée, main `8982c1b3b89c5957eaec3756f687a87274f91fd9`. Worker `allure-app` V0.27.5 actif à 100 % : `b571a51e-c5f7-4219-bd2b-f6050d8beea0`, déploiement `aecc4032-48f2-4691-9398-ed4213d5da43` ; SHA-256 du script actif vérifié `f3a98ca1b1d7f59b4701f9f41481bf60214d285971920cbdf3e6b98c2f333627`, 66 assets, delta 5 routes, 0 binding, compatibilité inchangée. Backup `backup/before-eco12-v0.27.5-2026-12-05` ; rollback `232939fe-39ad-436d-af30-0449a5f851cf` (0.27.4). Aucun coût supplémentaire.
-- Recette iPhone réelle attendue : mettre à jour, ajouter deux pièces, retirer une sélection, annuler puis confirmer ; vérifier valise et progression CORTEX. Ticket maintenu ouvert jusqu'à validation Léo.
+- Validation utilisateur reçue le 05/12/2026 : Léo confirme que la version lui convient et demande la clôture. FORGE #172 clôturé, aucun nouveau déploiement.
 
 ## 01/12/2026 — ALLURE V0.23.0 : aperçu CORTEX automatique (FORGE #129)
 
