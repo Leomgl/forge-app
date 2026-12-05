@@ -1,5 +1,23 @@
 {
   "schema": 1,
-  "revision": 48,
-  "claims": []
+  "revision": 49,
+  "claims": [
+    {
+      "id": "prod-198-forge-pilot",
+      "ticket": 198,
+      "owner": "prod-coordinator",
+      "lane": "QA",
+      "repo": "leomgl/forge-app",
+      "mode": "work",
+      "paths": [
+        "production/profiles/forge.json",
+        ".github/workflows/prod-forge-preflight.yml"
+      ],
+      "branch": "candidate/prod-forge-preflight",
+      "baseSha": "82086eb43486cb9f6a33b1aa3848c0ff65fe0d7c",
+      "createdAt": "2026-12-05T23:53:49.420Z",
+      "expiresAt": "2026-12-06T00:53:49.420Z",
+      "purpose": "Qualification du préflight commun sur FORGE 2.0.6 exact, CI isolée, sans déploiement."
+    }
+  ]
 }
