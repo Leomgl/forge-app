@@ -1,22 +1,5 @@
 {
   "schema": 1,
-  "revision": 13,
-  "claims": [
-    {
-      "id": "prod-registry-followup-20261205",
-      "ticket": 195,
-      "owner": "prod-coordinator",
-      "lane": "CORE",
-      "repo": "leomgl/forge-app",
-      "mode": "registry",
-      "paths": [
-        "*"
-      ],
-      "branch": "production/coordination-v1",
-      "baseSha": "a9fd228cea6b8aaf357bcba7d965a66122374405",
-      "createdAt": "2026-12-05T19:33:05.807Z",
-      "expiresAt": "2026-12-05T20:03:05.807Z",
-      "purpose": "Append verified pilot evidence to roadmap registry #146"
-    }
-  ]
+  "revision": 14,
+  "claims": []
 }
