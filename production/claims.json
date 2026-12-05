@@ -1,22 +1,5 @@
 {
   "schema": 1,
-  "revision": 39,
-  "claims": [
-    {
-      "id": "forge-runtime-registry-204",
-      "ticket": 204,
-      "owner": "prod-coordinator",
-      "lane": "CORE",
-      "repo": "leomgl/forge-app",
-      "mode": "registry",
-      "paths": [
-        "*"
-      ],
-      "branch": "production/coordination-v1",
-      "baseSha": "1621488db359a85eb5c44103d0ec908df31dbfc3",
-      "createdAt": "2026-12-05T23:12:26.098Z",
-      "expiresAt": "2026-12-05T23:42:26.098Z",
-      "purpose": "Append exact 2.0.5 release record, acceptance pending"
-    }
-  ]
+  "revision": 40,
+  "claims": []
 }
