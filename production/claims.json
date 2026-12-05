@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 33,
+  "revision": 35,
   "claims": [
     {
       "id": "forge-read-runtime-204",
@@ -16,12 +16,13 @@
         "index.html",
         "sw.js",
         "tests",
-        "README.md"
+        "README.md",
+        "qualification/forge-v2/prepare-edge-release.mjs"
       ],
       "branch": "fix/forge-authenticated-read-2026-12-05",
       "baseSha": "9e44130921c5cffcb7edadea8c3ed24bd61acc70",
-      "createdAt": "2026-12-05T23:07:13.139Z",
-      "expiresAt": "2026-12-06T00:07:13.139Z",
+      "createdAt": "2026-12-05T23:08:17.912Z",
+      "expiresAt": "2026-12-06T00:08:17.913Z",
       "purpose": "Repair incompatible fetch redirect mode without altering runtime, secrets or other apps"
     }
   ]
