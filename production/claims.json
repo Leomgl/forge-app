@@ -1,5 +1,22 @@
 {
   "schema": 1,
-  "revision": 0,
-  "claims": []
+  "revision": 1,
+  "claims": [
+    {
+      "id": "prod-registry-initial-20261205",
+      "ticket": 195,
+      "owner": "prod-initial-session",
+      "lane": "CORE",
+      "repo": "leomgl/forge-app",
+      "mode": "registry",
+      "paths": [
+        "*"
+      ],
+      "branch": "production/coordination-v1",
+      "baseSha": "e511f7742baa40e95f4b956bddfb46fc84abd13e",
+      "createdAt": "2026-12-05T19:07:52.516Z",
+      "expiresAt": "2026-12-05T20:07:52.516Z",
+      "purpose": "Inscription initiale de PROD dans FORGE #146"
+    }
+  ]
 }
