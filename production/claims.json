@@ -1,5 +1,23 @@
 {
   "schema": 1,
-  "revision": 2,
-  "claims": []
+  "revision": 3,
+  "claims": [
+    {
+      "id": "prod-3-meteo-ci-pilot-20261205",
+      "ticket": 198,
+      "owner": "prod-initial-session",
+      "lane": "QA",
+      "repo": "leomgl/meteo-app",
+      "mode": "work",
+      "paths": [
+        ".github/workflows",
+        "production.profile.json"
+      ],
+      "branch": "candidate/prod-3-qa-pilot",
+      "baseSha": "87da64bbf9eb7976dff48f0a7e0519a788f5d549",
+      "createdAt": "2026-12-05T19:10:54.624Z",
+      "expiresAt": "2026-12-05T20:10:54.624Z",
+      "purpose": "Pilote CI isolé, sans source métier ni déploiement"
+    }
+  ]
 }
