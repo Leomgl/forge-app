@@ -1,5 +1,24 @@
 {
   "schema": 1,
-  "revision": 14,
-  "claims": []
+  "revision": 15,
+  "claims": [
+    {
+      "id": "prod-browser-qualification-20261205",
+      "ticket": 200,
+      "owner": "prod-coordinator",
+      "lane": "QA",
+      "repo": "leomgl/forge-app",
+      "mode": "work",
+      "paths": [
+        "production/browser",
+        "production/tests/browser-qualification.test.mjs",
+        ".github/workflows/prod-browser-qualification.yml"
+      ],
+      "branch": "candidate/prod-browser-qualification",
+      "baseSha": "d6d036c9ac3b4a64d0dbd06682f1736ed9300414",
+      "createdAt": "2026-12-05T19:42:30.630Z",
+      "expiresAt": "2026-12-05T21:42:30.630Z",
+      "purpose": "Isolated browser and rollback qualification for exact FORGE candidates"
+    }
+  ]
 }
