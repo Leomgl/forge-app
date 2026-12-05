@@ -1,74 +1,22 @@
 {
   "schema": 1,
-  "revision": 9,
+  "revision": 13,
   "claims": [
     {
-      "createdAt": "2026-12-05T19:21:27.965Z",
-      "expiresAt": "2026-12-05T21:21:27.965Z",
+      "id": "prod-registry-followup-20261205",
+      "ticket": 195,
+      "owner": "prod-coordinator",
+      "lane": "CORE",
       "repo": "leomgl/forge-app",
-      "mode": "work",
-      "id": "prod-199-starter-lot-20261205",
-      "ticket": 199,
-      "owner": "prod-starter-agent",
-      "lane": "QA",
+      "mode": "registry",
       "paths": [
-        "production/starter.mjs",
-        "production/templates/starter-app.txt",
-        "production/templates/starter-sw.txt",
-        "production/templates/starter-build.txt",
-        "production/templates/starter-test.txt",
-        "production/tests/production.test.mjs"
+        "*"
       ],
       "branch": "production/coordination-v1",
-      "baseSha": "b5f6a640247b46792dad12c3888ae417463cd3dd",
-      "purpose": "Qualify and harden starter with canonical BLOCKS export"
-    },
-    {
-      "id": "prod-198-offline-qa-20261205",
-      "ticket": 198,
-      "owner": "prod-coordinator",
-      "lane": "QA",
-      "repo": "leomgl/forge-app",
-      "mode": "work",
-      "paths": [
-        "production/preflight.mjs",
-        "production/preflight-cli.mjs",
-        "production/snapshot-preflight.mjs",
-        "production/snapshot-preflight-cli.mjs",
-        "production/tests/snapshot-preflight.test.mjs",
-        "production/README.md",
-        "production/profiles"
-      ],
-      "branch": "candidate/prod-3-offline-qa",
-      "baseSha": "b5f6a640247b46792dad12c3888ae417463cd3dd",
-      "createdAt": "2026-12-05T19:22:09.640Z",
-      "expiresAt": "2026-12-05T21:22:09.640Z",
-      "purpose": "Generalize exact GitHub snapshot QA without cross-repo credential"
-    },
-    {
-      "createdAt": "2026-12-05T19:24:38.335Z",
-      "expiresAt": "2026-12-05T21:24:38.335Z",
-      "repo": "leomgl/forge-app",
-      "mode": "work",
-      "id": "prod-200-center-lot-20261205-v2",
-      "ticket": 200,
-      "owner": "prod-ui-agent",
-      "lane": "BUILD",
-      "paths": [
-        "qualification/forge-v2",
-        "forge-control.js",
-        "forge-control.css",
-        "forge-logo.webp",
-        "index.html",
-        "sw.js",
-        "tests/control-integration.test.mjs",
-        "app.js",
-        "ticket-detail.js",
-        "README.md"
-      ],
-      "branch": "candidate/prod-5-center",
-      "baseSha": "2dc3887d56de363bd7bc5b8ed874520546b76bd4",
-      "purpose": "Isolated Production Center UI candidate + required version bump and compatible smoke tests"
+      "baseSha": "a9fd228cea6b8aaf357bcba7d965a66122374405",
+      "createdAt": "2026-12-05T19:33:05.807Z",
+      "expiresAt": "2026-12-05T20:03:05.807Z",
+      "purpose": "Append verified pilot evidence to roadmap registry #146"
     }
   ]
 }
