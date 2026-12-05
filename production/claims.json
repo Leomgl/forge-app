@@ -1,5 +1,22 @@
 {
   "schema": 1,
-  "revision": 46,
-  "claims": []
+  "revision": 47,
+  "claims": [
+    {
+      "id": "forge-204-owner-acceptance",
+      "ticket": 204,
+      "owner": "prod-coordinator",
+      "lane": "CORE",
+      "repo": "leomgl/forge-app",
+      "mode": "registry",
+      "paths": [
+        "*"
+      ],
+      "branch": "production/coordination-v1",
+      "baseSha": "27c856c5e0ac53ed3e678acf651233e40810f32d",
+      "createdAt": "2026-12-05T23:48:34.129Z",
+      "expiresAt": "2026-12-06T00:18:34.555Z",
+      "purpose": "Record actual owner confirmation FORGE 2.0.6, no deployment"
+    }
+  ]
 }
