@@ -1,0 +1,7 @@
+# PROD browser qualification — FORGE
+
+Isolated real Chromium runner, never a deployment. The exact baseline 2.0.2 (2dc3887d56de363bd7bc5b8ed874520546b76bd4) and candidate 2.0.3 (ee47290a651513d7d7c7ec165ee5e4ee4032cabb) are checked out clean. Native tests, version guard, deterministic build, then two mobile widths, actual HTTPS loopback service worker update/offline/rollback and fail-closed synthetic ledger. All GitHub reads are fixtures; no real OAuth, auth cookies, writes or Cloudflare resources. No npm dependency; Node 22, openssl, standard Chrome on GitHub Actions public runner. No long-running automation.
+
+Proof: https://github.com/Leomgl/forge-app/actions/runs/47562049229 ; 89 native, 2 harness checks, 9 browser scenarios, retained JSON artifact. Real iPhone/Safari, Cloudflare provider rollback and acceptance remain distinct pending gates.
+
+To repeat, use the separate candidate/prod-browser-qualification branch and its workflow, with exact reviewed baseline and candidate SHA in workflow and script; reserve the work first. Local invocation: node production/browser/qualify-forge.mjs BASELINE_DIR CANDIDATE_DIR browser-evidence.json. Keep Chromium profile ephemeral; use no production session, DNS/fixtures isolation mandatory. The workflow runs only on the dedicated candidate branch and path-filtered pushes; no deployment. GitHub public run remains the attestation, do not equate fixtures with live API.
