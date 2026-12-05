@@ -1,0 +1,48 @@
+name: PROD FORGE exact preflight pilot
+on:
+  push:
+    branches: [candidate/prod-forge-preflight]
+    paths:
+      - 'production/profiles/forge.json'
+      - '.github/workflows/prod-forge-preflight.yml'
+permissions:
+  contents: read
+concurrency:
+  group: prod-forge-preflight-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  qualify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/checkout@v4
+        with:
+          ref: 626e4056103e4ca20a8e8d19712064bfdb66d0f9
+          fetch-depth: 2
+          path: exact-app
+          persist-credentials: false
+      - name: Verify the exact deployed source and run the common preflight
+        run: |
+          test "$(git -C exact-app rev-parse HEAD)" = "626e4056103e4ca20a8e8d19712064bfdb66d0f9"
+          test "$(git -C exact-app rev-parse HEAD^{tree})" = "bc1cdb07a2febfa12d79c506813fcd1d9176ec3f"
+          node --input-type=module -e '
+            import {readFileSync,writeFileSync} from "node:fs";
+            import {runProfile} from "./production/preflight.mjs";
+            const proof=runProfile("exact-app",JSON.parse(readFileSync("production/profiles/forge.json","utf8")));
+            if(proof.sha!=="626e4056103e4ca20a8e8d19712064bfdb66d0f9"||proof.version!=="2.0.6")throw Error("PILOT_IDENTITY_MISMATCH");
+            writeFileSync("preflight-evidence.json",JSON.stringify(proof,null,2)+"\n");
+            console.log(JSON.stringify(proof,null,2));
+          '
+      - name: Retain evidence only (no deployment)
+        uses: actions/upload-artifact@v4
+        with:
+          name: prod-forge-preflight-evidence
+          path: preflight-evidence.json
+          if-no-files-found: error
+          retention-days: 7
