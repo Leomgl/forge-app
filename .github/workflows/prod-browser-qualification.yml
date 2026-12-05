@@ -41,7 +41,7 @@ jobs:
           node qualification/forge-v2/build-preview.mjs
           node qualification/forge-v2/build-candidate.mjs
           node qualification/forge-v2/build-lab.mjs
-          node --test tests/*.test.mjs tests/*.test.cjs qualification/forge-v2/*.test.mjs
+          node --test --test-concurrency=1 tests/*.test.mjs tests/*.test.cjs qualification/forge-v2/*.test.mjs
           node tests/smoke.mjs
           node scripts/check-release-version.cjs
           node qualification/forge-v2/build-integration.mjs
