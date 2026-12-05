@@ -1,5 +1,30 @@
 {
   "schema": 1,
-  "revision": 26,
-  "claims": []
+  "revision": 27,
+  "claims": [
+    {
+      "id": "forge-rate-read-204",
+      "ticket": 204,
+      "owner": "prod-coordinator",
+      "lane": "PATCH",
+      "repo": "leomgl/forge-app",
+      "mode": "work",
+      "paths": [
+        "app.js",
+        "forge-control.js",
+        "ticket-detail.js",
+        "index.html",
+        "sw.js",
+        "qualification/forge-v2",
+        "tests",
+        "README.md",
+        ".github/workflows/ci.yml"
+      ],
+      "branch": "fix/forge-authenticated-read-2026-12-05",
+      "baseSha": "ee47290a651513d7d7c7ec165ee5e4ee4032cabb",
+      "createdAt": "2026-12-05T22:43:27.356Z",
+      "expiresAt": "2026-12-05T23:43:27.356Z",
+      "purpose": "Scoped rate-limit patch without new permissions, data or other app changes"
+    }
+  ]
 }
