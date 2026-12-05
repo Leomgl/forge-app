@@ -201,15 +201,17 @@ const REGISTRY_OWNER=242448324;
 const R_MARK='FORGE_ROADMAP_V1',D_MARK='FORGE_RELEASE_V1';
 const rId=x=>typeof x==='string'&&/^[a-z0-9][a-z0-9-]{0,79}$/.test(x);
 const rText=(x,max=2000)=>typeof x==='string'&&x.trim()===x&&x.length>0&&x.length<=max;
+// Narrative evidence is not an identifier: accept non-blank bounded text including incidental spaces. Preserve bytes for provenance and duplicate detection.
+const rNarrative=x=>typeof x==='string'&&x.length<=16000&&x.trim().length>0;
 const rTime=x=>typeof x==='string'&&/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{1,6})?Z$/.test(x)&&Number.isFinite(Date.parse(x));
 const rIssue=x=>Number.isSafeInteger(x)&&x>=40;
 const rKeys=(x,keys)=>x&&typeof x==='object'&&!Array.isArray(x)&&Object.keys(x).length===keys.length&&keys.every(k=>Object.hasOwn(x,k));
 const rList=(a,f,max=100,min=0)=>Array.isArray(a)&&a.length>=min&&a.length<=max&&a.every(f)&&new Set(a.map(x=>typeof x==='object'?x.id:x)).size===a.length;
 // A pending gate may carry a progress note; only status=passed counts as evidence in the projection.
-const rGate=g=>rKeys(g,['id','name','status','evidence'])&&rId(g.id)&&rText(g.name,200)&&['pending','passed','failed'].includes(g.status)&&(g.status==='pending'?(g.evidence===null||rText(g.evidence)):rText(g.evidence));
+const rGate=g=>rKeys(g,['id','name','status','evidence'])&&rId(g.id)&&rText(g.name,200)&&['pending','passed','failed'].includes(g.status)&&(g.status==='pending'?(g.evidence===null||rNarrative(g.evidence)):rNarrative(g.evidence));
 const rPhase=p=>rKeys(p,['id','tag','title','tickets','references','dependsOn','gates'])&&rId(p.id)&&rText(p.tag,20)&&rText(p.title,200)&&rList(p.tickets,rIssue,100)&&rList(p.references,rIssue,30)&&rList(p.dependsOn,rId,30)&&rList(p.gates,rGate,30)&&p.tickets.length+p.gates.length>0;
 // Historic manifests include accumulated notes in next. The enclosing 64KB marker limit still applies.
-const rRoadmap=r=>rKeys(r,['id','title','description','priority','apps','references','next','phases'])&&rId(r.id)&&rText(r.title,150)&&rText(r.description,1000)&&['Prioritaire','En parallèle','Stand-by','Archivée'].includes(r.priority)&&rList(r.apps,x=>rText(x,50),50,1)&&rList(r.references,rIssue,30,1)&&rText(r.next,16000)&&rList(r.phases,rPhase,40,1);
+const rRoadmap=r=>rKeys(r,['id','title','description','priority','apps','references','next','phases'])&&rId(r.id)&&rText(r.title,150)&&rText(r.description,1000)&&['Prioritaire','En parallèle','Stand-by','Archivée'].includes(r.priority)&&rList(r.apps,x=>rText(x,50),50,1)&&rList(r.references,rIssue,30,1)&&rNarrative(r.next)&&rList(r.phases,rPhase,40,1);
 function stableRoadmap(r){return {id:r.id,title:r.title,description:r.description,priority:r.priority,apps:[...r.apps],references:[...r.references],next:r.next,phases:r.phases.map(p=>({id:p.id,tag:p.tag,title:p.title,tickets:[...p.tickets],references:[...p.references],dependsOn:[...p.dependsOn],gates:p.gates.map(g=>({id:g.id,name:g.name,status:g.status,evidence:g.evidence}))}))}}
 function validateRegistry(x){
  if(!rKeys(x,['id','at','revision','previous','roadmaps'])||!rId(x.id)||!rTime(x.at)||!Number.isSafeInteger(x.revision)||x.revision<1||(x.revision===1?x.previous!==null:!rId(x.previous)||x.previous===x.id)||!rList(x.roadmaps,rRoadmap,30,1))throw Error('INVALID_REGISTRY');
@@ -221,11 +223,11 @@ function normalizeCatalog(catalog){
  return catalog.map(r=>({...r,phases:r.phases.map(p=>({...p,tickets:p.tickets||[],references:p.references||[],dependsOn:p.dependsOn||[],gates:(p.gates||[]).map(g=>({...g,evidence:g.evidence??null}))}))}));
 }
 const releaseFields=['id','at','app','environment','version','commit','ticket','tests','acceptance','deployment','notes'];
-const rProof=(p,states)=>rKeys(p,['status','evidence'])&&states.includes(p.status)&&(p.status==='unknown'||p.status==='pending'?p.evidence===null||rText(p.evidence):rText(p.evidence));
+const rProof=(p,states)=>rKeys(p,['status','evidence'])&&states.includes(p.status)&&(p.status==='unknown'||p.status==='pending'?p.evidence===null||rNarrative(p.evidence):rNarrative(p.evidence));
 function validateRelease(x){
- if(!rKeys(x,releaseFields)||!rId(x.id)||!rTime(x.at)||!rText(x.app,50)||!['candidate','production'].includes(x.environment)||!rText(x.version,80)||typeof x.commit!=='string'||!/^[a-f0-9]{40}$/.test(x.commit)||!rIssue(x.ticket)||!rProof(x.tests,['passed','failed','pending','unknown'])||!rProof(x.acceptance,['passed','failed','pending','unknown'])||!rKeys(x.deployment,['status','observedAt','evidence'])||!rText(x.notes,2000))throw Error('INVALID_RELEASE');
+ if(!rKeys(x,releaseFields)||!rId(x.id)||!rTime(x.at)||!rText(x.app,50)||!['candidate','production'].includes(x.environment)||!rText(x.version,80)||typeof x.commit!=='string'||!/^[a-f0-9]{40}$/.test(x.commit)||!rIssue(x.ticket)||!rProof(x.tests,['passed','failed','pending','unknown'])||!rProof(x.acceptance,['passed','failed','pending','unknown'])||!rKeys(x.deployment,['status','observedAt','evidence'])||!rNarrative(x.notes))throw Error('INVALID_RELEASE');
  const d=x.deployment,allowed=x.environment==='production'?['observed','unknown']:['preview','not_deployed','unknown'];
- if(!allowed.includes(d.status)||(['observed','preview'].includes(d.status)?!rTime(d.observedAt)||Date.parse(d.observedAt)>Date.parse(x.at)||!rText(d.evidence):d.observedAt!==null||!(d.evidence===null||rText(d.evidence))))throw Error('INVALID_DEPLOYMENT_PROOF');
+ if(!allowed.includes(d.status)||(['observed','preview'].includes(d.status)?!rTime(d.observedAt)||Date.parse(d.observedAt)>Date.parse(x.at)||!rNarrative(d.evidence):d.observedAt!==null||!(d.evidence===null||rNarrative(d.evidence))))throw Error('INVALID_DEPLOYMENT_PROOF');
  return {id:x.id,at:x.at,app:x.app,environment:x.environment,version:x.version,commit:x.commit,ticket:x.ticket,tests:{status:x.tests.status,evidence:x.tests.evidence},acceptance:{status:x.acceptance.status,evidence:x.acceptance.evidence},deployment:{status:d.status,observedAt:d.observedAt,evidence:d.evidence},notes:x.notes};
 }
 function registryMarker(type,x){

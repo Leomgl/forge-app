@@ -1,3 +1,7 @@
+## V2.0.6 — correctif #204 : registre compatible avec les preuves historiques
+
+- Les champs narratifs (preuves, notes et prochaine action) acceptent les textes non blancs jusqu’à 16 000 caractères bruts, espaces de bord inclus. Le plafond de 64 000 caractères par commentaire, les identifiants, schémas, états, preuves obligatoires, auteurs, dates, références et chaînes append-only sont strictement conservés. Les valeurs sont conservées exactement, sans réécriture de l’historique ni validation automatique d’une recette. Le transport GitHub de 2.0.5 est inchangé.
+
 ## V2.0.5 — correctif #204 : compatibilité Cloudflare
 
 - La date de compatibilité du Worker FORGE (2026-11-11) ne permet pas `fetch(..., {redirect:'error'})` sans flag spécifique. Le GET authentifié utilise désormais `manual` et rejette explicitement tout HTTP 3xx, sans suivre la destination ni divulguer les en-têtes ou le jeton. Les erreurs transport/redirection sont identifiées par un en-tête non sensible. Aucun changement de date/flag, session, permissions, données, esthétique ou écriture. Recette propriétaire réelle requise.
