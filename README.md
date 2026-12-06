@@ -1,3 +1,7 @@
+## V2.0.3 — candidat espace CORE
+
+CORE et Historique / Écosystème séparés en lecture seule. Toutes les données d’origine, les tickets et routes historiques restent intacts. FORGE #207. Candidat non déployé.
+
 ## V2.0.2 — restauration de la lecture des roadmaps
 Le registre accepte les notes de suivi d’une étape en attente et les champs prochaine action historiques longs (maximum 16 000 caractères, marqueur toujours limité à 64 000). Les dates UTC ISO à précision microseconde des preuves historiques sont également acceptées. Aucune validation implicite, modification des tickets, perte d’historique ni modification OAuth. Les conflits réels, ruptures de chaîne et références manquantes restent bloquants.
 
