@@ -3,6 +3,7 @@ let controlEpoch=0;
 const controlRoot=document.getElementById('control');
 const ctlHash=raw=>'#control/'+raw.split(':').map(encodeURIComponent).join('/');
 const controlActions={
+ generation:a=>a.length===1&&['core','history'].includes(a[0]),
  view:a=>['cockpit','roadmaps','tickets','apps','journal','decisions','deliveries','production'].includes(a[0])&&a.length===1,
  roadmap:a=>a.length===1&&/^[a-z0-9-]{1,80}$/.test(a[0]),
  phase:a=>a.length===2&&a.every(x=>/^[a-z0-9-]{1,80}$/.test(x)),

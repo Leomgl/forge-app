@@ -1,4 +1,4 @@
-/* FORGE v2.0.6 — ticket detail retaining source tab for navigation. */
+/* FORGE v2.0.7 — ticket detail retaining source tab for navigation. */
 (function () {
 "use strict";
 const ROOT="https://api.github.com/repos/Leomgl/forge-app/issues/";

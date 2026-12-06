@@ -79,3 +79,15 @@ test('receipt navigation renders separate preview and test proof',async()=>{
  x.click('view:apps');x.click('app:FORGE');assert.match(x.el('main').innerHTML,/A · test/);
  x.click('view:decisions');assert.match(x.el('main').innerHTML,/Validations explicites/);
 });
+
+test('CORE workspace is scoped, history restores all tickets and registry stays readable',async()=>{
+ const core={id:'core',title:'CORE',description:'New workspace',priority:'Prioritaire',apps:['CORE'],references:[207],next:'Agenda',phases:[{id:'core-00',tag:'00',title:'Atelier',tickets:[],references:[207],dependsOn:[],gates:[{id:'ready',name:'Candidate',status:'pending',evidence:null}]}]};
+ const registry={...registryFixture,body:registryMarker('roadmap',{id:'registry-test-core',at,revision:1,previous:null,roadmaps:[...normalizeCatalog(liveRoadmapCatalog),core]})};
+ const rows=[...fixture,{number:207,title:'CORE maître',state:'open',body:'<!-- FORGE_META: {"workflow":"doing","project":"GENERAL"} -->'}];
+ const x=await harness(async url=>response(url.includes('/146/comments?')?[registry]:url.includes('/comments?')?[]:rows));
+ assert.match(x.el('main').innerHTML,/Historique \/ Écosystème/);
+ assert.match(x.el('main').innerHTML,/CORE/);
+ x.click('view:tickets');assert.match(x.el('main').innerHTML,/#207/);assert.doesNotMatch(x.el('main').innerHTML,/#141/);
+ x.click('generation:history');x.click('view:tickets');assert.match(x.el('main').innerHTML,/#141/);assert.match(x.el('main').innerHTML,/#207/);
+ x.click('generation:core');x.click('view:tickets');assert.doesNotMatch(x.el('main').innerHTML,/#141/);
+});
