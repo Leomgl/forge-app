@@ -1,22 +1,5 @@
 {
   "schema": 1,
-  "revision": 57,
-  "claims": [
-    {
-      "id": "prod-199-registry-20261206",
-      "ticket": 199,
-      "owner": "prod-coordinator",
-      "lane": "QA",
-      "repo": "leomgl/forge-app",
-      "mode": "registry",
-      "paths": [
-        "*"
-      ],
-      "branch": "production/coordination-v1",
-      "baseSha": "967a587cb2cef64eb7cf68879b9c89ef064c5dec",
-      "createdAt": "2026-12-06T00:21:48.095Z",
-      "expiresAt": "2026-12-06T01:21:48.095Z",
-      "purpose": "Actualiser uniquement les preuves PROD-3 et PROD-4 sans modifier gates métier ni autres roadmaps."
-    }
-  ]
+  "revision": 58,
+  "claims": []
 }
