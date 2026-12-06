@@ -34,8 +34,9 @@ export function verifySnapshot(root,profile,source) {
  if(source.exports.length!==profile.locks.length||new Set(source.exports.map(x=>x.lock)).size!==source.exports.length||profile.locks.some(x=>!source.exports.some(y=>y.lock===x)))throw Error('EXPORT_COVERAGE');
  const env={},exports=[];
  for(const item of source.exports){
-  if(!exact(item,['lock','repository','commit','directory','variable'])||!relPath(item.lock)||!repo(item.repository)||!sha(item.commit)||typeof item.directory!=='string'||!item.directory||!['BLOCKS_EXPORT_DIR','BLOCKS_DIR'].includes(item.variable)||Object.hasOwn(env,item.variable))throw Error('INVALID_EXPORT_DECLARATION');
+  if(!exact(item,['lock','repository','commit','directory','variable'])||!relPath(item.lock)||!repo(item.repository)||!sha(item.commit)||typeof item.directory!=='string'||!item.directory||!['BLOCKS_EXPORT_DIR','BLOCKS_DIR','LINK_EXPORT_DIR'].includes(item.variable)||Object.hasOwn(env,item.variable))throw Error('INVALID_EXPORT_DECLARATION');
   const lock=json(within(root,item.lock));
+  if((item.variable==='LINK_EXPORT_DIR')!==(item.repository==='Leomgl/link-app')||item.variable==='LINK_EXPORT_DIR'&&!item.lock.endsWith('link.lock.json'))throw Error('INVALID_LINK_EXPORT_DECLARATION');
   if(lock.repository!==item.repository||lock.commit!==item.commit||!lock.files||typeof lock.files!=='object'||Array.isArray(lock.files)||!Object.keys(lock.files).length)throw Error('EXPORT_LOCK_MISMATCH');
   const exportRoot=realpathSync(resolve(item.directory));
   if(!statSync(exportRoot).isDirectory())throw Error('EXPORT_DIR_NOT_FOUND');
@@ -53,7 +54,7 @@ export function runSnapshotProfile(root,profile,source,{run=spawnSync}={}) {
  const checked=verifySnapshot(root,profile,source);
  const previous={};
  // Remove inherited mode overrides so a source cannot be silently built against another dependency.
- for(const variable of ['BLOCKS_EXPORT_DIR','BLOCKS_DIR']){
+ for(const variable of ['BLOCKS_EXPORT_DIR','BLOCKS_DIR','LINK_EXPORT_DIR','LINK_DIR']){
   previous[variable]=process.env[variable];
   delete process.env[variable];
  }

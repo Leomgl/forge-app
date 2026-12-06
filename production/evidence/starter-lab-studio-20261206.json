@@ -1,0 +1,195 @@
+{
+  "schema": 1,
+  "kind": "local-exact-source-plus-starter-qualification",
+  "lab": {
+    "repository": "Leomgl/laboratoire-app",
+    "commit": "a1e1f81fdf69584a7f46894c5521a40881816413",
+    "tree": "323cb23d8f682c80f1dc6e7c1de98a3bd4f77b23",
+    "blobs": 87,
+    "nativeTestsPassed": 33,
+    "nativeSmokePassed": true,
+    "preflight": {
+      "schema": 1,
+      "sha": "72ceedd8d57d0be54b16950d4652ec95f7da54df",
+      "at": "2026-12-06T00:19:03.745Z",
+      "checks": [
+        {
+          "name": "Native LAB suite on existing locked compiled Worker (not a cold build)",
+          "status": "passed"
+        },
+        {
+          "name": "Check every LAB lock and release identity",
+          "status": "passed"
+        },
+        {
+          "name": "Pinned locks",
+          "status": "passed",
+          "count": 12
+        },
+        {
+          "name": "PWA version / manifest / icons",
+          "status": "passed"
+        }
+      ],
+      "artifacts": [
+        {
+          "path": "dist/worker.mjs",
+          "sha256": "9f6f2e1e37f692d7bda801b334afe1a50329c80298a2c1e14f01d17f2de4b974"
+        },
+        {
+          "path": "sw.js",
+          "sha256": "3467aadc522c49963dca724d5812fd2264f3d6220fed4fc7222169e023f28411"
+        }
+      ],
+      "version": "0.24.1"
+    },
+    "historicalNativeCI": {
+      "run": 47162118698,
+      "conclusion": "success"
+    },
+    "historicalDeploymentWorkflow": {
+      "run": 47162118923,
+      "conclusion": "failure",
+      "reason": "Require authorized Cloudflare release credentials failed; deploy skipped"
+    },
+    "coldBuild": "not-attested"
+  },
+  "studio": {
+    "repository": "Leomgl/studio-app",
+    "commit": "1ab26df624da84601e544a8bed53aee677e499a3",
+    "tree": "e5d9ac7063abb16837542d40911784e39e1df82d",
+    "blobs": 41,
+    "nativeTestsPassed": 15,
+    "preflight": {
+      "schema": 1,
+      "sha": "75aacd8d2e18f97b262970a9ef032c3c42398a71",
+      "at": "2026-12-06T00:19:09.147Z",
+      "checks": [
+        {
+          "name": "Version agreement",
+          "status": "passed"
+        },
+        {
+          "name": "Native Studio build",
+          "status": "passed"
+        },
+        {
+          "name": "Native Studio and published decisions tests",
+          "status": "passed"
+        },
+        {
+          "name": "Pinned locks",
+          "status": "passed",
+          "count": 1
+        },
+        {
+          "name": "PWA version / manifest / icons",
+          "status": "passed"
+        }
+      ],
+      "artifacts": [
+        {
+          "path": "dist/worker.mjs",
+          "sha256": "2fd364e19861745fd0307bfa5983dad6705b462a3c5c8deaae69a9f2a226ee7e"
+        },
+        {
+          "path": "public/decisions.json",
+          "sha256": "78e620b79adee4ba012137328a948bdd21e2ff7a742ad3be886869c57557903c"
+        },
+        {
+          "path": "public/app-decisions.json",
+          "sha256": "fd883de6f5dff2db6d55200ffca723d344de766e86e6854fca45a9b0ce10ac60"
+        },
+        {
+          "path": "public/logo-families.json",
+          "sha256": "89b6fcdef24643a622cf9b7d7f4286ee588a5ceaea4f6b6a4e0928c392374b7d"
+        }
+      ],
+      "version": "1.2.6"
+    },
+    "designAcceptance": "not-attested for starter"
+  },
+  "starter": {
+    "generatedFiles": 15,
+    "nativeTestsPassed": 6,
+    "preflight": {
+      "schema": 1,
+      "sha": "1948df21234f62d4b9cf468af116f83b2b844663",
+      "at": "2026-12-06T00:19:30.082Z",
+      "checks": [
+        {
+          "name": "Build",
+          "status": "passed"
+        },
+        {
+          "name": "Tests",
+          "status": "passed"
+        },
+        {
+          "name": "Pinned locks",
+          "status": "passed",
+          "count": 2
+        },
+        {
+          "name": "PWA version / manifest / icons",
+          "status": "passed"
+        }
+      ],
+      "artifacts": [
+        {
+          "path": "dist/sw.js",
+          "sha256": "f08df3b6d759e9f9eee95ba6dc0bd913243b5eb1625e53cdf6dc80e38ea74979"
+        }
+      ],
+      "version": "0.1.0"
+    },
+    "canonicalProof": {
+      "schema": 1,
+      "workerBlob": "396dff7e1b352cb660e63543846213aa99c1edc4",
+      "blocksLabLockBlob": "3526ef32d64017d746bd9f999b03b916c36df582",
+      "linkLabLockBlob": "e45e36169b72d8f8d3ccbd1bf7e363b4005257bd",
+      "blocks": {
+        "repository": "Leomgl/blocks-app",
+        "commit": "68b2515616129b7abb190792f299deeaef01120d",
+        "files": {
+          "src/settings.mjs": "61b391f4d50ff5b27901b4608fd84021b4ebaa8bd0c4faaf62ece95717f35c0c",
+          "src/theme.mjs": "e71a2e7f678a0837ff073e2e84353f76fe92e1c45d44f7292538c97cd7cb4d59",
+          "src/density.mjs": "0c318f90e69bbba441474fb99aa95eceadd61f2eb95578d698afc3f1a2469e92",
+          "src/appearance.mjs": "ed0d5bf042bf7dc37a5cb892cd406bf8bb9a6d19e1f561f0c133eb5c827ac902",
+          "src/pwa-update.mjs": "525b2bbc162eed4bd7d6dcd33140b618c72987e7ee4c6624112d23404e47a66e",
+          "src/blocks.css": "946b96029d0b7cfc944d31de71e93746738f46239cd478052c6b0d59a74e9d53",
+          "src/palettes.css": "893cc5a4af38f7778dfcb897d390d18e2701b5d8e7c8fa4174fd02970d5af53e"
+        },
+        "blobs": {
+          "src/settings.mjs": "53e26f602ee7e348aa7ab90cb3e29af1355f9dee",
+          "src/theme.mjs": "8a843a59f8395b1fb52c19334db00d715d4f3f52",
+          "src/density.mjs": "0a0156f251f9f8c9db99343cfe3f660368073de6",
+          "src/appearance.mjs": "08e58e30e86bcda7aa02746d0245f33b46267893",
+          "src/pwa-update.mjs": "5fe8ca92cfcda93bda5ea302a8ea1dda81fabc2a",
+          "src/blocks.css": "c1721241a298669958266508c43214ad7b22cc2d",
+          "src/palettes.css": "4433581d1e3613312746e44e2221b28761ef2077"
+        }
+      },
+      "link": {
+        "repository": "Leomgl/link-app",
+        "commit": "e50bb7a08ae6863931dbd33865010338a4f76ca3",
+        "files": {
+          "src/notification-client-sdk.mjs": "5d1175520d926a118ba47b608c1946c80044af67d4839373f741eaa60445a50b",
+          "src/client-sdk.mjs": "70a467c697904073f8b973f0f53ef34798d49da8278b4a95fbe3079318d8f623"
+        },
+        "blobs": {
+          "src/notification-client-sdk.mjs": "a0ba2fc42391ece03cec5846431223941ae15010",
+          "src/client-sdk.mjs": "3b5e6ca685b27242327352e474455b1f19baf30a"
+        }
+      }
+    },
+    "mode": "isolated local candidate; no LINK connection"
+  },
+  "toolkitTestsPassed": 48,
+  "limits": [
+    "No new app repository or deployment",
+    "No physical iPhone or new browser acceptance",
+    "No private source in toolkit",
+    "MÉTÉO private CI and PASS offline dependencies pending"
+  ]
+}

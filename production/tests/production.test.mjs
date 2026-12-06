@@ -122,3 +122,24 @@ test('starter fails closed on tampered lock/path/checkout commit and invalid pre
  assert.throws(()=>build(dest,{BLOCKS_EXPORT_DIR:src}),/INVALID_PRECACHE_PLACEHOLDER/);
  assert.equal(readFileSync(join(dest,'dist/sw.js'),'utf8'),worker);
 });
+
+test('starter optional LINK contract pins bytes and never activates an account',t=>{
+ const {root,src,dest,l,cfg}=starterFixture(t);
+ const link=join(root,'link-export');mkdirSync(join(link,'src'),{recursive:true});
+ const files={},blobs={};
+ for(const [path,code] of Object.entries({'src/client-sdk.mjs':'export function createHubClient(){}','src/notification-client-sdk.mjs':'export function createLinkNotificationClient(){}'})){
+  const bytes=Buffer.from(code);writeFileSync(join(link,path),bytes);files[path]=createHash('sha256').update(bytes).digest('hex');blobs[path]=createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex');
+ }
+ const pin={repository:'Leomgl/link-app',commit:'a'.repeat(40),files,blobs};
+ assert.throws(()=>createStarter(dest,cfg,l,pin),/INVALID_LINK_PIN_OR_MODE/);
+ assert.throws(()=>createStarter(dest,{...cfg,linkMode:'sdk'},l),/INVALID_LINK_PIN_OR_MODE/);
+ assert.throws(()=>createStarter(dest,{...cfg,linkMode:'sdk'},l,{...pin,commit:'main'}),/INVALID_LINK_PIN_OR_MODE/);
+ assert.equal(createStarter(dest,{...cfg,linkMode:'sdk'},l,pin).length,15);
+ assert.match(build(dest,{BLOCKS_EXPORT_DIR:src,LINK_EXPORT_DIR:link}),/offline, not connected/);
+ const testEnv={...process.env};delete testEnv.NODE_TEST_CONTEXT;
+ const result=execFileSync(process.execPath,['--test'],{cwd:dest,env:testEnv,encoding:'utf8'});assert.match(result,/(?:#|ℹ) pass 6(?:\s|$)/);
+ const prior=readFileSync(join(dest,'dist/sw.js'),'utf8');
+ writeFileSync(join(link,'src/client-sdk.mjs'),'tampered');
+ assert.throws(()=>build(dest,{BLOCKS_EXPORT_DIR:src,LINK_EXPORT_DIR:link}),/LINK_INTEGRITY_MISMATCH/);
+ assert.equal(readFileSync(join(dest,'dist/sw.js'),'utf8'),prior);
+});

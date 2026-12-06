@@ -30,3 +30,12 @@ test('nested directory cannot masquerade as repository root',t=>{
  const x=fixture(t),nested=join(x.root,'sub');mkdirSync(nested);
  assert.throws(()=>verifySnapshot(nested,x.profile,x.source),/NOT_REPOSITORY_ROOT/)
 })
+test('optional LINK export has independent exact pin and no inherited SDK override',t=>{
+ const x=fixture(t),bytes=Buffer.from('link fixture'),link=join(x.external,'link');mkdirSync(join(link,'src'),{recursive:true});writeFileSync(join(link,'src/client-sdk.mjs'),bytes);
+ const lock={repository:'Leomgl/link-app',commit:'d'.repeat(40),files:{'src/client-sdk.mjs':digest(bytes)},blobs:{'src/client-sdk.mjs':digest(Buffer.concat([Buffer.from('blob '+bytes.length+'\0'),bytes]),'sha1')}};
+ writeFileSync(join(x.root,'link.lock.json'),JSON.stringify(lock));execFileSync('git',['-C',x.root,'add','link.lock.json']);execFileSync('git',['-C',x.root,'-c','user.name=Test','-c','user.email=test@example.invalid','commit','-qm','link lock']);
+ x.profile.locks.push('link.lock.json');x.source.tree=execFileSync('git',['-C',x.root,'rev-parse','HEAD^{tree}'],{encoding:'utf8'}).trim();x.source.exports.push({lock:'link.lock.json',repository:lock.repository,commit:lock.commit,directory:link,variable:'LINK_EXPORT_DIR'});
+ const before=process.env.LINK_DIR;process.env.LINK_DIR='not-an-approved-checkout';
+ try{const p=runSnapshotProfile(x.root,x.profile,x.source);assert.equal(p.dependencyExports.length,2);assert.equal(p.dependencyExports[1].integrity,'sha256+git-blob');assert.equal(process.env.LINK_DIR,'not-an-approved-checkout')}finally{if(before===undefined)delete process.env.LINK_DIR;else process.env.LINK_DIR=before}
+ x.source.exports[1].variable='BLOCKS_DIR';assert.throws(()=>verifySnapshot(x.root,x.profile,x.source),/INVALID_LINK_EXPORT_DECLARATION/);
+});

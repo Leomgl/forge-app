@@ -9,19 +9,29 @@ const required=['src/settings.mjs','src/theme.mjs','src/density.mjs','src/appear
 const hex=(s,n)=>typeof s==='string'&&s.length===n&&/^[a-f0-9]+$/.test(s);
 const record=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
 if(lock?.repository!=='Leomgl/blocks-app'||!hex(lock.commit,40)||!record(lock.files)||!record(lock.blobs)||Object.keys(lock.files).length!==Object.keys(lock.blobs).length||!required.every(p=>Object.hasOwn(lock.files,p)&&Object.hasOwn(lock.blobs,p)))throw Error('INVALID_CANONICAL_BLOCKS_LOCK');
-const exported=process.env.BLOCKS_EXPORT_DIR;
-const src=realpathSync(resolve(exported||process.env.BLOCKS_DIR||join(root,'../blocks-app')));
-if(!exported&&execFileSync('git',['-C',src,'rev-parse','HEAD'],{encoding:'utf8'}).trim()!==lock.commit)throw Error('BLOCKS_COMMIT_MISMATCH');
+const linkFiles=['src/client-sdk.mjs','src/notification-client-sdk.mjs'];
+const linkPath=join(root,'link.lock.json');
+const hasLink=existsSync(linkPath),linkLock=hasLink?JSON.parse(readFileSync(linkPath,'utf8')):null;
+if(hasLink&&(!record(linkLock)||linkLock.repository!=='Leomgl/link-app'||!hex(linkLock.commit,40)||!record(linkLock.files)||!record(linkLock.blobs)||Object.keys(linkLock.files).length!==linkFiles.length||Object.keys(linkLock.blobs).length!==linkFiles.length||!linkFiles.every(p=>Object.hasOwn(linkLock.files,p)&&Object.hasOwn(linkLock.blobs,p))))throw Error('INVALID_CANONICAL_LINK_LOCK');
 if(existsSync(join(publicDir,'blocks')))throw Error('EDITABLE_BLOCKS_COPY');
-const verified=new Map();
-for(const [path,expected] of Object.entries(lock.files)){
- if(!/^src\/[\w-]+\.(mjs|css)$/.test(path)||verified.has(basename(path))||!hex(expected,64)||!Object.hasOwn(lock.blobs,path)||!hex(lock.blobs[path],40))throw Error('INVALID_BLOCKS_PATH');
- const file=join(src,path),canonical=realpathSync(file);
- if(canonical!==file||!canonical.startsWith(src+sep)||!lstatSync(file).isFile())throw Error('INVALID_BLOCKS_FILE: '+path);
- const bytes=readFileSync(file);
- if(createHash('sha256').update(bytes).digest('hex')!==expected||createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex')!==lock.blobs[path])throw Error('BLOCKS_INTEGRITY_MISMATCH: '+path);
- verified.set(basename(path),bytes);
+if(existsSync(join(publicDir,'link')))throw Error('EDITABLE_LINK_COPY');
+function verify(dep,kind,exported,checkout,fallback){
+ const src=realpathSync(resolve(exported||checkout||join(root,fallback)));
+ if(!exported&&execFileSync('git',['-C',src,'rev-parse','HEAD'],{encoding:'utf8'}).trim()!==dep.commit)throw Error(kind+'_COMMIT_MISMATCH');
+ const verified=new Map();
+ for(const [path,expected] of Object.entries(dep.files)){
+  if(!/^src\/[\w-]+\.(mjs|css)$/.test(path)||verified.has(basename(path))||!hex(expected,64)||!Object.hasOwn(dep.blobs,path)||!hex(dep.blobs[path],40)||(kind==='LINK'&&!linkFiles.includes(path)))throw Error('INVALID_'+kind+'_PATH');
+  const file=join(src,path),canonical=realpathSync(file);
+  if(canonical!==file||!canonical.startsWith(src+sep)||!lstatSync(file).isFile())throw Error('INVALID_'+kind+'_FILE: '+path);
+  const bytes=readFileSync(file);
+  if(createHash('sha256').update(bytes).digest('hex')!==expected||createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex')!==dep.blobs[path])throw Error(kind+'_INTEGRITY_MISMATCH: '+path);
+  verified.set(basename(path),bytes);
+ }
+ return verified;
 }
+const exported=process.env.BLOCKS_EXPORT_DIR;
+const verified=verify(lock,'BLOCKS',exported,process.env.BLOCKS_DIR,'../blocks-app');
+const linked=linkLock?verify(linkLock,'LINK',process.env.LINK_EXPORT_DIR,process.env.LINK_DIR,'../link-app'):null;
 // Every pinned byte was verified before touching the previous build. Never check out or edit a canonical source during build.
 const work=mkdtempSync(join(root,'.dist-build-')),stage=join(work,'next'),previous=join(work,'previous');
 let movedPrevious=false;
@@ -29,6 +39,7 @@ try{
  cpSync(publicDir,stage,{recursive:true});
  mkdirSync(join(stage,'blocks'));
  for(const [name,bytes] of verified)writeFileSync(join(stage,'blocks',name),bytes);
+ if(linked){mkdirSync(join(stage,'link'));for(const [name,bytes] of linked)writeFileSync(join(stage,'link',name),bytes);}
  const paths=readdirSync(stage,{recursive:true,withFileTypes:true}).filter(x=>x.isFile()).map(x=>'/'+relative(stage,resolve(x.parentPath??x.path,x.name)).split(sep).join('/')).filter(x=>x!=='/sw.js'&&x!=='/version.json').sort();
  const sw=readFileSync(join(stage,'sw.js'),'utf8');
  if(sw.split('__PRECACHE__').length!==2)throw Error('INVALID_PRECACHE_PLACEHOLDER');
@@ -38,7 +49,7 @@ try{
   renameSync(dest,previous);movedPrevious=true;
  }
  renameSync(stage,dest);
- console.log('Verified candidate assets: '+paths.length+'; BLOCKS '+lock.commit+' ('+(exported?'verified export':'exact checkout')+')');
+ console.log('Verified candidate assets: '+paths.length+'; BLOCKS '+lock.commit+' ('+(exported?'verified export':'exact checkout')+')'+(linked?'; LINK SDK '+linkLock.commit+' (offline, not connected)':''));
 }catch(error){
  if(movedPrevious&&!existsSync(dest))renameSync(previous,dest);
  throw error;

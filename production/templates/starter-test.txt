@@ -37,3 +37,18 @@ test('service worker supports canonical activation message and leaves version me
   let intercepted=false;handlers.get('fetch')({request:{method:'GET',url:'https://test.invalid/version.json'},respondWith(){intercepted=true}});assert.equal(intercepted,false);
  });
 });
+if(existsSync(new URL('../link.lock.json',import.meta.url)))test('optional LINK SDK is byte-pinned, importable and disconnected by default',async()=>{
+ const lock=JSON.parse(read('link.lock.json')),profile=JSON.parse(read('production.profile.json'));
+ assert.ok(profile.locks.includes('link.lock.json'));
+ assert.equal(existsSync(new URL('../public/link',import.meta.url)),false);
+ for(const [p,hash] of Object.entries(lock.files)){
+  const asset=bytes('dist/link/'+p.split('/').at(-1));
+  assert.equal(createHash('sha256').update(asset).digest('hex'),hash,p);
+  assert.equal(createHash('sha1').update('blob '+asset.length+'\0').update(asset).digest('hex'),lock.blobs[p],p);
+ }
+ const client=await import('../dist/link/client-sdk.mjs'),notification=await import('../dist/link/notification-client-sdk.mjs');
+ assert.equal(typeof client.createHubClient,'function');
+ assert.equal(typeof notification.createLinkNotificationClient,'function');
+ assert.doesNotMatch(read('public/app.mjs'),/import[^\n]*\/link\/|beginLinkPairing|completeLinkPairing|createHubClient|createLinkNotificationClient/);
+ assert.match(read('public/app.mjs'),/Non raccordé/);
+});

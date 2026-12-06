@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "commands": [
+    {
+      "name": "Native LAB suite on existing locked compiled Worker (not a cold build)",
+      "argv": [
+        "npm",
+        "test"
+      ]
+    },
+    {
+      "name": "Check every LAB lock and release identity",
+      "argv": [
+        "node",
+        "-e",
+        "const fs=require('node:fs');const locks=fs.readdirSync('.').filter(p=>p.endsWith('.lock.json')); if(!locks.length)throw Error('NO_LOCKS'); for(const p of locks){const l=JSON.parse(fs.readFileSync(p));const sources=l.sources?Object.values(l.sources):[l];if(!sources.length||sources.some(s=>!/^Leomgl\\/[a-z0-9-]+$/.test(s.repository)||!(/^[a-f0-9]{40}$/).test(s.commit)))throw Error('UNPINNED_'+p)}const raw=JSON.parse(fs.readFileSync('version.json')).version,version=typeof raw==='string'&&raw.match(/^V(\\d+\\.\\d+\\.\\d+)$/)?.[1];if(!version||JSON.parse(fs.readFileSync('package.json')).version!==version||!fs.readFileSync('sw.js','utf8').includes('const CACHE=\"laboratoire-v'+version+'\"'))throw Error('VERSION_DRIFT');fs.writeFileSync('.prod-qa-version.json',JSON.stringify({version}),{flag:'wx'});"
+      ]
+    }
+  ],
+  "locks": [
+    "allure.lock.json",
+    "blocks.lock.json",
+    "capabilities.lock.json",
+    "capability-pilot.lock.json",
+    "care.lock.json",
+    "composer.lock.json",
+    "da01.lock.json",
+    "desktop.lock.json",
+    "link.lock.json",
+    "spotlight.lock.json",
+    "sync.lock.json",
+    "timeline.lock.json"
+  ],
+  "pwa": {
+    "assetRoot": ".",
+    "manifest": "manifest.webmanifest",
+    "version": ".prod-qa-version.json",
+    "serviceWorker": "sw.js"
+  },
+  "artifacts": [
+    "dist/worker.mjs",
+    "sw.js"
+  ]
+}

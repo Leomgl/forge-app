@@ -9,3 +9,5 @@
 - Profil QA adapté au dépôt ; build reproductible, artefact et rollback :
 - Coût 0 € / quotas / pas de ressource supplémentaire sans décision :
 - Recette LAB / STUDIO / iPhone / preuve Cloudflare et registre FORGE :
+- Starter LINK : par défaut absent (`linkMode: none`); option `linkMode: sdk` avec verrou du commit canonique et hashes SHA-256 + blob Git des deux SDK. Aucun raccordement avant validation explicite du besoin métier.
+- Référence STUDIO : distinguer un commit/révision consulté d'une décision DA réellement approuvée pour cette application.
