@@ -1,5 +1,34 @@
 {
   "schema": 1,
-  "revision": 54,
-  "claims": []
+  "revision": 55,
+  "claims": [
+    {
+      "id": "prod-199-lab-studio-starter",
+      "ticket": 199,
+      "owner": "prod-coordinator",
+      "lane": "QA",
+      "repo": "leomgl/forge-app",
+      "mode": "work",
+      "paths": [
+        "production/starter.mjs",
+        "production/templates/starter-build.txt",
+        "production/templates/starter-test.txt",
+        "production/templates/pwa-cadrage.md",
+        "production/tests/production.test.mjs",
+        "production/snapshot-preflight.mjs",
+        "production/tests/snapshot-preflight.test.mjs",
+        "production/lab-starter-exports.mjs",
+        "production/tests/lab-starter-exports.test.mjs",
+        "production/profiles/lab.json",
+        "production/profiles/studio.json",
+        "production/README.md",
+        "production/evidence/starter-lab-studio-20261206.json"
+      ],
+      "branch": "production/coordination-v1",
+      "baseSha": "b09b7ee81caa5dd2c82baf7650cbe65d0629c2c2",
+      "createdAt": "2026-12-06T00:20:28.248Z",
+      "expiresAt": "2026-12-06T01:20:28.248Z",
+      "purpose": "Intégrer starter LINK optionnel, exports vérifiés et profils QA LAB/STUDIO, sans changement applicatif ni déploiement."
+    }
+  ]
 }
