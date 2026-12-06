@@ -4,7 +4,7 @@ const controlRoot=document.getElementById('control');
 const ctlHash=raw=>'#control/'+raw.split(':').map(encodeURIComponent).join('/');
 const controlActions={
  generation:a=>a.length===1&&['core','history'].includes(a[0]),
- view:a=>['cockpit','roadmaps','tickets','apps','journal','decisions','deliveries'].includes(a[0])&&a.length===1,
+ view:a=>['cockpit','roadmaps','tickets','apps','journal','decisions','deliveries','production'].includes(a[0])&&a.length===1,
  roadmap:a=>a.length===1&&/^[a-z0-9-]{1,80}$/.test(a[0]),
  phase:a=>a.length===2&&a.every(x=>/^[a-z0-9-]{1,80}$/.test(x)),
  ticket:a=>a.length===1&&/^[1-9]\d{0,8}$/.test(a[0])&&Number(a[0])>=40,
@@ -26,7 +26,7 @@ function navigateControl(raw){
  const [kind,...args]=raw.split(':');
  if(kind==='legacy-ticket'){
   if(args.length===1&&/^[1-9]\d{0,8}$/.test(args[0])&&Number(args[0])>=40)location.hash='#ticket/'+args[0];
- }else if(['refresh','refresh-journal','load-journal'].includes(kind))action(raw);
+ }else if(['refresh','refresh-journal','load-journal','refresh-production'].includes(kind))action(raw);
  else if(Object.hasOwn(controlActions,kind)&&controlActions[kind](args)){
   const next=ctlHash(raw);if(location.hash===next)controlRoute();else location.hash=next;
  }

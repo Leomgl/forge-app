@@ -19,3 +19,9 @@ body{background:radial-gradient(ellipse at 70% -30%,#3b2b21 0,transparent 58%),v
 @media(max-width:350px){.stat .value{font-size:23px}.module-card{padding:11px}}
 .cp-field p{color:var(--text);line-height:1.55;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}
 .source .action{margin-top:8px}.hero-title h2{overflow-wrap:anywhere}
+/* PROD uses existing INFRA colors, cards and touch controls. */
+.prod-lane{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.prod-lane>div:first-child{display:grid;gap:4px}.prod-lane>div:last-child{display:flex;flex-wrap:wrap;gap:5px}
+.prod-stat{display:grid;gap:6px}.prod-stat b{font-size:28px}.prod-claim .small-row{align-items:flex-start;gap:8px}
+.prod-claim .small-row span:last-child{text-align:right;overflow-wrap:anywhere;min-width:0}
+.prod-claim p,.prod-claim h2{overflow-wrap:anywhere}

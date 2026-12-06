@@ -1,9 +1,55 @@
-/* FORGE v2.0.3 — unified settings, modular cockpit and safe GitHub OAuth. */
+/* FORGE v2.0.7 — unified settings, modular cockpit and safe GitHub OAuth. */
 (function () {
 "use strict";
 var REPO="Leomgl/forge-app", API="https://api.github.com/repos/"+REPO+"/issues", CACHE_KEY="forge-current-issues-v3", DRAFT_KEY="forge-draft-v3";
 var issues=[],loading=false,saving=false,auth={configured:false,authenticated:false,login:null,edge:false,missing:[],clientIdFormat:"unknown"};
 var GATEWAY="https://forge-hub.q9pfwtztsc.workers.dev/";
+// FORGE_READ_TRANSPORT_START
+// Same-origin authenticated GETs on the gateway; static/demo origins keep public fixtures.
+// Queue and coalesce identical pending requests. Never switch identity after a rate limit.
+(function installReadTransport(){
+ const repoRoot='https://api.github.com/repos/Leomgl/forge-app';
+ const gateway=/^(?:[a-f0-9]{8}-)?forge-hub\.q9pfwtztsc\.workers\.dev$/i.test(globalThis.location?.hostname||'')&&globalThis.location?.protocol==='https:';
+ let queue=Promise.resolve(),blockedUntil=0,epoch=0;
+ const pending=new Map();
+ function stopUntil(r){
+  if(r.status!==403&&r.status!==429)return;
+  const now=Date.now(),retry=Number(r.headers.get('retry-after')||0),reset=Number(r.headers.get('x-ratelimit-reset')||0)*1000;
+  blockedUntil=Math.max(blockedUntil,now+60000,retry>0?now+retry*1000:0,r.headers.get('x-ratelimit-remaining')==='0'?reset:0);
+ }
+ function paused(){return new Response(JSON.stringify({error:'GITHUB_RATE_LIMITED'}),{status:429,headers:{'Content-Type':'application/json','Retry-After':String(Math.max(1,Math.ceil((blockedUntil-Date.now())/1000)))}})}
+ function read(url,init={}){
+  if(!gateway||(init.method&&init.method!=='GET'))return fetch(url,init);
+  const u=new URL(String(url),location.href);
+  if(!u.href.startsWith(repoRoot+'/'))return fetch(url,init);
+  if(init.signal?.aborted)return Promise.reject(new DOMException('Aborted','AbortError'));
+  const target='/api/read'+u.href.slice(repoRoot.length),key=epoch+':'+target;
+  if(Date.now()<blockedUntil)return Promise.resolve(paused());
+  let task=pending.get(key);
+  if(!task){
+   task=queue.then(async()=>{
+    if(Date.now()<blockedUntil)return paused();
+    const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),20000);
+    try{
+     const r=await fetch(target,{method:'GET',headers:{Accept:'application/json','X-Forge-Read':'1'},credentials:'same-origin',cache:'no-store',redirect:'error',signal:controller.signal});
+     let response=r;
+     // A truly signed-out browser may still read public data; no fallback if GitHub rejects the session or quota.
+     if(r.status===401&&r.headers.get('x-forge-read-mode')==='anonymous')response=await fetch(u.href,{method:'GET',headers:{Accept:'application/vnd.github+json'},credentials:'omit',cache:'no-store',redirect:'error',signal:controller.signal});
+     stopUntil(response);
+     return response;
+    }finally{clearTimeout(timer)}
+   });
+   pending.set(key,task);
+   queue=task.catch(()=>{});
+   task.then(()=>pending.delete(key),()=>pending.delete(key));
+  }
+  return task.then(r=>{if(init.signal?.aborted)throw new DOMException('Aborted','AbortError');return r.clone()});
+ }
+ globalThis.forgeRead=read;
+ globalThis.window?.addEventListener('forge-native-write',()=>{epoch++;pending.clear()});
+})();
+// FORGE_READ_TRANSPORT_END
+
 var SCOPE_TYPES={all:"Toutes les apps",multiple:"Plusieurs apps",newapp:"Nouvelle app",other:"Projet / réflexion générale"};
 var apps=[
  {id:"LINK",mark:"L",repo:"Leomgl/link-app",desc:"Noyau technique : communication, permissions, synchronisation et notifications communes."},
@@ -154,11 +200,11 @@ function initSettings(){
 }
 
 async function load(){
- if(loading)return;loading=true;id("refresh").disabled=true;setStatus("Connexion aux issues publiques GitHub…");
+ if(loading)return;loading=true;id("refresh").disabled=true;setStatus("Lecture des issues GitHub…");
  try {
   var results=[],n=1,more=true;
   while(more&&n<=4){
-   var r=await fetch(API+"?state=all&per_page=100&page="+n,{headers:apiHeaders(false),cache:"no-store"});
+   var r=await globalThis.forgeRead(API+"?state=all&sort=created&direction=asc&per_page=100&page="+n,{headers:apiHeaders(false),cache:"no-store"});
    if(!r.ok)throw Error("GitHub a répondu "+r.status+(r.status===403?" (limite API possible)":""));
    var part=await r.json();
    if(!Array.isArray(part))throw Error("Réponse GitHub inattendue");

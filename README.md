@@ -1,6 +1,20 @@
-## V2.0.3 — candidat espace CORE
+## V2.0.7 — candidat espace CORE
 
 CORE et Historique / Écosystème séparés en lecture seule. Toutes les données d’origine, les tickets et routes historiques restent intacts. FORGE #207. Candidat non déployé.
+## V2.0.6 — correctif #204 : registre compatible avec les preuves historiques
+
+- Les champs narratifs (preuves, notes et prochaine action) acceptent les textes non blancs jusqu’à 16 000 caractères bruts, espaces de bord inclus. Le plafond de 64 000 caractères par commentaire, les identifiants, schémas, états, preuves obligatoires, auteurs, dates, références et chaînes append-only sont strictement conservés. Les valeurs sont conservées exactement, sans réécriture de l’historique ni validation automatique d’une recette. Le transport GitHub de 2.0.5 est inchangé.
+
+## V2.0.5 — correctif #204 : compatibilité Cloudflare
+
+- La date de compatibilité du Worker FORGE (2026-11-11) ne permet pas `fetch(..., {redirect:'error'})` sans flag spécifique. Le GET authentifié utilise désormais `manual` et rejette explicitement tout HTTP 3xx, sans suivre la destination ni divulguer les en-têtes ou le jeton. Les erreurs transport/redirection sont identifiées par un en-tête non sensible. Aucun changement de date/flag, session, permissions, données, esthétique ou écriture. Recette propriétaire réelle requise.
+
+## V2.0.4 — correctif #204 : lecture GitHub authentifiée
+
+- Utilise la session existante pour les GET autorisés du dépôt FORGE, sans nouveau droit ni secret. Les origines de démonstration restent en lecture publique. Déduplication des lectures concurrentes et délai selon les en-têtes de quota; aucun repli sur une autre identité après une limite. Routes, stockage, DA et écritures historiques préservés. Recette propriétaire réelle requise.
+
+## V2.0.3 — Production Center (candidat, hors production)
+Module Production du cockpit : lecture GET sans authentification du registre coopératif `production/claims.json` sur `production/coordination-v1`, vérification SHA du blob et schéma, chaînes BUILD/PATCH/CORE/QA et réservations actives ou expirées bloquantes, source horodatée, accès roadmap PROD et preuves. En cas de registre indisponible, invalide ou trop ancien, les indicateurs sont masqués. Le registre ne bloque pas nativement GitHub ni les travaux non déclarés. Aucune écriture de réservation, modification OAuth ou modification de registre par le navigateur. Candidat fondé sur le correctif #194 (V2.0.2), recette iPhone et promotion non effectuées.
 
 ## V2.0.2 — restauration de la lecture des roadmaps
 Le registre accepte les notes de suivi d’une étape en attente et les champs prochaine action historiques longs (maximum 16 000 caractères, marqueur toujours limité à 64 000). Les dates UTC ISO à précision microseconde des preuves historiques sont également acceptées. Aucune validation implicite, modification des tickets, perte d’historique ni modification OAuth. Les conflits réels, ruptures de chaîne et références manquantes restent bloquants.

@@ -1,11 +1,11 @@
 import {readFileSync,writeFileSync,mkdirSync,copyFileSync} from 'node:fs';
 const path=p=>new URL(p,import.meta.url),read=p=>readFileSync(path(p),'utf8');
 const strip=s=>s.replace(/^import .*;\s*$/gm,'').replace(/^export /gm,'');
-const lib=['engine.mjs','live-source.mjs','registry.mjs','journal.mjs'].map(p=>strip(read(p))).join('\n');
+const lib=['engine.mjs','live-source.mjs','registry.mjs','journal.mjs','production-ledger.mjs'].map(p=>strip(read(p))).join('\n');
 const catalog=strip(read('roadmap-catalog.mjs')).replace(/const liveRoadmapCatalog=\[[\s\S]*?\n\];/,'const liveRoadmapCatalog=labCatalog;');
 if(!catalog.includes('const liveRoadmapCatalog=labCatalog;'))throw Error('LAB_CATALOG_SEAM');
 let ui=strip(read('candidate-ui.mjs'));
-if((ui.match(/globalThis\.fetch\.bind\(globalThis\)/g)||[]).length!==2)throw Error('LAB_FETCH_SEAM');
+if((ui.match(/globalThis\.fetch\.bind\(globalThis\)/g)||[]).length!==3)throw Error('LAB_FETCH_SEAM');
 ui=ui.replace(/globalThis\.fetch\.bind\(globalThis\)/g,'labFetch,now:labClock')
  .replace(/^const linkIssue=.*$/m,"const linkIssue=(n,label='Ticket de simulation')=>'<span class=\"action\">'+esc(label.replace('GitHub','simulation'))+' · fictif</span>';")
  .replace(/^function commentAnchor\(url,label\)\{.*\}$/m,"function commentAnchor(url,label){return '<span class=\"action\">'+esc(label)+' · source fictive</span>'}")
@@ -19,6 +19,7 @@ ui=ui.replace(/globalThis\.fetch\.bind\(globalThis\)/g,'labFetch,now:labClock')
  .replace(/Registre GitHub · révision/g,'Registre fictif · révision')
  .replace(/les états de tickets viennent de GitHub/g,'les états proviennent de fixtures')
  .replace(/Registre GitHub/g,'Registre fictif')
+ .replace(/Registre des réservations indisponible/g,'Registre PROD réel non consulté en LAB')
  .replace(/Commentaire GitHub original/g,'Commentaire fictif')
  .replace(/Retour à STUDIO/g,'Retour à LAB').replace(/\/forge-candidate\//g,'/forge-qualification/');
 if(ui.includes('globalThis.fetch')||ui.includes('href="https://github.com'))throw Error('LAB_UNSAFE_TRANSPORT_OR_LINK');

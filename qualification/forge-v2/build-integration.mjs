@@ -1,7 +1,7 @@
 /** Deterministic production candidate build. No npm dependency; compiled assets are checked in. */
 import {readFileSync,writeFileSync,copyFileSync} from 'node:fs';
 const path=p=>new URL(p,import.meta.url),read=p=>readFileSync(path(p),'utf8'),strip=s=>s.replace(/^import .*;\s*$/gm,'').replace(/^export /gm,'');
-const lib=['engine.mjs','live-source.mjs','roadmap-catalog.mjs','registry.mjs','journal.mjs'].map(p=>strip(read(p))).join('\n');
+const lib=['engine.mjs','live-source.mjs','roadmap-catalog.mjs','registry.mjs','journal.mjs','production-ledger.mjs'].map(p=>strip(read(p))).join('\n');
 let ui=strip(read('candidate-ui.mjs'));
 function swap(from,to){if(!ui.includes(from))throw Error('Missing integration seam: '+from);ui=ui.replace(from,to)}
 swap("const $=id=>document.getElementById(id);","const $=id=>document.getElementById(['source','main','refresh'].includes(id)?'forge-control-'+id:id);");
