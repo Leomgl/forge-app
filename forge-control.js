@@ -391,7 +391,7 @@ const labels={done:'Validé',doing:'En cours',review:'À qualifier',blocked:'Blo
 const navUnused=[['cockpit','⌘','Cockpit'],['roadmaps','⎇','Roadmaps'],['tickets','▤','Tickets'],['apps','▦','Apps'],['settings','⚙','Réglages']];
 const modules=[['roadmaps','⎇','Roadmaps','Phases, preuves et dépendances'],['tickets','▤','Tickets','Rechercher et filtrer'],['apps','▦','Applications','Chantiers par application'],['journal','◷','Journal','Checkpoints et reprise'],['decisions','✓','Décisions','Validations consignées'],['deliveries','⇧','Livraisons','Releases et recettes']];
 const roles={FORGE:'Pilotage',STUDIO:'Design',LAB:'Qualification',BLOCKS:'Modules',LINK:'Infrastructure',CORTEX:'Organisation',CENTER:'Cockpit personnel',ALLURE:'Vestiaire',RITUELS:'Soins','REPÈRE':'Inventaire',VAULT:'Gaming',FLUX:'Budget',TABLE:'Cuisine',ARCHIVES:'Documents',HOME:'Foyer'};
-const state={view:'cockpit',roadmap:null,phase:null,ticket:null,app:null,filter:'all',search:'',snapshot:null,loading:false,health:null,journal:null,journalLoading:false,journalState:null,ticketJournals:new Map(),journalSeq:0,checkpoint:null};
+const state={generation:'core',view:'cockpit',roadmap:null,phase:null,ticket:null,app:null,filter:'all',search:'',snapshot:null,loading:false,health:null,journal:null,journalLoading:false,journalState:null,ticketJournals:new Map(),journalSeq:0,checkpoint:null};
 const badge=(s,label=labels[s])=>'<span class="badge '+esc(s)+'"><i></i>'+esc(label)+'</span>';
 const button=(action,body,cls='action',extra='')=>'<button type="button" class="'+cls+'" data-action="'+esc(action)+'" '+extra+'>'+body+'</button>';
 const linkIssue=(n,label='Ouvrir sur GitHub')=>Number.isSafeInteger(n)&&n>=40?'<a class="action issue-link" href="https://github.com/Leomgl/forge-app/issues/'+n+'" target="_blank" rel="noopener noreferrer">'+esc(label)+' ↗</a>':'';
@@ -402,7 +402,21 @@ const value=n=>n==null?'—':esc(n);
 const fmt=at=>new Intl.DateTimeFormat('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Europe/Paris'}).format(new Date(at));
 const registrySnapshot=()=>state.ticketJournals.get(REGISTRY_TICKET)?.snapshot;
 const registryData=()=>journalHealth(registrySnapshot())==='fresh'?registrySnapshot()?.registry:null;
-const projection=()=>{const r=registryData();return readOnlyProjection(state.snapshot,catalogForSnapshot(state.snapshot,r?.catalog?.roadmaps),{catalogReady:!!r?.catalog});};
+const fullProjection=()=>{const r=registryData();return readOnlyProjection(state.snapshot,catalogForSnapshot(state.snapshot,r?.catalog?.roadmaps),{catalogReady:!!r?.catalog});};
+const projection=()=>workspaceProjection(fullProjection(),state.generation);
+
+// Read-only generation filter: full registered roadmaps and tickets remain intact.
+function workspaceProjection(p,generation){
+ const core=p.roadmaps.find(r=>r.id==='core');
+ if(!core||generation==='history')return p;
+ const ids=new Set([...(core.references||[]),...core.phases.flatMap(ph=>[...(ph.references||[]),...(ph.tickets||[])])]);
+ const tickets=p.tickets.filter(t=>ids.has(t.number)||t.project==='CORE');
+ const counts=p.counts?{total:tickets.length,doing:tickets.filter(t=>!t.standby&&ticketState(t)==='doing').length,todo:tickets.filter(t=>!t.standby&&ticketState(t)==='todo').length,standby:tickets.filter(t=>t.standby).length,done:tickets.filter(t=>ticketState(t)==='done').length,cancelled:tickets.filter(t=>ticketState(t)==='cancelled').length}:null;
+ return {...p,tickets,roadmaps:[core],counts};
+}
+function inWorkspaceTicket(n){return projection().tickets.some(t=>t.number===n);}
+function workspaceSwitch(){return '<section class="card"><div class="eyebrow">GÉNÉRATION DE PRODUCTION</div><div class="tabbar" aria-label="Espace de travail">'+[['core','CORE'],['history','Historique / Écosystème']].map(([id,label])=>button('generation:'+id,label,'','aria-pressed="'+(state.generation===id)+'"')).join('')+'</div><p class="sub">'+(state.generation==='core'?'Nouveau cycle · roadmap et tickets CORE. L’historique reste accessible.':'Tous les chantiers et précédentes générations, sans changement de statut.')+'</p></section>';}
+
 const isFresh=p=>!state.loading&&p.health==='fresh';
 const available=p=>isFresh(p)?p.tickets:[];
 const currentStatus=t=>t.standby?'standby':ticketState(t);
@@ -414,7 +428,7 @@ function registryNotice(){
  if(r?.catalog)return '<div class="source fresh">Registre GitHub · révision '+r.catalog.revision+' · '+fmt(s.observedAt)+' · '+commentAnchor(r.revisionSource,'Source de la révision')+'</div>';
  return '<div class="notice">'+esc(r?.roadmapErrors?.length?'Conflit ou référence invalide dans le registre.':journalHealth(s)==='stale'?'Registre périmé.':s?.error?errorMessages[s.error]||'Registre indisponible.':'Registre non confirmé.')+' Structure indicative uniquement · progression masquée.</div>';
 }
-const deliveriesFor=app=>{const r=registryData();return state.health==='fresh'&&r&&!r.deliveryErrors.length?r.releases.filter(d=>!app||d.data.app===app):[];};
+const deliveriesFor=app=>{const r=registryData();return state.health==='fresh'&&r&&!r.deliveryErrors.length?r.releases.filter(d=>(!app||d.data.app===app)&&inWorkspaceTicket(d.data.ticket)):[];};
 const proofLabels={passed:'Validé',failed:'Échec',pending:'En attente',unknown:'Non vérifié'};
 function deliveryCard(e){
  const d=e.data,dep=d.deployment;
@@ -440,7 +454,7 @@ function legacyLinks(){return '<div class="control-native-links"><a class="actio
 function moduleCards(){return '<div class="module-grid">'+modules.map(([id,ico,title,desc])=>button('view:'+id,'<span class="module-icon" aria-hidden="true">'+ico+'</span><b>'+title+'</b><small>'+desc+'</small>','module-card')).join('')+'</div>'}
 const kinds={progress:'Avancée',validation:'Validation',blocked:'Blocage',release:'Livraison',correction:'Correction'};
 const journalUsable=j=>['fresh','window'].includes(journalHealth(j));
-function checkpointRows(entries){return entries.length?'<div class="list">'+entries.map(e=>button('checkpoint:'+e.data.id,'<span class="grow"><small>'+esc(kinds[e.data.kind])+' · #'+e.data.ticket+' · '+fmt(e.createdAt)+'</small><b>'+esc(e.data.summary)+'</b><small>'+esc(e.superseded?'Corrigé par une autre entrée':e.data.next)+'</small></span><span aria-hidden="true">›</span>','listrow')).join('')+'</div>':'<p class="sub">Aucun checkpoint structuré dans cette lecture.</p>'}
+function checkpointRows(entries){entries=entries.filter(e=>inWorkspaceTicket(e.data.ticket));return entries.length?'<div class="list">'+entries.map(e=>button('checkpoint:'+e.data.id,'<span class="grow"><small>'+esc(kinds[e.data.kind])+' · #'+e.data.ticket+' · '+fmt(e.createdAt)+'</small><b>'+esc(e.data.summary)+'</b><small>'+esc(e.superseded?'Corrigé par une autre entrée':e.data.next)+'</small></span><span aria-hidden="true">›</span>','listrow')).join('')+'</div>':'<p class="sub">Aucun checkpoint structuré dans cette lecture.</p>'}
 function commentAnchor(url,label){return '<a class="action issue-link" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(label)+' ↗</a>'}
 function journalNotice(j,loading=false){
  const health=journalHealth(j);
@@ -467,7 +481,7 @@ function ticketJournal(t){
  button('load-journal:'+t.number,'Actualiser les checkpoints')+
  linkIssue(t.number,'Lire la discussion originale');
 }
-function legacyRows(entries){return entries.length?section('Historique non structuré','<div class="card"><p class="sub">Commentaires préexistants, sans interprétation de leurs validations.</p>'+entries.map(e=>commentAnchor(e.url,'#'+e.ticket+' · '+e.title)).join('')+'</div>'):''}
+function legacyRows(entries){entries=entries.filter(e=>inWorkspaceTicket(e.ticket));return entries.length?section('Historique non structuré','<div class="card"><p class="sub">Commentaires préexistants, sans interprétation de leurs validations.</p>'+entries.map(e=>commentAnchor(e.url,'#'+e.ticket+' · '+e.title)).join('')+'</div>'):''}
 function getCheckpoint(id){
  const sources=[state.journal,...[...state.ticketJournals.values()].map(x=>x.snapshot)].filter(journalUsable);
  const records=sources.flatMap(j=>j.entries.filter(e=>e.data.id===id));
@@ -524,7 +538,7 @@ function render(scroll=false){
  $('source').className='source '+(fresh?'fresh':'pending');
  $('refresh').disabled=state.loading;
  const view={cockpit:()=>cockpit(p),roadmaps:()=>roadmapPage(p),tickets:()=>ticketPage(p),apps:()=>appsPage(p),journal:()=>journal(p),decisions:decisionsPage,deliveries:deliveriesPage,settings}[state.view];
- $('main').innerHTML=view();
+ $('main').innerHTML=workspaceSwitch()+view();
  if(scroll)window.scrollTo(0,0);
 }
 async function refresh(){
@@ -537,7 +551,7 @@ async function refresh(){
  if(snapshotHealth(state.snapshot)==='fresh'){loadJournal();loadJournal(REGISTRY_TICKET);if(state.view==='tickets'&&state.ticket&&state.ticket!==REGISTRY_TICKET)loadJournal(state.ticket);}
 }
 async function loadJournal(ticket=null){
- const p=projection();if(!isFresh(p)||ticket!==null&&!p.tickets.some(t=>t.number===ticket))return;
+ const p=fullProjection();if(!isFresh(p)||ticket!==null&&!p.tickets.some(t=>t.number===ticket))return;
  const seq=state.journalSeq;
  let entry=null;
  if(ticket===null){if(state.journalLoading)return;state.journalLoading=true;state.journal=null;}
@@ -555,6 +569,7 @@ async function loadJournal(ticket=null){
 }
 function action(raw){
  const [kind,...args]=raw.split(':'),a=args.join(':');
+ if(kind==='generation'&&['core','history'].includes(a)){state.generation=a;state.view='cockpit';state.roadmap=state.phase=state.ticket=state.app=state.checkpoint=null;state.filter='all';state.search='';render(true);return;}
  if(kind==='refresh')return refresh();
  if(kind==='refresh-journal')return isFresh(projection())?loadJournal():refresh();
  if(kind==='load-journal')return loadJournal(Number(a));
@@ -576,6 +591,7 @@ let controlEpoch=0;
 const controlRoot=document.getElementById('control');
 const ctlHash=raw=>'#control/'+raw.split(':').map(encodeURIComponent).join('/');
 const controlActions={
+ generation:a=>a.length===1&&['core','history'].includes(a[0]),
  view:a=>['cockpit','roadmaps','tickets','apps','journal','decisions','deliveries'].includes(a[0])&&a.length===1,
  roadmap:a=>a.length===1&&/^[a-z0-9-]{1,80}$/.test(a[0]),
  phase:a=>a.length===2&&a.every(x=>/^[a-z0-9-]{1,80}$/.test(x)),
